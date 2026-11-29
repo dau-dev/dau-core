@@ -170,11 +170,12 @@ Module Contents
    Bases: :py:obj:`dau_core.models.CheckedModel`
 
 
-   One lane of the scan: an optional row-atomic partition filter, an
-   optional ordered ``chain`` of mid-lane operator stages
-   (filter -> map -> ...), and the terminal operator core. Chain stages
-   speak the stream+status contract but need no status counter; the
-   terminal core's count port backs the lane register block.
+   One lane of the scan: its cores in stream order. The last core is
+   the ``sink``, whose count port backs the lane register block. A first
+   core whose registry role is ``lane-partition`` is the lane's row-atomic
+   ``partition`` filter. The cores between them are the ``chain`` of
+   mid-lane operator stages (filter -> map -> ...), which speak the
+   stream+status contract but need no status counter.
 
    Create a new model by parsing and validating input data from keyword arguments.
 
@@ -184,19 +185,29 @@ Module Contents
    `self` is explicitly positional-only to allow `self` as a field name.
 
 
-   .. py:attribute:: sink
-      :type:  CoreSpec
-
-
-   .. py:attribute:: partition
-      :type:  CoreSpec | None
-      :value: None
-
-
-
-   .. py:attribute:: chain
+   .. py:attribute:: cores
       :type:  tuple[CoreSpec, ...]
-      :value: ()
+
+
+   .. py:method:: model_post_init(context) -> None
+
+      Override this method to perform additional initialization after `__init__` and `model_construct`.
+      This is useful if you want to do some validation that requires the entire model to be initialized.
+
+
+
+   .. py:property:: sink
+      :type: CoreSpec
+
+
+
+   .. py:property:: partition
+      :type: CoreSpec | None
+
+
+
+   .. py:property:: chain
+      :type: tuple[CoreSpec, ...]
 
 
 
@@ -467,7 +478,7 @@ Module Contents
 
 
 .. py:data:: SPEC_CANONICAL_VERSION
-   :value: '8'
+   :value: '9'
 
 
 .. py:function:: canonical_spec_json(spec: ScanCompositionSpec) -> str

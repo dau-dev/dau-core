@@ -61,7 +61,7 @@ Module Contents
 ---------------
 
 .. py:data:: CAPABILITY_CONTRACT_SCHEMA
-   :value: 1
+   :value: 2
 
 
 .. py:data:: _CONTRACT_WIRE_KEYS
@@ -109,6 +109,12 @@ Module Contents
 
    .. py:attribute:: count_port
       :type:  str | None
+
+
+   .. py:attribute:: role
+      :type:  dau_core.cores.CoreRole | None
+      :value: None
+
 
 
    .. py:attribute:: opcodes
@@ -169,8 +175,9 @@ Module Contents
    Bases: :py:obj:`dau_core.models.CheckedModel`
 
 
-   One scan lane: the terminal operator core, its optional partition
-   filter, and the ordered mid-lane operator ``chain`` between them.
+   One scan lane: its cores in stream order. The last is the ``sink``;
+   a first core with the ``lane-partition`` role is the lane's
+   ``partition`` filter; the cores between them are the ``chain``.
 
    Create a new model by parsing and validating input data from keyword arguments.
 
@@ -180,19 +187,22 @@ Module Contents
    `self` is explicitly positional-only to allow `self` as a field name.
 
 
-   .. py:attribute:: sink
-      :type:  CoreCapability
-
-
-   .. py:attribute:: partition
-      :type:  CoreCapability | None
-      :value: None
-
-
-
-   .. py:attribute:: chain
+   .. py:attribute:: cores
       :type:  tuple[CoreCapability, ...]
-      :value: ()
+
+
+   .. py:property:: sink
+      :type: CoreCapability
+
+
+
+   .. py:property:: partition
+      :type: CoreCapability | None
+
+
+
+   .. py:property:: chain
+      :type: tuple[CoreCapability, ...]
 
 
 

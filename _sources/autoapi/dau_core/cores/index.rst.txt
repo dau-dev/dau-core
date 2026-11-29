@@ -183,6 +183,11 @@ Module Contents
    ``NUM_PARTITIONS`` parameters with those meanings. A range partitioner
    routes by ordered splitters instead and is deliberately not one.
 
+   ``LANE_PARTITION`` is read from a lane's core order: a lane is one
+   ordered list of cores, and a first core declaring this role is the
+   lane's partition filter, which selects the lane's rows from the
+   broadcast. The same core later in the list is an ordinary chain stage.
+
 
    .. py:attribute:: FRONT_UNPACK
       :value: 'front-unpack'
@@ -191,6 +196,11 @@ Module Contents
 
    .. py:attribute:: KEY_DISPATCH
       :value: 'key-dispatch'
+
+
+
+   .. py:attribute:: LANE_PARTITION
+      :value: 'lane-partition'
 
 
 

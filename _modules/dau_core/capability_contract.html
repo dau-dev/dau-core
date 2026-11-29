@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dau_core.capability_contract &#8212; dau core v0.15.0</title>
+    <title>dau_core.capability_contract &#8212; dau core v0.16.0</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma-code.css?v=a950e949" />
@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../_static/documentation_options.js?v=ef97403f"></script>
+    <script src="../../_static/documentation_options.js?v=7de89ed4"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -453,7 +453,7 @@ window.runMermaid = runMermaid;</script>
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.15.0</span>
+    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.16.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -468,7 +468,7 @@ window.runMermaid = runMermaid;</script>
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.15.0</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.16.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -1284,14 +1284,14 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.composition</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreSpec</span><span class="p">,</span> <span class="n">ScanCompositionSpec</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.cores</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContractKind</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.cores</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContractKind</span><span class="p">,</span> <span class="n">CoreRole</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.design</span><span class="w"> </span><span class="kn">import</span> <span class="n">DauDesign</span><span class="p">,</span> <span class="n">OperatorUnit</span><span class="p">,</span> <span class="n">UnitKind</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CheckedModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.registers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CURRENT_REGISTER_MAP_VERSION</span><span class="p">,</span> <span class="n">RegisterMapVersion</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">core</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.stream</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogicalType</span><span class="p">,</span> <span class="n">OperationCode</span>
 
-<span class="n">CAPABILITY_CONTRACT_SCHEMA</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">CAPABILITY_CONTRACT_SCHEMA</span> <span class="o">=</span> <span class="mi">2</span>
 
 <span class="c1"># the keys ``CapabilityContract.to_mapping`` writes beside the model's own</span>
 <span class="c1"># fields: the envelope and the derived register words</span>
@@ -1334,6 +1334,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">module</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">contract_kind</span><span class="p">:</span> <span class="n">ContractKind</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">count_port</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">role</span><span class="p">:</span> <span class="n">CoreRole</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">opcodes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OperationCode</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">input_types</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">LogicalType</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">unit_kind</span><span class="p">:</span> <span class="n">UnitKind</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
@@ -1358,6 +1359,7 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"module"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">module</span><span class="p">,</span>
             <span class="s2">"contract_kind"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">contract_kind</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">contract_kind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="s2">"count_port"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">count_port</span><span class="p">,</span>
+            <span class="s2">"role"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">role</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">role</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="s2">"opcodes"</span><span class="p">:</span> <span class="p">[</span><span class="n">opcode</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">opcode</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">opcodes</span><span class="p">],</span>
             <span class="s2">"input_types"</span><span class="p">:</span> <span class="p">[</span><span class="n">logical_type</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">logical_type</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_types</span><span class="p">],</span>
             <span class="s2">"unit_kind"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit_kind</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit_kind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
@@ -1377,6 +1379,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">module</span><span class="o">=</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"module"</span><span class="p">],</span>
             <span class="n">contract_kind</span><span class="o">=</span><span class="n">ContractKind</span><span class="p">(</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"contract_kind"</span><span class="p">])</span> <span class="k">if</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"contract_kind"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">count_port</span><span class="o">=</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"count_port"</span><span class="p">],</span>
+            <span class="n">role</span><span class="o">=</span><span class="n">CoreRole</span><span class="p">(</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"role"</span><span class="p">])</span> <span class="k">if</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">opcodes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">OperationCode</span><span class="p">[</span><span class="n">token</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"opcodes"</span><span class="p">]),</span>
             <span class="n">input_types</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">[</span><span class="n">token</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"input_types"</span><span class="p">]),</span>
             <span class="n">unit_kind</span><span class="o">=</span><span class="n">UnitKind</span><span class="p">(</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"unit_kind"</span><span class="p">])</span> <span class="k">if</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"unit_kind"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
@@ -1391,21 +1394,29 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="LaneCapability">
 <a class="viewcode-back" href="../../autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.LaneCapability">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LaneCapability</span><span class="p">(</span><span class="n">CheckedModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""One scan lane: the terminal operator core, its optional partition</span>
-<span class="sd">    filter, and the ordered mid-lane operator ``chain`` between them."""</span>
+<span class="w">    </span><span class="sd">"""One scan lane: its cores in stream order. The last is the ``sink``;</span>
+<span class="sd">    a first core with the ``lane-partition`` role is the lane's</span>
+<span class="sd">    ``partition`` filter; the cores between them are the ``chain``."""</span>
 
-    <span class="n">sink</span><span class="p">:</span> <span class="n">CoreCapability</span>
-    <span class="n">partition</span><span class="p">:</span> <span class="n">CoreCapability</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">chain</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="n">cores</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoreCapability</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoreCapability</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">first</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">first</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">first</span><span class="o">.</span><span class="n">role</span> <span class="ow">is</span> <span class="n">CoreRole</span><span class="o">.</span><span class="n">LANE_PARTITION</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">chain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">partition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 
 <div class="viewcode-block" id="LaneCapability.to_mapping">
 <a class="viewcode-back" href="../../autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.LaneCapability.to_mapping">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_mapping</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="p">{</span>
-            <span class="s2">"sink"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">(),</span>
-            <span class="s2">"partition"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">partition</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">partition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"chain"</span><span class="p">:</span> <span class="p">[</span><span class="n">stage</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">chain</span><span class="p">],</span>
-        <span class="p">}</span></div>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"cores"</span><span class="p">:</span> <span class="p">[</span><span class="n">capability</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">]}</span></div>
 
 
 <div class="viewcode-block" id="LaneCapability.from_mapping">
@@ -1413,12 +1424,7 @@ window.runMermaid = runMermaid;</script>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_mapping</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">mapping</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">LaneCapability</span><span class="p">:</span>
         <span class="n">mapping</span> <span class="o">=</span> <span class="n">_exact_keys</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">),</span> <span class="s2">"lane capability"</span><span class="p">)</span>
-        <span class="n">partition</span> <span class="o">=</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"partition"</span><span class="p">]</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-            <span class="n">sink</span><span class="o">=</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"sink"</span><span class="p">]),</span>
-            <span class="n">partition</span><span class="o">=</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">partition</span><span class="p">)</span> <span class="k">if</span> <span class="n">partition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="n">chain</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">stage</span><span class="p">)</span> <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"chain"</span><span class="p">]),</span>
-        <span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">cores</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">capability</span><span class="p">)</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"cores"</span><span class="p">]))</span></div>
 </div>
 
 
@@ -1490,6 +1496,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">module</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">module</span><span class="p">,</span>
                 <span class="n">contract_kind</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">contract_kind</span><span class="p">,</span>
                 <span class="n">count_port</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">count_port</span><span class="p">,</span>
+                <span class="n">role</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">role</span><span class="p">,</span>
                 <span class="n">opcodes</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">opcodes</span><span class="p">,</span>
                 <span class="n">input_types</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">input_types</span><span class="p">,</span>
                 <span class="n">unit_kind</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">unit_kind</span><span class="p">,</span>
@@ -1557,6 +1564,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">module</span><span class="o">=</span><span class="n">definition</span><span class="o">.</span><span class="n">module</span><span class="p">,</span>
         <span class="n">contract_kind</span><span class="o">=</span><span class="n">definition</span><span class="o">.</span><span class="n">contract_kind</span><span class="p">,</span>
         <span class="n">count_port</span><span class="o">=</span><span class="n">definition</span><span class="o">.</span><span class="n">count_port</span><span class="p">,</span>
+        <span class="n">role</span><span class="o">=</span><span class="n">definition</span><span class="o">.</span><span class="n">role</span><span class="p">,</span>
         <span class="n">opcodes</span><span class="o">=</span><span class="n">definition</span><span class="o">.</span><span class="n">opcodes</span><span class="p">,</span>
         <span class="n">input_types</span><span class="o">=</span><span class="n">definition</span><span class="o">.</span><span class="n">opcode_input_types</span><span class="p">,</span>
         <span class="n">unit_kind</span><span class="o">=</span><span class="n">definition</span><span class="o">.</span><span class="n">unit_kind</span><span class="p">,</span>
@@ -1581,14 +1589,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">spec</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">CapabilityContract</span><span class="p">(</span>
         <span class="n">name</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-        <span class="n">lanes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span>
-            <span class="n">LaneCapability</span><span class="p">(</span>
-                <span class="n">sink</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="p">),</span>
-                <span class="n">partition</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">lane</span><span class="o">.</span><span class="n">partition</span><span class="p">)</span> <span class="k">if</span> <span class="n">lane</span><span class="o">.</span><span class="n">partition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="n">chain</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">core_capability</span><span class="p">(</span><span class="n">stage</span><span class="p">)</span> <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">chain</span><span class="p">),</span>
-            <span class="p">)</span>
-            <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">lanes</span>
-        <span class="p">),</span>
+        <span class="n">lanes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">LaneCapability</span><span class="p">(</span><span class="n">cores</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">core_capability</span><span class="p">(</span><span class="n">core_spec</span><span class="p">)</span> <span class="k">for</span> <span class="n">core_spec</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">cores</span><span class="p">))</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">lanes</span><span class="p">),</span>
         <span class="n">partitioner</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">partitioner</span><span class="p">)</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">partitioner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span></div>
 

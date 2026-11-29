@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dau_core.capability_contract &#8212; dau core v0.15.0</title>
+    <title>dau_core.capability_contract &#8212; dau core v0.16.0</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
@@ -16,7 +16,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../../_static/documentation_options.js?v=ef97403f"></script>
+    <script src="../../../_static/documentation_options.js?v=7de89ed4"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,7 +49,7 @@
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.15.0</span>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.16.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -64,7 +64,7 @@
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.15.0</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.16.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -882,6 +882,9 @@
     <a href="#dau_core.capability_contract.CoreCapability.count_port">CoreCapability.count_port</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.capability_contract.CoreCapability.role">CoreCapability.role</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.capability_contract.CoreCapability.opcodes">CoreCapability.opcodes</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -910,6 +913,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.capability_contract.LaneCapability">LaneCapability</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.capability_contract.LaneCapability.cores">LaneCapability.cores</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.capability_contract.LaneCapability.sink">LaneCapability.sink</a>
@@ -1038,7 +1044,7 @@ protocol level), never in <code class="docutils literal notranslate"><span class
 <td><p>One operator core instance as the contract describes it: registry</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.capability_contract.LaneCapability" title="dau_core.capability_contract.LaneCapability"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LaneCapability</span></code></a></p></td>
-<td><p>One scan lane: the terminal operator core, its optional partition</p></td>
+<td><p>One scan lane: its cores in stream order. The last is the <code class="docutils literal notranslate"><span class="pre">sink</span></code>;</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.capability_contract.CapabilityContract" title="dau_core.capability_contract.CapabilityContract"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CapabilityContract</span></code></a></p></td>
 <td><p>The advertised capability truth of one composed design.</p></td>
@@ -1069,7 +1075,7 @@ protocol level), never in <code class="docutils literal notranslate"><span class
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_core.capability_contract.CAPABILITY_CONTRACT_SCHEMA">
-<span class="sig-prename descclassname"><span class="pre">dau_core.capability_contract.</span></span><span class="sig-name descname"><span class="pre">CAPABILITY_CONTRACT_SCHEMA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#dau_core.capability_contract.CAPABILITY_CONTRACT_SCHEMA" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_core.capability_contract.</span></span><span class="sig-name descname"><span class="pre">CAPABILITY_CONTRACT_SCHEMA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#dau_core.capability_contract.CAPABILITY_CONTRACT_SCHEMA" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -1120,6 +1126,11 @@ validated to form a valid model.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_core.capability_contract.CoreCapability.count_port">
 <span class="sig-name descname"><span class="pre">count_port</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.capability_contract.CoreCapability.count_port" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.capability_contract.CoreCapability.role">
+<span class="sig-name descname"><span class="pre">role</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../cores/index.html#dau_core.cores.CoreRole" title="dau_core.cores.CoreRole"><span class="pre">dau_core.cores.CoreRole</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.capability_contract.CoreCapability.role" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1176,25 +1187,31 @@ hardware opcodes and never advertised as such.</p>
 <dt class="sig sig-object py" id="dau_core.capability_contract.LaneCapability">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.capability_contract.</span></span><span class="sig-name descname"><span class="pre">LaneCapability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data:</span> <span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/dau_core/capability_contract.html#LaneCapability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.capability_contract.LaneCapability" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../models/index.html#dau_core.models.CheckedModel" title="dau_core.models.CheckedModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dau_core.models.CheckedModel</span></code></a></p>
-<p>One scan lane: the terminal operator core, its optional partition
-filter, and the ordered mid-lane operator <code class="docutils literal notranslate"><span class="pre">chain</span></code> between them.</p>
+<p>One scan lane: its cores in stream order. The last is the <code class="docutils literal notranslate"><span class="pre">sink</span></code>;
+a first core with the <code class="docutils literal notranslate"><span class="pre">lane-partition</span></code> role is the lane’s
+<code class="docutils literal notranslate"><span class="pre">partition</span></code> filter; the cores between them are the <code class="docutils literal notranslate"><span class="pre">chain</span></code>.</p>
 <p>Create a new model by parsing and validating input data from keyword arguments.</p>
 <p>Raises [<cite>ValidationError</cite>][pydantic_core.ValidationError] if the input data cannot be
 validated to form a valid model.</p>
 <p><cite>self</cite> is explicitly positional-only to allow <cite>self</cite> as a field name.</p>
 <dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.capability_contract.LaneCapability.cores">
+<span class="sig-name descname"><span class="pre">cores</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_core.capability_contract.LaneCapability.cores" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="dau_core.capability_contract.LaneCapability.sink">
-<span class="sig-name descname"><span class="pre">sink</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a></em><a class="headerlink" href="#dau_core.capability_contract.LaneCapability.sink" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sink</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a></em><a class="headerlink" href="#dau_core.capability_contract.LaneCapability.sink" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="py attribute">
+<dl class="py property">
 <dt class="sig sig-object py" id="dau_core.capability_contract.LaneCapability.partition">
-<span class="sig-name descname"><span class="pre">partition</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.capability_contract.LaneCapability.partition" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">partition</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.capability_contract.LaneCapability.partition" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="py attribute">
+<dl class="py property">
 <dt class="sig sig-object py" id="dau_core.capability_contract.LaneCapability.chain">
-<span class="sig-name descname"><span class="pre">chain</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></em><a class="headerlink" href="#dau_core.capability_contract.LaneCapability.chain" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">chain</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_core.capability_contract.LaneCapability.chain" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -1396,6 +1413,9 @@ reads it.</p>
     <a href="#dau_core.capability_contract.CoreCapability.count_port">CoreCapability.count_port</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.capability_contract.CoreCapability.role">CoreCapability.role</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.capability_contract.CoreCapability.opcodes">CoreCapability.opcodes</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1424,6 +1444,9 @@ reads it.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.capability_contract.LaneCapability">LaneCapability</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.capability_contract.LaneCapability.cores">LaneCapability.cores</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.capability_contract.LaneCapability.sink">LaneCapability.sink</a>

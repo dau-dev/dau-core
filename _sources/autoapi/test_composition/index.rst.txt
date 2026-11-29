@@ -59,6 +59,7 @@ Functions
    test_composition.test_front_unpack_rejects_a_non_unpack_core
    test_composition.test_front_unpack_less_composition_is_unchanged
    test_composition.test_exactly_one_success_close_out_per_lane_is_enforced
+   test_composition.test_a_lane_reads_its_partition_chain_and_sink_from_the_core_order
    test_composition.test_spec_canonical_round_trip_and_hash_stability
    test_composition.test_spec_hash_is_config_order_insensitive_and_content_sensitive
    test_composition.test_spec_hash_pinned_fixture
@@ -236,6 +237,8 @@ Module Contents
 .. py:function:: test_front_unpack_less_composition_is_unchanged() -> None
 
 .. py:function:: test_exactly_one_success_close_out_per_lane_is_enforced() -> None
+
+.. py:function:: test_a_lane_reads_its_partition_chain_and_sink_from_the_core_order() -> None
 
 .. py:function:: test_spec_canonical_round_trip_and_hash_stability() -> None
 

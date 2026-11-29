@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dau_core.composition &#8212; dau core v0.15.0</title>
+    <title>dau_core.composition &#8212; dau core v0.16.0</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
@@ -16,7 +16,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../../_static/documentation_options.js?v=ef97403f"></script>
+    <script src="../../../_static/documentation_options.js?v=7de89ed4"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,7 +49,7 @@
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.15.0</span>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.16.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -64,7 +64,7 @@
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.15.0</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.16.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -900,6 +900,12 @@
     <a href="#dau_core.composition.LaneSpec">LaneSpec</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.composition.LaneSpec.cores">LaneSpec.cores</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.composition.LaneSpec.model_post_init">LaneSpec.model_post_init()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.composition.LaneSpec.sink">LaneSpec.sink</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1084,7 +1090,7 @@ planner-facing cost of a design before it is built.</p>
 <td><p>One registry core plus its config-port bindings (SystemVerilog</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.LaneSpec" title="dau_core.composition.LaneSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LaneSpec</span></code></a></p></td>
-<td><p>One lane of the scan: an optional row-atomic partition filter, an</p></td>
+<td><p>One lane of the scan: its cores in stream order. The last core is</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.ScanCompositionSpec" title="dau_core.composition.ScanCompositionSpec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ScanCompositionSpec</span></code></a></p></td>
 <td><p>One scan fanned to <code class="docutils literal notranslate"><span class="pre">len(lanes)</span></code> lanes with per-lane output</p></td>
@@ -1249,28 +1255,41 @@ exactly as before.</p>
 <dt class="sig sig-object py" id="dau_core.composition.LaneSpec">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.composition.</span></span><span class="sig-name descname"><span class="pre">LaneSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data:</span> <span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_core.composition.LaneSpec" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../models/index.html#dau_core.models.CheckedModel" title="dau_core.models.CheckedModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dau_core.models.CheckedModel</span></code></a></p>
-<p>One lane of the scan: an optional row-atomic partition filter, an
-optional ordered <code class="docutils literal notranslate"><span class="pre">chain</span></code> of mid-lane operator stages
-(filter -&gt; map -&gt; …), and the terminal operator core. Chain stages
-speak the stream+status contract but need no status counter; the
-terminal core’s count port backs the lane register block.</p>
+<p>One lane of the scan: its cores in stream order. The last core is
+the <code class="docutils literal notranslate"><span class="pre">sink</span></code>, whose count port backs the lane register block. A first
+core whose registry role is <code class="docutils literal notranslate"><span class="pre">lane-partition</span></code> is the lane’s row-atomic
+<code class="docutils literal notranslate"><span class="pre">partition</span></code> filter. The cores between them are the <code class="docutils literal notranslate"><span class="pre">chain</span></code> of
+mid-lane operator stages (filter -&gt; map -&gt; …), which speak the
+stream+status contract but need no status counter.</p>
 <p>Create a new model by parsing and validating input data from keyword arguments.</p>
 <p>Raises [<cite>ValidationError</cite>][pydantic_core.ValidationError] if the input data cannot be
 validated to form a valid model.</p>
 <p><cite>self</cite> is explicitly positional-only to allow <cite>self</cite> as a field name.</p>
 <dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.composition.LaneSpec.cores">
+<span class="sig-name descname"><span class="pre">cores</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.composition.CoreSpec" title="dau_core.composition.CoreSpec"><span class="pre">CoreSpec</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_core.composition.LaneSpec.cores" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_core.composition.LaneSpec.model_post_init">
+<span class="sig-name descname"><span class="pre">model_post_init</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_core.composition.LaneSpec.model_post_init" title="Link to this definition">¶</a></dt>
+<dd><p>Override this method to perform additional initialization after <cite>__init__</cite> and <cite>model_construct</cite>.
+This is useful if you want to do some validation that requires the entire model to be initialized.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="dau_core.composition.LaneSpec.sink">
-<span class="sig-name descname"><span class="pre">sink</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.composition.CoreSpec" title="dau_core.composition.CoreSpec"><span class="pre">CoreSpec</span></a></em><a class="headerlink" href="#dau_core.composition.LaneSpec.sink" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sink</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.composition.CoreSpec" title="dau_core.composition.CoreSpec"><span class="pre">CoreSpec</span></a></em><a class="headerlink" href="#dau_core.composition.LaneSpec.sink" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="py attribute">
+<dl class="py property">
 <dt class="sig sig-object py" id="dau_core.composition.LaneSpec.partition">
-<span class="sig-name descname"><span class="pre">partition</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.composition.CoreSpec" title="dau_core.composition.CoreSpec"><span class="pre">CoreSpec</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.composition.LaneSpec.partition" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">partition</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.composition.CoreSpec" title="dau_core.composition.CoreSpec"><span class="pre">CoreSpec</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.composition.LaneSpec.partition" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="py attribute">
+<dl class="py property">
 <dt class="sig sig-object py" id="dau_core.composition.LaneSpec.chain">
-<span class="sig-name descname"><span class="pre">chain</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.composition.CoreSpec" title="dau_core.composition.CoreSpec"><span class="pre">CoreSpec</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></em><a class="headerlink" href="#dau_core.composition.LaneSpec.chain" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">chain</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.composition.CoreSpec" title="dau_core.composition.CoreSpec"><span class="pre">CoreSpec</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_core.composition.LaneSpec.chain" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1535,7 +1554,7 @@ prevent. A combinational core’s point answers for any clock.</p>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_core.composition.SPEC_CANONICAL_VERSION">
-<span class="sig-prename descclassname"><span class="pre">dau_core.composition.</span></span><span class="sig-name descname"><span class="pre">SPEC_CANONICAL_VERSION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'8'</span></em><a class="headerlink" href="#dau_core.composition.SPEC_CANONICAL_VERSION" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_core.composition.</span></span><span class="sig-name descname"><span class="pre">SPEC_CANONICAL_VERSION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'9'</span></em><a class="headerlink" href="#dau_core.composition.SPEC_CANONICAL_VERSION" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1714,6 +1733,12 @@ departed name it meets.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.composition.LaneSpec">LaneSpec</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.composition.LaneSpec.cores">LaneSpec.cores</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.composition.LaneSpec.model_post_init">LaneSpec.model_post_init()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.composition.LaneSpec.sink">LaneSpec.sink</a>
