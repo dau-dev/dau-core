@@ -95,7 +95,7 @@ def test_sorted_scan_contract_carries_sorter_capacity_and_splitters() -> None:
 def test_scalar_aggregation_core_contract_advertises_hardware_and_host_truth() -> None:
     contract = CapabilityContract(
         name="mm-stream-job",
-        lanes=(LaneCapability(sink=core_capability("record-batch-aggregation")),),
+        lanes=(LaneCapability(cores=(core_capability("record-batch-aggregation"),)),),
     )
     assert contract.hardware_opcodes == _HW_AGGREGATION_OPCODES
     assert contract.operator_bitmap == 0x1E
@@ -135,10 +135,10 @@ def test_contract_to_design_counts_units_by_identical_core() -> None:
     contract = CapabilityContract(
         name="mixed",
         lanes=(
-            LaneCapability(sink=aggregation),
-            LaneCapability(sink=aggregation),
-            LaneCapability(sink=sorter),
-            LaneCapability(sink=core_capability("bar-aggregation")),  # no unit contribution
+            LaneCapability(cores=(aggregation,)),
+            LaneCapability(cores=(aggregation,)),
+            LaneCapability(cores=(sorter,)),
+            LaneCapability(cores=(core_capability("bar-aggregation"),)),  # no unit contribution
         ),
     )
     design = contract.to_design()
@@ -157,7 +157,7 @@ def test_bar_noc_contract_design_offers_no_aggregation_capacity() -> None:
 
 
 def test_composition_and_hand_built_contracts_share_one_core_derivation() -> None:
-    spec = ScanCompositionSpec(name="bar-scan", lanes=(LaneSpec(sink=CoreSpec(core="bar-aggregation", config={"cfg_mode": "2'd0"})),))
+    spec = ScanCompositionSpec(name="bar-scan", lanes=(LaneSpec(cores=(CoreSpec(core="bar-aggregation", config={"cfg_mode": "2'd0"}),)),))
     contract = capability_contract(spec)
     assert contract.lanes[0].sink == core_capability(CoreSpec(core="bar-aggregation", config={"cfg_mode": "2'd0"}))
 
@@ -180,15 +180,19 @@ def test_chain_lanes_carry_chain_capabilities_and_opcode_truth() -> None:
     assert OperationCode.AVERAGE not in contract.hardware_opcodes
 
     mapping = contract.to_mapping()
-    assert len(mapping["lanes"][0]["chain"]) == 3
+    assert [core["core"] for core in mapping["lanes"][0]["cores"]] == [capability.core for capability in lane.cores]
+    assert mapping["lanes"][0]["cores"][0]["role"] == "lane-partition"
     restored = CapabilityContract.from_mapping(json.loads(json.dumps(mapping)))
     assert restored == contract
+    # the roles are read from the core order, so they come back from a manifest
+    assert restored.lanes[0].partition == lane.partition
+    assert lane.partition is not None and lane.partition.core == "pair-key-filter"
+    assert lane.cores == (lane.partition, *lane.chain, lane.sink)
 
 
 def test_a_contract_mapping_with_a_missing_or_unknown_key_raises() -> None:
     """A missing or misspelled key used to read as its empty default: no
-    ``lanes`` loaded as a valid zero-lane contract, no ``chain`` as a bare
-    lane. Every key the writer emits is required, and nothing else is
+    ``lanes`` loaded as a valid zero-lane contract. Every key the writer emits is required, and nothing else is
     accepted."""
     mapping = capability_contract(q6_scan_spec(lanes=1)).to_mapping()
 
@@ -199,12 +203,12 @@ def test_a_contract_mapping_with_a_missing_or_unknown_key_raises() -> None:
     with pytest.raises(ValueError, match=r"unexpected keys \['lane'\]"):
         CapabilityContract.from_mapping(misspelled)
 
-    chainless = json.loads(json.dumps(mapping))
-    del chainless["lanes"][0]["chain"]
-    with pytest.raises(ValueError, match=r"lane capability mapping: missing keys \['chain'\]"):
-        CapabilityContract.from_mapping(chainless)
+    coreless = json.loads(json.dumps(mapping))
+    del coreless["lanes"][0]["cores"]
+    with pytest.raises(ValueError, match=r"lane capability mapping: missing keys \['cores'\]"):
+        CapabilityContract.from_mapping(coreless)
     paramless = json.loads(json.dumps(mapping))
-    del paramless["lanes"][0]["sink"]["params"]
+    del paramless["lanes"][0]["cores"][-1]["params"]
     with pytest.raises(ValueError, match=r"core capability mapping: missing keys \['params'\]"):
         CapabilityContract.from_mapping(paramless)
 
@@ -226,7 +230,7 @@ def test_the_contract_models_are_ccflow_models_not_dataclasses() -> None:
 
 
 def test_a_contract_copies_with_a_field_replaced_and_stays_hashable() -> None:
-    lane = LaneCapability(sink=core_capability("record-batch-aggregation"))
+    lane = LaneCapability(cores=(core_capability("record-batch-aggregation"),))
     contract = CapabilityContract(name="twin", lanes=(lane,), partitioner=core_capability("key-mask-dispatcher"))
     twin = contract.model_copy(update={"partitioner": None})
     assert twin.partitioner is None and twin.lanes == contract.lanes
@@ -253,7 +257,7 @@ def test_a_core_capability_carries_the_parameters_it_was_built_with() -> None:
     from dau_core.operators import DispatchMode
 
     dispatcher = CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 4, "MODE": int(DispatchMode.EXACT_BRANCH)})
-    lane = LaneSpec(sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}))
+    lane = LaneSpec(cores=(CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),))
     contract = capability_contract(ScanCompositionSpec(name="t", lanes=(lane,) * 4, partitioner=dispatcher))
 
     assert contract.partitioner is not None

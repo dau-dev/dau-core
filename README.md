@@ -125,9 +125,11 @@ spec = ScanCompositionSpec(
     name="bar-noc-4",
     lanes=tuple(
         LaneSpec(
-            sink=CoreSpec(core="bar-aggregation", config={"cfg_mode": "2'd0"}),
-            partition=CoreSpec(core="pair-key-filter",
-                               config={"cfg_key_mask": "32'd3", "cfg_key_match": f"32'd{lane}"}),
+            cores=(
+                CoreSpec(core="pair-key-filter",
+                         config={"cfg_key_mask": "32'd3", "cfg_key_match": f"32'd{lane}"}),
+                CoreSpec(core="bar-aggregation", config={"cfg_mode": "2'd0"}),
+            ),
         )
         for lane in range(4)
     ),
@@ -164,9 +166,7 @@ spec = ScanCompositionSpec(
     data_width=512,   # SLOTS=4: four quad rows per cycle
     lanes=(
         LaneSpec(
-            sink=CoreSpec(core="wide-field-sum-aggregation",
-                          config={"cfg_field_mask": "4'b0010"}),
-            chain=(
+            cores=(
                 # shipdate >= 8766 AND shipdate < 9131
                 CoreSpec(core="wide-row-predicate-filter", config={
                     "cfg_field0": "2'd0", "cfg_op0": "3'd6", "cfg_constant0": "32'd8766",
@@ -179,6 +179,8 @@ spec = ScanCompositionSpec(
                     "cfg_op": "3'd4", "cfg_dst_field": "2'd1",
                     "cfg_src_a_field": "2'd1", "cfg_src_b_field": "2'd2",
                     "cfg_shift": "5'd15"}),
+                CoreSpec(core="wide-field-sum-aggregation",
+                         config={"cfg_field_mask": "4'b0010"}),
             ),
         ),
     ),

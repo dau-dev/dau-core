@@ -1338,6 +1338,7 @@ pair-key-filter:
   module: dau_pair_key_filter
   source: dau_pair_key_filter.sv
   description: Key partition filter for 16-byte pair rows (NoC lane splitter).
+  role: lane-partition
   golden: dau_core.operators:filter_bar_rows_by_key
   bench: dau_core.tests.cocotb_benches.dau_pair_key_filter_tb
   measured_from: 1:54b71460482ab2e2172d123dc9a14fef3fbf77a0450dc4c4c82f587b27b5b1ad

@@ -33,7 +33,15 @@ def _partition(lane: int, lanes: int) -> CoreSpec:
 def bar_noc_spec(lanes: int = 4) -> ScanCompositionSpec:
     return ScanCompositionSpec(
         name=f"bar-noc-{lanes}",
-        lanes=tuple(LaneSpec(sink=_BAR, partition=_partition(lane, lanes)) for lane in range(lanes)),
+        lanes=tuple(
+            LaneSpec(
+                cores=(
+                    _partition(lane, lanes),
+                    _BAR,
+                )
+            )
+            for lane in range(lanes)
+        ),
     )
 
 
@@ -41,9 +49,9 @@ def test_spec_validates_lane_cores() -> None:
     with pytest.raises(CompositionError, match="at least one lane"):
         ScanCompositionSpec(name="empty", lanes=())
     with pytest.raises(CompositionError, match="not an operator"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=CoreSpec(core="stream-broadcast")),))
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="stream-broadcast"),)),))
     with pytest.raises(CompositionError, match="status counter"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=CoreSpec(core="int32-map-alu")),))
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="int32-map-alu"),)),))
 
 
 def test_core_names_cover_infrastructure_and_lanes() -> None:
@@ -61,7 +69,7 @@ def test_estimated_resources_scale_with_lanes() -> None:
 
 
 def test_single_lane_filterless_scan_is_valid() -> None:
-    spec = ScanCompositionSpec(name="bar-scan", lanes=(LaneSpec(sink=_BAR),))
+    spec = ScanCompositionSpec(name="bar-scan", lanes=(LaneSpec(cores=(_BAR,)),))
     assert "pair-key-filter" not in spec.core_names()
     assert _priced(spec).lut > 0
 
@@ -74,7 +82,7 @@ def _range_partitioner(lanes: int) -> CoreSpec:
 def sorted_scan_spec(lanes: int = 4) -> ScanCompositionSpec:
     return ScanCompositionSpec(
         name=f"sorted-scan-{lanes}",
-        lanes=tuple(LaneSpec(sink=CoreSpec(core="bitonic-sorter")) for _ in range(lanes)),
+        lanes=tuple(LaneSpec(cores=(CoreSpec(core="bitonic-sorter"),)) for _ in range(lanes)),
         partitioner=_range_partitioner(lanes),
     )
 
@@ -91,7 +99,14 @@ def test_shared_partitioner_rejects_per_lane_partitions() -> None:
     with pytest.raises(CompositionError, match="already has a shared partitioner"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=_BAR, partition=_partition(0, 4)),),
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        _partition(0, 4),
+                        _BAR,
+                    )
+                ),
+            ),
             partitioner=_range_partitioner(4),
         )
 
@@ -100,7 +115,7 @@ def test_shared_partitioner_must_be_operator() -> None:
     with pytest.raises(CompositionError, match="not an operator"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=_BAR),),
+            lanes=(LaneSpec(cores=(_BAR,)),),
             partitioner=CoreSpec(core="stream-broadcast"),
         )
 
@@ -126,7 +141,18 @@ def q6_scan_spec(lanes: int = 4) -> ScanCompositionSpec:
     reduce_core = CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"})
     return ScanCompositionSpec(
         name=f"q6-scan-{lanes}",
-        lanes=tuple(LaneSpec(sink=reduce_core, partition=_partition(lane, lanes), chain=(where_a, where_b, revenue)) for lane in range(lanes)),
+        lanes=tuple(
+            LaneSpec(
+                cores=(
+                    _partition(lane, lanes),
+                    where_a,
+                    where_b,
+                    revenue,
+                    reduce_core,
+                )
+            )
+            for lane in range(lanes)
+        ),
     )
 
 
@@ -141,15 +167,35 @@ def test_chain_lanes_validate_and_close_core_names() -> None:
 
 def test_chain_stages_must_be_operators() -> None:
     with pytest.raises(CompositionError, match="chain stage 'stream-broadcast' is stream-infra"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="stream-broadcast"),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="stream-broadcast"),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
 
 
 def test_chain_stages_need_no_status_counter() -> None:
     # row-map-alu exposes no count port: legal mid-chain, illegal terminal
-    spec = ScanCompositionSpec(name="ok", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="row-map-alu"),)),))
+    spec = ScanCompositionSpec(
+        name="ok",
+        lanes=(
+            LaneSpec(
+                cores=(
+                    CoreSpec(core="row-map-alu"),
+                    _BAR,
+                )
+            ),
+        ),
+    )
     assert "row-map-alu" in spec.core_names()
     with pytest.raises(CompositionError, match="status counter"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=CoreSpec(core="row-map-alu")),))
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="row-map-alu"),)),))
 
 
 def test_chain_resources_are_counted_per_lane() -> None:
@@ -157,7 +203,16 @@ def test_chain_resources_are_counted_per_lane() -> None:
     chained = _priced(
         ScanCompositionSpec(
             name="chained",
-            lanes=tuple(LaneSpec(sink=_BAR, partition=_partition(lane, 2), chain=(CoreSpec(core="row-map-alu"),)) for lane in range(2)),
+            lanes=tuple(
+                LaneSpec(
+                    cores=(
+                        _partition(lane, 2),
+                        CoreSpec(core="row-map-alu"),
+                        _BAR,
+                    )
+                )
+                for lane in range(2)
+            ),
         )
     )
     stage = core("row-map-alu").resource_measurement(part=_PART, clock_ns=_CLOCK_NS, params={}).usable_envelope()
@@ -168,15 +223,45 @@ def test_chain_resources_are_counted_per_lane() -> None:
 def test_core_params_validate_declared_names_and_positive_values() -> None:
     # a declared parameter override on a chain-stage membership filter is accepted
     membership = CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 6_000_000})
-    spec = ScanCompositionSpec(name="q3-membership", lanes=(LaneSpec(sink=_BAR, chain=(membership,)),))
+    spec = ScanCompositionSpec(
+        name="q3-membership",
+        lanes=(
+            LaneSpec(
+                cores=(
+                    membership,
+                    _BAR,
+                )
+            ),
+        ),
+    )
     assert spec.lanes[0].chain[0].params == {"KEY_SPACE": 6_000_000}
 
     # an undeclared parameter name is rejected
     with pytest.raises(CompositionError, match="no overridable parameter 'KEYSPACE'"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="key-membership-filter", params={"KEYSPACE": 6_000_000}),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="key-membership-filter", params={"KEYSPACE": 6_000_000}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     # a core that declares no parameters rejects every override
     with pytest.raises(CompositionError, match="no overridable parameter 'KEY_SPACE' \\(declared: none\\)"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="datetime-format", params={"KEY_SPACE": 8}),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="datetime-format", params={"KEY_SPACE": 8}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     # type garbage is rejected at the field boundary, never coerced (True -> 1
     # would silently satisfy the positive-int contract)
     import pydantic
@@ -190,16 +275,46 @@ def test_core_params_validate_declared_names_and_positive_values() -> None:
         CoreSpec(core="key-membership-filter", params={"KEY_SPACE": "4"})
     # non-positive / non-int values are rejected
     with pytest.raises(CompositionError, match="must be a positive int"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 0}),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 0}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     with pytest.raises(CompositionError, match="must be a positive int"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="key-membership-filter", params={"KEY_SPACE": -64}),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="key-membership-filter", params={"KEY_SPACE": -64}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
 
 
 def test_a_design_may_pick_an_element_type_by_name() -> None:
     """What the migration is FOR: a design says what its fields are, not how
     many bits they take."""
     typed = CoreSpec(core="row-predicate-filter", params={"FIELD_WIDTH": "int16"})
-    ScanCompositionSpec(name="ok", lanes=(LaneSpec(sink=_BAR, chain=(typed,)),))
+    ScanCompositionSpec(
+        name="ok",
+        lanes=(
+            LaneSpec(
+                cores=(
+                    typed,
+                    _BAR,
+                )
+            ),
+        ),
+    )
     # stored as the encoding, so everything downstream -- the `-generic` a
     # synthesis run passes, the measured coordinate it is priced against --
     # sees one integer form and never has to know how it was written
@@ -207,7 +322,15 @@ def test_a_design_may_pick_an_element_type_by_name() -> None:
 
     with pytest.raises(CompositionError, match="must be one of int16, int32, int64, got float32"):
         ScanCompositionSpec(
-            name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="row-predicate-filter", params={"FIELD_WIDTH": "float32"}),)),)
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="row-predicate-filter", params={"FIELD_WIDTH": "float32"}),
+                        _BAR,
+                    )
+                ),
+            ),
         )
     with pytest.raises(CompositionError, match="names no element type"):
         CoreSpec(core="row-predicate-filter", params={"FIELD_WIDTH": "int32ish"})
@@ -221,7 +344,14 @@ def test_a_type_and_its_width_are_the_same_design() -> None:
     def spec(field: Any) -> ScanCompositionSpec:
         return ScanCompositionSpec(
             name="q6-where",
-            lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="row-predicate-filter", params={"FIELD_WIDTH": field}),)),),
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="row-predicate-filter", params={"FIELD_WIDTH": field}),
+                        _BAR,
+                    )
+                ),
+            ),
         )
 
     assert spec_hash(spec("int32")) == spec_hash(spec(32))
@@ -230,9 +360,9 @@ def test_a_type_and_its_width_are_the_same_design() -> None:
 def test_minimum_constraint_mirrors_the_rolling_window_guard() -> None:
     # the rolling-moment window is >= 2 (a size-1 sample variance is undefined);
     # rejected at composition time, mirroring the core's RTL elaboration guard
-    ScanCompositionSpec(name="ok", lanes=(LaneSpec(sink=CoreSpec(core="rolling-moments", params={"WINDOW": 2})),))
+    ScanCompositionSpec(name="ok", lanes=(LaneSpec(cores=(CoreSpec(core="rolling-moments", params={"WINDOW": 2}),)),))
     with pytest.raises(CompositionError, match="must be >= 2"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=CoreSpec(core="rolling-moments", params={"WINDOW": 1})),))
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="rolling-moments", params={"WINDOW": 1}),)),))
 
 
 def test_a_declared_zero_minimum_admits_zero() -> None:
@@ -241,12 +371,26 @@ def test_a_declared_zero_minimum_admits_zero() -> None:
     # blanket positive-int rule must not make a declared minimum 0 unreachable
     ScanCompositionSpec(
         name="ok",
-        lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="fixed-point-divide", params={"FRACTIONAL_BITS": 0}),)),),
+        lanes=(
+            LaneSpec(
+                cores=(
+                    CoreSpec(core="fixed-point-divide", params={"FRACTIONAL_BITS": 0}),
+                    _BAR,
+                )
+            ),
+        ),
     )
     with pytest.raises(CompositionError, match="must be >= 0"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="fixed-point-divide", params={"FRACTIONAL_BITS": -1}),)),),
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="fixed-point-divide", params={"FRACTIONAL_BITS": -1}),
+                        _BAR,
+                    )
+                ),
+            ),
         )
 
 
@@ -254,9 +398,29 @@ def test_maximum_constraint_mirrors_the_bucket_bits_guard() -> None:
     # BUCKET_BITS must be in [1, 31] (a chain-stage transform, over a bar lane);
     # the upper bound mirrors the core's RTL elaboration guard
     bucket31 = CoreSpec(core="time-bucket-key", params={"BUCKET_BITS": 31})
-    ScanCompositionSpec(name="ok", lanes=(LaneSpec(sink=_BAR, chain=(bucket31,)),))
+    ScanCompositionSpec(
+        name="ok",
+        lanes=(
+            LaneSpec(
+                cores=(
+                    bucket31,
+                    _BAR,
+                )
+            ),
+        ),
+    )
     with pytest.raises(CompositionError, match="must be <= 31"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="time-bucket-key", params={"BUCKET_BITS": 32}),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="time-bucket-key", params={"BUCKET_BITS": 32}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
 
 
 def test_choices_and_power_of_two_constraints_mirror_the_elaboration_guards() -> None:
@@ -269,33 +433,33 @@ def test_choices_and_power_of_two_constraints_mirror_the_elaboration_guards() ->
     # 64-bit only, checked below)
     ScanCompositionSpec(
         name="ok",
-        lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)),
+        lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)),
         front_unpack=unpack_ok,
         partitioner=CoreSpec(core="key-mask-dispatcher", params={"IN_WIDTH": 128}),
     )
     with pytest.raises(CompositionError, match="broadcast, which is 64-bit only"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR),), front_unpack=unpack_ok)
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(_BAR,)),), front_unpack=unpack_ok)
     with pytest.raises(CompositionError, match="must be one of 64, 128"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=_BAR),),
+            lanes=(LaneSpec(cores=(_BAR,)),),
             front_unpack=CoreSpec(core="row-unpack", config=dict(_FRONT_UNPACK_CONFIG), params={"OUT_WIDTH": 192}),
         )
     dispatcher_ok = CoreSpec(core="key-mask-dispatcher", params={"IN_WIDTH": 128})
     # the widths must agree end to end: IN_WIDTH=128 pairs with the wide unpack
-    ScanCompositionSpec(name="ok", lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)), partitioner=dispatcher_ok, front_unpack=unpack_ok)
+    ScanCompositionSpec(name="ok", lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)), partitioner=dispatcher_ok, front_unpack=unpack_ok)
     # 192 is now legal (the 3-word record bus in whole-record framing), so
     # the invalid case has to be a width no framing produces
     with pytest.raises(CompositionError, match="must be one of 64, 128, 192, 256, 512"):
         ScanCompositionSpec(
             name="bad",
-            lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)),
+            lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)),
             partitioner=CoreSpec(core="key-mask-dispatcher", params={"IN_WIDTH": 96}),
         )
     with pytest.raises(CompositionError, match="must be a power of two"):
         ScanCompositionSpec(
             name="bad",
-            lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)),
+            lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)),
             partitioner=CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 12}),
         )
     # the effective mask-mode partition count is the LANE count (the walker
@@ -304,7 +468,7 @@ def test_choices_and_power_of_two_constraints_mirror_the_elaboration_guards() ->
     with pytest.raises(CompositionError, match="must be a power of two in MASK mode"):
         ScanCompositionSpec(
             name="bad-derived",
-            lanes=tuple(LaneSpec(sink=_BAR) for _ in range(3)),
+            lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(3)),
             partitioner=CoreSpec(core="key-mask-dispatcher"),
         )
     # the exact-branch mode lifts the power-of-two requirement (q19's three
@@ -312,25 +476,25 @@ def test_choices_and_power_of_two_constraints_mirror_the_elaboration_guards() ->
     # choice, not a "non-positive" parameter
     ScanCompositionSpec(
         name="ok-exact",
-        lanes=tuple(LaneSpec(sink=_BAR) for _ in range(3)),
+        lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(3)),
         partitioner=CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 3, "MODE": 1}),
     )
     ScanCompositionSpec(
         name="ok-mask-explicit-flag",
-        lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)),
+        lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)),
         partitioner=CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 4, "MODE": 0}),
     )
     # HASH keeps the power-of-two requirement: it shifts the product down to
     # the top log2(N) bits, so a non-power-of-two would index past the lanes
     ScanCompositionSpec(
         name="ok-hash",
-        lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)),
+        lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)),
         partitioner=CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 4, "MODE": 2}),
     )
     with pytest.raises(CompositionError, match="must be a power of two in HASH mode"):
         ScanCompositionSpec(
             name="bad-hash",
-            lanes=tuple(LaneSpec(sink=_BAR) for _ in range(3)),
+            lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(3)),
             partitioner=CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 3, "MODE": 2}),
         )
 
@@ -362,12 +526,12 @@ def test_a_role_parameter_resolves_to_the_declared_default(vendor_core) -> None:
     frames whole records rather than the feed."""
     exact = core("key-mask-dispatcher").parameters["MODE"].replace(default=1)
     dispatcher = vendor_core("key-mask-dispatcher", "vendor-exact-dispatcher", MODE=exact)
-    ScanCompositionSpec(name="ok", lanes=tuple(LaneSpec(sink=_BAR) for _ in range(3)), partitioner=CoreSpec(core=dispatcher))
+    ScanCompositionSpec(name="ok", lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(3)), partitioner=CoreSpec(core=dispatcher))
 
     record = core("key-mask-dispatcher").parameters["RECORD_INPUT"].replace(default=1)
     width = core("key-mask-dispatcher").parameters["IN_WIDTH"].replace(default=192)
     dispatcher = vendor_core("key-mask-dispatcher", "vendor-record-dispatcher", RECORD_INPUT=record, IN_WIDTH=width)
-    ScanCompositionSpec(name="ok", lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)), partitioner=CoreSpec(core=dispatcher))
+    ScanCompositionSpec(name="ok", lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)), partitioner=CoreSpec(core=dispatcher))
 
 
 def test_a_role_core_missing_its_contract_parameter_raises(vendor_core) -> None:
@@ -375,11 +539,11 @@ def test_a_role_core_missing_its_contract_parameter_raises(vendor_core) -> None:
     used to be treated as MASK mode and as 64 bits wide."""
     dispatcher = vendor_core("key-mask-dispatcher", "vendor-modeless-dispatcher", MODE=None)
     with pytest.raises(CompositionError, match="partitioner 'vendor-modeless-dispatcher' declares no MODE parameter"):
-        ScanCompositionSpec(name="bad", lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)), partitioner=CoreSpec(core=dispatcher))
+        ScanCompositionSpec(name="bad", lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)), partitioner=CoreSpec(core=dispatcher))
 
     unpacker = vendor_core("row-unpack", "vendor-widthless-unpack", OUT_WIDTH=None)
     with pytest.raises(CompositionError, match="front unpacker 'vendor-widthless-unpack' declares no OUT_WIDTH parameter"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR),), front_unpack=CoreSpec(core=unpacker, config=dict(_FRONT_UNPACK_CONFIG)))
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(_BAR,)),), front_unpack=CoreSpec(core=unpacker, config=dict(_FRONT_UNPACK_CONFIG)))
 
 
 def test_load_phase_shape_rules() -> None:
@@ -394,35 +558,67 @@ def test_load_phase_shape_rules() -> None:
         return CoreSpec(core="key-membership-filter", config=config, params=params)
 
     # the q3 shape: one lane, membership first, KEY_SPACE % 128 == 0
-    ok = ScanCompositionSpec(name="q3", lanes=(LaneSpec(sink=_BAR, chain=(membership(key_space=6_000_000),)),))
+    ok = ScanCompositionSpec(
+        name="q3",
+        lanes=(
+            LaneSpec(
+                cores=(
+                    membership(key_space=6_000_000),
+                    _BAR,
+                )
+            ),
+        ),
+    )
     assert "key-membership-filter" in ok.core_names()
 
     # multi-lane broadcast: every lane loads its copy concurrently — legal
-    ScanCompositionSpec(name="ok", lanes=tuple(LaneSpec(sink=_BAR, chain=(membership(),)) for _ in range(2)))
+    ScanCompositionSpec(
+        name="ok",
+        lanes=tuple(
+            LaneSpec(
+                cores=(
+                    membership(),
+                    _BAR,
+                )
+            )
+            for _ in range(2)
+        ),
+    )
 
     # a baked cfg_load literal stays single-phase: none of the rules engage
     ScanCompositionSpec(
         name="ok",
         lanes=(
             LaneSpec(
-                sink=_BAR,
-                partition=CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd0", "cfg_key_match": "32'd0"}),
-                chain=(membership(cfg_load="1'b0"),),
+                cores=(
+                    CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd0", "cfg_key_match": "32'd0"}),
+                    membership(cfg_load="1'b0"),
+                    _BAR,
+                )
             ),
         ),
     )
 
     # the reserved symbol on any port but cfg_load is rejected
     with pytest.raises(CompositionError, match="only cfg_load may"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(membership(cfg_load="1'b0", extra={"cfg_mode": "load_phase"}),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        membership(cfg_load="1'b0", extra={"cfg_mode": "load_phase"}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     # a load core anywhere but chain[0] is rejected
     with pytest.raises(CompositionError, match="first chain stage"):
         ScanCompositionSpec(
             name="bad",
             lanes=(
                 LaneSpec(
-                    sink=_BAR,
-                    chain=(
+                    cores=(
                         CoreSpec(
                             core="row-map-alu",
                             config={
@@ -434,22 +630,36 @@ def test_load_phase_shape_rules() -> None:
                             },
                         ),
                         membership(),
-                    ),
+                        _BAR,
+                    )
                 ),
             ),
         )
     # non-uniform lanes: a loadless lane would misread the image
     with pytest.raises(CompositionError, match="EVERY lane"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(membership(),)), LaneSpec(sink=_BAR)))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        membership(),
+                        _BAR,
+                    )
+                ),
+                LaneSpec(cores=(_BAR,)),
+            ),
+        )
     # a partition filter would filter the image
     with pytest.raises(CompositionError, match="partition filters"):
         ScanCompositionSpec(
             name="bad",
             lanes=(
                 LaneSpec(
-                    sink=_BAR,
-                    partition=CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd0", "cfg_key_match": "32'd0"}),
-                    chain=(membership(),),
+                    cores=(
+                        CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd0", "cfg_key_match": "32'd0"}),
+                        membership(),
+                        _BAR,
+                    )
                 ),
             ),
         )
@@ -457,17 +667,42 @@ def test_load_phase_shape_rules() -> None:
     with pytest.raises(CompositionError, match="front unpacker"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=_BAR, chain=(membership(),)),),
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        membership(),
+                        _BAR,
+                    )
+                ),
+            ),
             front_unpack=CoreSpec(core="row-unpack", config=dict(_FRONT_UNPACK_CONFIG)),
         )
     # the image must land on the 16-byte grid: KEY_SPACE % 128 != 0 rejected
     with pytest.raises(CompositionError, match="multiple of 128"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(membership(key_space=192),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        membership(key_space=192),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     # a shared partitioner would scatter the image across lanes
     with pytest.raises(CompositionError, match="shared partitioner"):
         ScanCompositionSpec(
             name="bad",
-            lanes=tuple(LaneSpec(sink=_BAR, chain=(membership(),)) for _ in range(4)),
+            lanes=tuple(
+                LaneSpec(
+                    cores=(
+                        membership(),
+                        _BAR,
+                    )
+                )
+                for _ in range(4)
+            ),
             partitioner=CoreSpec(core="range-partitioner", config={"cfg_splitters": "{32'h1, 32'h2, 32'h3}"}),
         )
     # load capability is registry truth: a core without a load_image kind
@@ -477,8 +712,7 @@ def test_load_phase_shape_rules() -> None:
             name="bad",
             lanes=(
                 LaneSpec(
-                    sink=_BAR,
-                    chain=(
+                    cores=(
                         CoreSpec(
                             core="row-map-alu",
                             config={
@@ -490,7 +724,8 @@ def test_load_phase_shape_rules() -> None:
                                 "cfg_shift": "5'd0",
                             },
                         ),
-                    ),
+                        _BAR,
+                    )
                 ),
             ),
         )
@@ -500,8 +735,10 @@ def test_load_phase_shape_rules() -> None:
         name="ok",
         lanes=(
             LaneSpec(
-                sink=_BAR,
-                chain=(CoreSpec(core="broadcast-hash-join", config={"cfg_load": "load_phase", "cfg_out_sel": "2'd0"}, params={"KEY_SPACE": 192}),),
+                cores=(
+                    CoreSpec(core="broadcast-hash-join", config={"cfg_load": "load_phase", "cfg_out_sel": "2'd0"}, params={"KEY_SPACE": 192}),
+                    _BAR,
+                )
             ),
         ),
     )
@@ -510,28 +747,72 @@ def test_load_phase_shape_rules() -> None:
 def test_param_override_is_validated_on_the_lane_core_and_partition_slots() -> None:
     # the lane-core slot validates its params
     with pytest.raises(CompositionError, match="lane sink 'bar-aggregation' has no overridable parameter 'KEY_SPACE'"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=CoreSpec(core="bar-aggregation", config=dict(_BAR.config), params={"KEY_SPACE": 8})),))
+        ScanCompositionSpec(
+            name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="bar-aggregation", config=dict(_BAR.config), params={"KEY_SPACE": 8}),)),)
+        )
     # the partition slot validates its params too
     with pytest.raises(CompositionError, match="lane partition 'pair-key-filter' has no overridable parameter 'KEY_SPACE'"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, partition=CoreSpec(core="pair-key-filter", params={"KEY_SPACE": 8})),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="pair-key-filter", params={"KEY_SPACE": 8}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
 
 
 def test_key_space_override_must_match_the_declared_multiple() -> None:
     # the membership bitmap is KEY_SPACE/64 words, so KEY_SPACE must be a positive multiple of 64
     for ok in (64, 128, 6_000_000):
-        ScanCompositionSpec(name="ok", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="key-membership-filter", params={"KEY_SPACE": ok}),)),))
+        ScanCompositionSpec(
+            name="ok",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="key-membership-filter", params={"KEY_SPACE": ok}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     with pytest.raises(CompositionError, match="must be a positive multiple of 64"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 65}),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 65}),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     # the hash join's slot table is clog2(KEY_SPACE)-addressed, so any positive KEY_SPACE is valid
-    ScanCompositionSpec(name="ok", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="broadcast-hash-join", params={"KEY_SPACE": 100}),)),))
+    ScanCompositionSpec(
+        name="ok",
+        lanes=(
+            LaneSpec(
+                cores=(
+                    CoreSpec(core="broadcast-hash-join", params={"KEY_SPACE": 100}),
+                    _BAR,
+                )
+            ),
+        ),
+    )
 
 
 def test_shared_partitioner_params_are_validated() -> None:
     # the shared-partitioner slot now validates its params (the slot previously bypassed validation)
     with pytest.raises(CompositionError, match="partitioner 'key-membership-filter' has no overridable parameter 'TYPO'"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR),), partitioner=CoreSpec(core="key-membership-filter", params={"TYPO": 1}))
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(_BAR,)),), partitioner=CoreSpec(core="key-membership-filter", params={"TYPO": 1}))
     with pytest.raises(CompositionError, match="partitioner 'key-membership-filter' parameter 'KEY_SPACE' must be a positive multiple of 64"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR),), partitioner=CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 65}))
+        ScanCompositionSpec(
+            name="bad", lanes=(LaneSpec(cores=(_BAR,)),), partitioner=CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 65})
+        )
 
 
 def test_a_sized_core_prices_at_its_size_not_its_default() -> None:
@@ -547,8 +828,32 @@ def test_a_sized_core_prices_at_its_size_not_its_default() -> None:
     it actually places.
     """
     membership = CoreSpec(core="key-membership-filter", params={"KEY_SPACE": 6_000_000})
-    priced = _priced(ScanCompositionSpec(name="q3", lanes=(LaneSpec(sink=_BAR, chain=(membership,)),)))
-    default_sized = _priced(ScanCompositionSpec(name="q3-default", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="key-membership-filter"),)),)))
+    priced = _priced(
+        ScanCompositionSpec(
+            name="q3",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        membership,
+                        _BAR,
+                    )
+                ),
+            ),
+        )
+    )
+    default_sized = _priced(
+        ScanCompositionSpec(
+            name="q3-default",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="key-membership-filter"),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
+    )
     assert priced.bram36 - default_sized.bram36 == 191.0, (priced.bram36, default_sized.bram36)
     assert priced.lut > default_sized.lut
 
@@ -607,14 +912,41 @@ def test_exactly_one_success_close_out_per_lane_is_enforced() -> None:
     # a close-out-on-success core mid-chain would leave a second pending
     # status after the writer consumed the first: rejected up front
     with pytest.raises(CompositionError, match="chain stage 'int32-keyed-predicate-filter' emits a success close-out"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="int32-keyed-predicate-filter"),)),))
+        ScanCompositionSpec(
+            name="bad",
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="int32-keyed-predicate-filter"),
+                        _BAR,
+                    )
+                ),
+            ),
+        )
     # a silent-on-success terminal would leave the record writer waiting for
     # a close-out that never comes on any batch that forwards rows
     with pytest.raises(CompositionError, match="sink 'row-predicate-filter' is silent on success"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=CoreSpec(core="row-predicate-filter")),))
-    # the same one-close-out rule holds for the partition slot
-    with pytest.raises(CompositionError, match="partition 'int32-keyed-predicate-filter' emits a success close-out"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=_BAR, partition=CoreSpec(core="int32-keyed-predicate-filter")),))
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="row-predicate-filter"),)),))
+
+
+def test_a_lane_reads_its_partition_chain_and_sink_from_the_core_order() -> None:
+    key_filter = CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd3", "cfg_key_match": "32'd1"})
+    stage = CoreSpec(core="row-predicate-filter")
+
+    lane = LaneSpec(cores=(key_filter, stage, _BAR))
+    assert (lane.partition, lane.chain, lane.sink) == (key_filter, (stage,), _BAR)
+
+    # the partition filter is the FIRST core; later in the lane the same core
+    # is a chain stage
+    lane = LaneSpec(cores=(stage, key_filter, _BAR))
+    assert (lane.partition, lane.chain, lane.sink) == (None, (stage, key_filter), _BAR)
+
+    # a first core without the lane-partition role is a chain stage
+    lane = LaneSpec(cores=(stage, _BAR))
+    assert (lane.partition, lane.chain, lane.sink) == (None, (stage,), _BAR)
+
+    with pytest.raises(CompositionError, match="a lane needs at least one core"):
+        LaneSpec(cores=())
 
 
 def test_spec_canonical_round_trip_and_hash_stability() -> None:
@@ -632,7 +964,7 @@ def test_spec_hash_is_config_order_insensitive_and_content_sensitive() -> None:
     from dau_core.composition import spec_hash
 
     def build(config):
-        return ScanCompositionSpec(name="t", lanes=(LaneSpec(sink=CoreSpec(core="bar-aggregation", config=config)),))
+        return ScanCompositionSpec(name="t", lanes=(LaneSpec(cores=(CoreSpec(core="bar-aggregation", config=config),)),))
 
     a = build({"cfg_mode": "2'd0", "cfg_row_count": "64'd0"})
     b = build({"cfg_row_count": "64'd0", "cfg_mode": "2'd0"})  # same content, other insertion order
@@ -653,8 +985,10 @@ def test_spec_hash_pinned_fixture() -> None:
         name="pinned",
         lanes=(
             LaneSpec(
-                sink=CoreSpec(core="bar-aggregation", config={"cfg_mode": "2'd0", "cfg_row_count": "64'd0"}),
-                partition=CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd3", "cfg_key_match": "32'd1"}),
+                cores=(
+                    CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd3", "cfg_key_match": "32'd1"}),
+                    CoreSpec(core="bar-aggregation", config={"cfg_mode": "2'd0", "cfg_row_count": "64'd0"}),
+                )
             ),
         ),
         burst_beats=16,
@@ -673,7 +1007,10 @@ def test_spec_hash_pinned_fixture() -> None:
     # never used. That cost is real, bounded, and the smaller half of the
     # asymmetry: a design nobody can look up is rebuilt once, where a design
     # read against the wrong palette is mis-recognized every time.
-    assert spec_hash(spec) == "8:8cfe406fb650aba91ae085dab90493cb0506d7c82345732ae42a6cd804f04c78"
+    #
+    # canonical version 9: a lane is one ordered list of cores, so the form
+    # and this digest both moved.
+    assert spec_hash(spec) == "9:382d225e87b6419bd07b473455f6cda2e5c5225be285de1decabac04bb576620"
 
 
 def test_spec_from_canonical_revalidates() -> None:
@@ -739,10 +1076,10 @@ def test_a_text_recorded_under_an_older_palette_is_refused_by_version_not_by_par
 def test_spec_hash_stable_when_defaults_are_explicit() -> None:
     from dau_core.composition import spec_hash
 
-    implicit = ScanCompositionSpec(name="t", lanes=(LaneSpec(sink=CoreSpec(core="bar-aggregation")),))
+    implicit = ScanCompositionSpec(name="t", lanes=(LaneSpec(cores=(CoreSpec(core="bar-aggregation"),)),))
     explicit = ScanCompositionSpec(
         name="t",
-        lanes=(LaneSpec(sink=CoreSpec(core="bar-aggregation", config={}, params={}), partition=None, chain=()),),
+        lanes=(LaneSpec(cores=(CoreSpec(core="bar-aggregation", config={}, params={}),)),),
         burst_beats=32,
         addr_width=32,
         partitioner=None,
@@ -759,7 +1096,7 @@ def test_handle_table_capacity_is_design_identity_and_inert_at_zero() -> None:
     today and round-trips unchanged."""
     from dau_core.composition import canonical_spec_json, spec_from_canonical, spec_hash
 
-    lane = LaneSpec(sink=CoreSpec(core="bar-aggregation"))
+    lane = LaneSpec(cores=(CoreSpec(core="bar-aggregation"),))
     plain = ScanCompositionSpec(name="t", lanes=(lane,))
     tabled = ScanCompositionSpec(name="t", lanes=(lane,), handle_table_capacity=8)
     assert plain.handle_table_capacity == 0
@@ -781,7 +1118,7 @@ def test_wide_data_width_composition_rules() -> None:
     """The canonical spec mirrors the walker's width rules: a wide feed
     needs a dispatcher (broadcast is 64-bit only), wide packed reads are a
     typed follow-up, and the tier set is closed."""
-    lane = LaneSpec(sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}))
+    lane = LaneSpec(cores=(CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),))
     with pytest.raises(CompositionError, match="broadcast is 64-bit only"):
         ScanCompositionSpec(name="bad", lanes=(lane,), data_width=256)
     with pytest.raises(CompositionError, match="must be 64/128/256/512"):
@@ -808,7 +1145,7 @@ def test_throughput_reproduces_the_measured_rate_ladder():
 
     from dau_core.composition import CoreSpec, LaneSpec, ScanCompositionSpec, throughput_rows_per_cycle
 
-    lane = LaneSpec(sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}))
+    lane = LaneSpec(cores=(CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),))
     dispatcher = CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 4})
     wide_dispatcher = CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 4, "IN_WIDTH": 512})
 
@@ -835,7 +1172,7 @@ def test_throughput_packed_front_re_times_delivery():
 
     from dau_core.composition import CoreSpec, LaneSpec, ScanCompositionSpec, throughput_rows_per_cycle
 
-    lane = LaneSpec(sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}))
+    lane = LaneSpec(cores=(CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),))
     dispatcher = CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 4})
     wide_dispatcher = CoreSpec(core="key-mask-dispatcher", params={"NUM_PARTITIONS": 4, "IN_WIDTH": 128})
     narrow = CoreSpec(core="row-unpack")
@@ -857,7 +1194,19 @@ def test_the_wide_lane_shape_composes_and_rate_matches():
     wide_pred = CoreSpec(core="wide-row-predicate-filter", config={})
     wide_map = CoreSpec(core="wide-row-map-alu", config={})
 
-    spec = ScanCompositionSpec(name="w", lanes=(LaneSpec(sink=wide_sum, chain=(wide_pred, wide_map)),), data_width=512)
+    spec = ScanCompositionSpec(
+        name="w",
+        lanes=(
+            LaneSpec(
+                cores=(
+                    wide_pred,
+                    wide_map,
+                    wide_sum,
+                )
+            ),
+        ),
+        data_width=512,
+    )
     assert throughput_rows_per_cycle(spec) == Fraction(4)
     # no broadcast is placed: source closure and pricing must not count one
     assert "stream-broadcast" not in spec.core_names()
@@ -872,7 +1221,7 @@ def test_the_wide_lane_shape_composes_and_rate_matches():
     # SLOTS=1 gives the 128-bit tier a full-rate lane with no dispatcher
     narrow = ScanCompositionSpec(
         name="w1",
-        lanes=(LaneSpec(sink=CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 1})),),
+        lanes=(LaneSpec(cores=(CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 1}),)),),
         data_width=128,
     )
     assert throughput_rows_per_cycle(narrow) == Fraction(1)
@@ -888,8 +1237,10 @@ def test_several_wide_lanes_share_the_beat_through_the_broadcast():
 
     def lane(mask: str) -> LaneSpec:
         return LaneSpec(
-            sink=CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": mask}, params={"SLOTS": 4}),
-            chain=(CoreSpec(core="wide-row-predicate-filter", params={"SLOTS": 4}),),
+            cores=(
+                CoreSpec(core="wide-row-predicate-filter", params={"SLOTS": 4}),
+                CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": mask}, params={"SLOTS": 4}),
+            )
         )
 
     front = CoreSpec(core="row-unpack", params={"OUT_WIDTH": 512})
@@ -914,29 +1265,65 @@ def test_wide_combinational_core_pipeline_depth_bounds_are_enforced():
     for core_name in ("wide-row-predicate-filter", "wide-row-map-alu"):
         for depth in (1, 8):
             stage = CoreSpec(core=core_name, config={}, params={"PIPELINE_DEPTH": depth})
-            ScanCompositionSpec(name="ok", lanes=(LaneSpec(sink=wide_sum, chain=(stage,)),), data_width=512)
+            ScanCompositionSpec(
+                name="ok",
+                lanes=(
+                    LaneSpec(
+                        cores=(
+                            stage,
+                            wide_sum,
+                        )
+                    ),
+                ),
+                data_width=512,
+            )
         with pytest.raises(CompositionError, match="must be a positive int"):
             stage = CoreSpec(core=core_name, config={}, params={"PIPELINE_DEPTH": 0})
-            ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=wide_sum, chain=(stage,)),), data_width=512)
+            ScanCompositionSpec(
+                name="bad",
+                lanes=(
+                    LaneSpec(
+                        cores=(
+                            stage,
+                            wide_sum,
+                        )
+                    ),
+                ),
+                data_width=512,
+            )
         with pytest.raises(CompositionError, match="must be <= 8"):
             stage = CoreSpec(core=core_name, config={}, params={"PIPELINE_DEPTH": 9})
-            ScanCompositionSpec(name="bad", lanes=(LaneSpec(sink=wide_sum, chain=(stage,)),), data_width=512)
+            ScanCompositionSpec(
+                name="bad",
+                lanes=(
+                    LaneSpec(
+                        cores=(
+                            stage,
+                            wide_sum,
+                        )
+                    ),
+                ),
+                data_width=512,
+            )
 
 
 def test_the_wide_lane_shape_rules_are_enforced():
     wide_sum = CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"})
-    wide_lane = LaneSpec(sink=wide_sum)
+    wide_lane = LaneSpec(cores=(wide_sum,))
     # data_width must equal SLOTS x 128
     with pytest.raises(CompositionError, match="SLOTS x 128"):
         ScanCompositionSpec(name="bad", lanes=(wide_lane,))
     # every lane wide: a narrow lane cannot share the wide beat
     with pytest.raises(CompositionError, match="every lane must be wide"):
-        ScanCompositionSpec(name="bad", lanes=(wide_lane, LaneSpec(sink=_BAR)), data_width=512)
+        ScanCompositionSpec(name="bad", lanes=(wide_lane, LaneSpec(cores=(_BAR,))), data_width=512)
     # SLOTS must agree across lanes
     with pytest.raises(CompositionError, match="lane 1 terminal has 2"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(wide_lane, LaneSpec(sink=CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 2}))),
+            lanes=(
+                wide_lane,
+                LaneSpec(cores=(CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 2}),)),
+            ),
             data_width=512,
         )
     # no partitioner
@@ -951,21 +1338,42 @@ def test_the_wide_lane_shape_rules_are_enforced():
     with pytest.raises(CompositionError, match="mixed framings cannot wire"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=wide_sum, chain=(CoreSpec(core="row-map-alu", config={}),)),),
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="row-map-alu", config={}),
+                        wide_sum,
+                    )
+                ),
+            ),
             data_width=512,
         )
     # SLOTS must agree across the lane
     with pytest.raises(CompositionError, match="SLOTS disagree"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=wide_sum, chain=(CoreSpec(core="wide-row-map-alu", config={}, params={"SLOTS": 2}),)),),
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="wide-row-map-alu", config={}, params={"SLOTS": 2}),
+                        wide_sum,
+                    )
+                ),
+            ),
             data_width=512,
         )
     # a wide stage inside a NARROW lane is still a mixed framing
     with pytest.raises(CompositionError, match="wide-row-stream"):
         ScanCompositionSpec(
             name="bad",
-            lanes=(LaneSpec(sink=_BAR, chain=(CoreSpec(core="wide-row-map-alu", config={}),)),),
+            lanes=(
+                LaneSpec(
+                    cores=(
+                        CoreSpec(core="wide-row-map-alu", config={}),
+                        _BAR,
+                    )
+                ),
+            ),
         )
 
 
@@ -973,7 +1381,7 @@ def test_wide_row_stream_cores_are_refused_in_the_partitioner_slot() -> None:
     with pytest.raises(CompositionError, match="not a wide chain stage"):
         ScanCompositionSpec(
             name="bad",
-            lanes=tuple(LaneSpec(sink=_BAR) for _ in range(4)),
+            lanes=tuple(LaneSpec(cores=(_BAR,)) for _ in range(4)),
             partitioner=CoreSpec(core="wide-row-predicate-filter", config={}),
         )
 
@@ -985,12 +1393,12 @@ def test_the_fused_chain_shape_is_declared_not_inferred() -> None:
     accident, while the declaration says the caller accepts that mid-stage
     close-outs are drained and only their errors reach the lane status."""
     lane = LaneSpec(
-        sink=CoreSpec(core="rolling-moments", params={"WINDOW": 3}),
-        chain=(
+        cores=(
             CoreSpec(core="asof-backward"),
             CoreSpec(core="time-bucket-key"),
             CoreSpec(core="grouped-field-aggregation"),
-        ),
+            CoreSpec(core="rolling-moments", params={"WINDOW": 3}),
+        )
     )
     with pytest.raises(CompositionError, match="fused_chain=True"):
         ScanCompositionSpec(name="hero", lanes=(lane,))
@@ -1001,7 +1409,7 @@ def test_the_fused_chain_shape_is_declared_not_inferred() -> None:
     # status glue, so two otherwise-identical specs must not share a key
     from dau_core.composition import spec_hash
 
-    plain_lane = LaneSpec(sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}))
+    plain_lane = LaneSpec(cores=(CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),))
     a = ScanCompositionSpec(name="p", lanes=(plain_lane,))
     b = ScanCompositionSpec(name="p", lanes=(plain_lane,), fused_chain=True)
     assert spec_hash(a) != spec_hash(b)
@@ -1023,7 +1431,14 @@ def _temporal_hero_spec(*, include_feature_gather: bool = True) -> ScanCompositi
     )
     return ScanCompositionSpec(
         name="temporal-hero",
-        lanes=(LaneSpec(sink=CoreSpec(core="rolling-moments"), chain=tuple(stages)),),
+        lanes=(
+            LaneSpec(
+                cores=(
+                    *tuple(stages),
+                    CoreSpec(core="rolling-moments"),
+                )
+            ),
+        ),
         fused_chain=True,
     )
 
@@ -1041,7 +1456,7 @@ def test_stream_shape_mismatch_names_both_cores_and_shapes() -> None:
 def test_stream_shape_mismatches_include_front_feed_and_partitioner() -> None:
     spec = ScanCompositionSpec(
         name="front-mismatch",
-        lanes=(LaneSpec(sink=CoreSpec(core="asof-backward")),),
+        lanes=(LaneSpec(cores=(CoreSpec(core="asof-backward"),)),),
         front_unpack=CoreSpec(core="row-unpack"),
         partitioner=CoreSpec(core="key-mask-dispatcher", params={"RECORD_WORDS": 3}),
     )
@@ -1083,12 +1498,12 @@ def test_selectivity_reconciles_the_model_with_q6_silicon() -> None:
         "cfg_shift": "5'd15",
     }
     lane = LaneSpec(
-        sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),
-        chain=(
+        cores=(
             CoreSpec(core="row-predicate-filter", config=predicate),
             CoreSpec(core="row-predicate-filter", config=predicate),
             CoreSpec(core="row-map-alu", config=row_map),
-        ),
+            CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),
+        )
     )
     q6 = ScanCompositionSpec(name="q6-scan", lanes=(lane,) * 4)
 
@@ -1130,8 +1545,13 @@ def test_throughput_breakdown_names_the_binding_stage() -> None:
     from dau_core.composition import StageRate, throughput_breakdown, throughput_rows_per_cycle
 
     terminal = CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"})
-    mapped = LaneSpec(sink=terminal, chain=(CoreSpec(core="row-map-alu", config={}),))
-    plain = LaneSpec(sink=terminal)
+    mapped = LaneSpec(
+        cores=(
+            CoreSpec(core="row-map-alu", config={}),
+            terminal,
+        )
+    )
+    plain = LaneSpec(cores=(terminal,))
     broadcast = ScanCompositionSpec(name="t", lanes=(mapped, plain))
 
     breakdown = throughput_breakdown(broadcast)
@@ -1259,7 +1679,7 @@ def test_a_wider_record_lowers_the_geared_delivery() -> None:
 
     # fast lanes behind the dispatcher, so the FRONT is what binds and this
     # measures delivery rather than consumption
-    lanes = (LaneSpec(sink=CoreSpec(core="field-sum-aggregation")),) * 4
+    lanes = (LaneSpec(cores=(CoreSpec(core="field-sum-aggregation"),)),) * 4
 
     def geared(record_words: int) -> Fraction:
         # 128 bits per cycle over records of this size: under the gearbox's
@@ -1316,7 +1736,7 @@ def test_front_gearbox_refuses_a_narrow_feed_and_a_rival_front() -> None:
 
 
 def _stream_job_spec(job: str = "bram-stream-job", core_name: str = "bar-aggregation") -> ScanCompositionSpec:
-    return ScanCompositionSpec(name="stream", stream_job=job, lanes=(LaneSpec(sink=CoreSpec(core=core_name)),))
+    return ScanCompositionSpec(name="stream", stream_job=job, lanes=(LaneSpec(cores=(CoreSpec(core=core_name),)),))
 
 
 def test_a_stream_job_composition_declares_its_own_infrastructure() -> None:
@@ -1341,7 +1761,7 @@ def test_a_stream_job_composition_refuses_scan_shaped_fields() -> None:
     """The stream job has no fan-out and no burst feed, so accepting a
     partitioner or a front stage would let a spec describe hardware the
     shell cannot build."""
-    lanes = (LaneSpec(sink=CoreSpec(core="bar-aggregation")),)
+    lanes = (LaneSpec(cores=(CoreSpec(core="bar-aggregation"),)),)
     with pytest.raises(CompositionError, match="no fan-out or front stage"):
         ScanCompositionSpec(name="s", stream_job="bram-stream-job", lanes=lanes, partitioner=_record_dispatcher())
     with pytest.raises(CompositionError, match="exactly one lane"):
@@ -1359,7 +1779,7 @@ def test_a_stream_job_composition_refuses_scan_shaped_fields() -> None:
 def test_the_scan_shell_still_requires_a_lane_counter() -> None:
     """The count_port waiver is the STREAM job's, not a general relaxation:
     the scan shell's record writer sizes its write-out from that port."""
-    countless = (LaneSpec(sink=CoreSpec(core="record-batch-aggregation")),)
+    countless = (LaneSpec(cores=(CoreSpec(core="record-batch-aggregation"),)),)
     # fine in a stream job, which stages records through its job core
     assert ScanCompositionSpec(name="s", stream_job="bram-stream-job", lanes=countless).core_names()
     with pytest.raises(CompositionError, match="does not expose a status counter"):
@@ -1396,8 +1816,10 @@ def test_a_packed_front_can_feed_a_wide_lane() -> None:
     """
     chain = (CoreSpec(core="wide-row-predicate-filter", params={"SLOTS": 8}),)
     lane = LaneSpec(
-        sink=CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 8}),
-        chain=chain,
+        cores=(
+            *chain,
+            CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 8}),
+        )
     )
     front = CoreSpec(core="row-unpack", params={"OUT_WIDTH": 1024})
     spec = ScanCompositionSpec(name="packed-wide", lanes=(lane,), front_unpack=front, data_width=512)
@@ -1432,8 +1854,10 @@ def test_a_packed_wide_feed_rates_at_the_unpacker_not_at_one_row() -> None:
 
     chain = (CoreSpec(core="wide-row-predicate-filter", params={"SLOTS": 8}),)
     lane = LaneSpec(
-        sink=CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 8}),
-        chain=chain,
+        cores=(
+            *chain,
+            CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 8}),
+        )
     )
     spec = ScanCompositionSpec(
         name="packed-wide",
@@ -1444,7 +1868,7 @@ def test_a_packed_wide_feed_rates_at_the_unpacker_not_at_one_row() -> None:
     assert throughput_rows_per_cycle(spec) == Fraction(8)
 
     # the classic 64-bit packed path is unchanged: one packed row per beat
-    narrow_lane = LaneSpec(sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}))
+    narrow_lane = LaneSpec(cores=(CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),))
     narrow = ScanCompositionSpec(
         name="packed-narrow",
         lanes=(narrow_lane,) * 4,
@@ -1494,4 +1918,4 @@ def test_shell_infrastructure_is_selected_by_role_not_by_name() -> None:
 
 def test_a_stream_job_must_name_a_stream_job_shell() -> None:
     with pytest.raises(CompositionError, match="stream-job-shell"):
-        ScanCompositionSpec(name="bad", stream_job="axi-burst-reader", lanes=(LaneSpec(sink=_BAR),))
+        ScanCompositionSpec(name="bad", stream_job="axi-burst-reader", lanes=(LaneSpec(cores=(_BAR,)),))
