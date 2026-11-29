@@ -24,14 +24,16 @@ def _bar_noc_sim_sv(tmp_path: Path) -> Path:
         module_name="dau_axi_bar_noc",
         burst_beats=16,
         lanes=tuple(
-            scan_composition.LaneSink(
-                module="dau_bar_aggregation",
-                config={"cfg_mode": "2'd0", "cfg_row_count": "64'd0"},
-                count_port="bar_count",
-                partition=scan_composition.CoreInstance(
-                    module="dau_pair_key_filter",
-                    config={"cfg_key_mask": "32'd3", "cfg_key_match": f"32'd{lane}"},
+            scan_composition.Lane(
+                cores=(
+                    scan_composition.CoreInstance(
+                        module="dau_pair_key_filter",
+                        config={"cfg_key_mask": "32'd3", "cfg_key_match": f"32'd{lane}"},
+                        lane_partition=True,
+                    ),
+                    scan_composition.CoreInstance(module="dau_bar_aggregation", config={"cfg_mode": "2'd0", "cfg_row_count": "64'd0"}),
                 ),
+                count_port="bar_count",
             )
             for lane in range(4)
         ),
@@ -50,7 +52,9 @@ def _sort_noc_sim_sv(tmp_path: Path) -> Path:
         name="sorted-scan",
         module_name="dau_axi_sort_noc",
         burst_beats=16,
-        lanes=tuple(scan_composition.LaneSink(module="dau_bitonic_sorter", count_port="sorted_count") for _ in range(4)),
+        lanes=tuple(
+            scan_composition.Lane(cores=(scan_composition.CoreInstance(module="dau_bitonic_sorter"),), count_port="sorted_count") for _ in range(4)
+        ),
         partitioner=scan_composition.CoreInstance(
             module="dau_range_partitioner",
             config={"cfg_splitters": "cfg_splitters"},

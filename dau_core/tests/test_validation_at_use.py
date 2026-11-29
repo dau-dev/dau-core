@@ -26,8 +26,10 @@ def _spec() -> ScanCompositionSpec:
         name="checked",
         lanes=(
             LaneSpec(
-                sink=CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),
-                partition=CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd3", "cfg_key_match": "32'd1"}),
+                cores=(
+                    CoreSpec(core="pair-key-filter", config={"cfg_key_mask": "32'd3", "cfg_key_match": "32'd1"}),
+                    CoreSpec(core="field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}),
+                )
             ),
         ),
     )
@@ -103,7 +105,7 @@ def test_the_canonical_form_and_the_cache_key_are_unchanged() -> None:
     test_composition.py keeps meaning what it meant."""
     spec = _spec()
     text = canonical_spec_json(spec)
-    assert json.loads(text)["lanes"][0]["sink"]["config"] == {"cfg_field_mask": "4'b0010"}
+    assert json.loads(text)["lanes"][0]["cores"][-1]["config"] == {"cfg_field_mask": "4'b0010"}
     assert spec_hash(spec) == spec_hash(ScanCompositionSpec.model_validate(json.loads(text)))
 
 

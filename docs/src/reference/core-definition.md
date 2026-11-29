@@ -81,7 +81,7 @@ numbers as a budget.
 | ------ | ------------------ | ------------------------------------------------------------------------------------ |
 | `role` | `CoreRole \| None` | The composition job this core fills, when a composition selects the core by its job. |
 
-Two rules cannot be read off a core's ports, so the registry states them.
+Three rules cannot be read off a core's ports, so the registry states them.
 `front-unpack` marks a core admissible in the optional front-stage feed
 transform slot, which widens packed rows into the quad rows the lanes consume.
 `key-dispatch` marks a core that routes whole records to lanes by a decode
@@ -89,6 +89,10 @@ over the record's key, and is a contract as well as a label: such a core
 has `MODE` (a `DispatchMode`) and `NUM_PARTITIONS`, and the composition
 enforces a power-of-two lane count for every decode but `EXACT_BRANCH`. A
 range partitioner routes by ordered splitters and declares neither.
+`lane-partition` marks a core that selects one lane's rows from the
+broadcast. A lane is an ordered list of cores (`LaneSpec.cores`): the last
+core is the lane's sink, and a first core with this role is its partition
+filter. The same core later in the list is an ordinary chain stage.
 
 The other roles are the shell infrastructure a composition sits in (the scan
 reader, broadcast, record writer and write mux, the register block, the

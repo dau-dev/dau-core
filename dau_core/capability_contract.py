@@ -27,14 +27,14 @@ from typing import Any
 from pydantic import Field
 
 from .composition import CoreSpec, ScanCompositionSpec
-from .cores import ContractKind
+from .cores import ContractKind, CoreRole
 from .design import DauDesign, OperatorUnit, UnitKind
 from .models import CheckedModel
 from .registers import CURRENT_REGISTER_MAP_VERSION, RegisterMapVersion
 from .registry import core
 from .stream import LogicalType, OperationCode
 
-CAPABILITY_CONTRACT_SCHEMA = 1
+CAPABILITY_CONTRACT_SCHEMA = 2
 
 # the keys ``CapabilityContract.to_mapping`` writes beside the model's own
 # fields: the envelope and the derived register words
@@ -69,6 +69,7 @@ class CoreCapability(CheckedModel):
     module: str
     contract_kind: ContractKind | None
     count_port: str | None
+    role: CoreRole | None = None
     opcodes: tuple[OperationCode, ...] = ()
     input_types: tuple[LogicalType, ...] = ()
     unit_kind: UnitKind | None = None
@@ -91,6 +92,7 @@ class CoreCapability(CheckedModel):
             "module": self.module,
             "contract_kind": self.contract_kind.value if self.contract_kind is not None else None,
             "count_port": self.count_port,
+            "role": self.role.value if self.role is not None else None,
             "opcodes": [opcode.name.lower() for opcode in self.opcodes],
             "input_types": [logical_type.name.lower() for logical_type in self.input_types],
             "unit_kind": self.unit_kind.value if self.unit_kind is not None else None,
@@ -107,6 +109,7 @@ class CoreCapability(CheckedModel):
             module=mapping["module"],
             contract_kind=ContractKind(mapping["contract_kind"]) if mapping["contract_kind"] is not None else None,
             count_port=mapping["count_port"],
+            role=CoreRole(mapping["role"]) if mapping["role"] is not None else None,
             opcodes=tuple(OperationCode[token.upper()] for token in mapping["opcodes"]),
             input_types=tuple(LogicalType[token.upper()] for token in mapping["input_types"]),
             unit_kind=UnitKind(mapping["unit_kind"]) if mapping["unit_kind"] is not None else None,
@@ -117,29 +120,32 @@ class CoreCapability(CheckedModel):
 
 
 class LaneCapability(CheckedModel):
-    """One scan lane: the terminal operator core, its optional partition
-    filter, and the ordered mid-lane operator ``chain`` between them."""
+    """One scan lane: its cores in stream order. The last is the ``sink``;
+    a first core with the ``lane-partition`` role is the lane's
+    ``partition`` filter; the cores between them are the ``chain``."""
 
-    sink: CoreCapability
-    partition: CoreCapability | None = None
-    chain: tuple[CoreCapability, ...] = ()
+    cores: tuple[CoreCapability, ...] = Field(min_length=1)
+
+    @property
+    def sink(self) -> CoreCapability:
+        return self.cores[-1]
+
+    @property
+    def partition(self) -> CoreCapability | None:
+        first = self.cores[0]
+        return first if len(self.cores) > 1 and first.role is CoreRole.LANE_PARTITION else None
+
+    @property
+    def chain(self) -> tuple[CoreCapability, ...]:
+        return self.cores[1:-1] if self.partition is not None else self.cores[:-1]
 
     def to_mapping(self) -> dict[str, Any]:
-        return {
-            "sink": self.sink.to_mapping(),
-            "partition": self.partition.to_mapping() if self.partition is not None else None,
-            "chain": [stage.to_mapping() for stage in self.chain],
-        }
+        return {"cores": [capability.to_mapping() for capability in self.cores]}
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, Any]) -> LaneCapability:
         mapping = _exact_keys(mapping, frozenset(cls.model_fields), "lane capability")
-        partition = mapping["partition"]
-        return cls(
-            sink=CoreCapability.from_mapping(mapping["sink"]),
-            partition=CoreCapability.from_mapping(partition) if partition is not None else None,
-            chain=tuple(CoreCapability.from_mapping(stage) for stage in mapping["chain"]),
-        )
+        return cls(cores=tuple(CoreCapability.from_mapping(capability) for capability in mapping["cores"]))
 
 
 class CapabilityContract(CheckedModel):
@@ -205,6 +211,7 @@ class CapabilityContract(CheckedModel):
                 module=lane.sink.module,
                 contract_kind=lane.sink.contract_kind,
                 count_port=lane.sink.count_port,
+                role=lane.sink.role,
                 opcodes=lane.sink.opcodes,
                 input_types=lane.sink.input_types,
                 unit_kind=lane.sink.unit_kind,
@@ -262,6 +269,7 @@ def core_capability(core_spec: CoreSpec | str) -> CoreCapability:
         module=definition.module,
         contract_kind=definition.contract_kind,
         count_port=definition.count_port,
+        role=definition.role,
         opcodes=definition.opcodes,
         input_types=definition.opcode_input_types,
         unit_kind=definition.unit_kind,
@@ -283,13 +291,6 @@ def capability_contract(spec: ScanCompositionSpec) -> CapabilityContract:
     spec = spec.check()
     return CapabilityContract(
         name=spec.name,
-        lanes=tuple(
-            LaneCapability(
-                sink=core_capability(lane.sink),
-                partition=core_capability(lane.partition) if lane.partition is not None else None,
-                chain=tuple(core_capability(stage) for stage in lane.chain),
-            )
-            for lane in spec.lanes
-        ),
+        lanes=tuple(LaneCapability(cores=tuple(core_capability(core_spec) for core_spec in lane.cores)) for lane in spec.lanes),
         partitioner=core_capability(spec.partitioner) if spec.partitioner is not None else None,
     )

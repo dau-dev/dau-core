@@ -159,15 +159,32 @@ class CoreSpec(CheckedModel):
 
 
 class LaneSpec(CheckedModel):
-    """One lane of the scan: an optional row-atomic partition filter, an
-    optional ordered ``chain`` of mid-lane operator stages
-    (filter -> map -> ...), and the terminal operator core. Chain stages
-    speak the stream+status contract but need no status counter; the
-    terminal core's count port backs the lane register block."""
+    """One lane of the scan: its cores in stream order. The last core is
+    the ``sink``, whose count port backs the lane register block. A first
+    core whose registry role is ``lane-partition`` is the lane's row-atomic
+    ``partition`` filter. The cores between them are the ``chain`` of
+    mid-lane operator stages (filter -> map -> ...), which speak the
+    stream+status contract but need no status counter."""
 
-    sink: CoreSpec
-    partition: CoreSpec | None = None
-    chain: tuple[CoreSpec, ...] = ()
+    cores: tuple[CoreSpec, ...]
+
+    def model_post_init(self, context) -> None:
+        super().model_post_init(context)
+        if not self.cores:
+            raise CompositionError("a lane needs at least one core")
+
+    @property
+    def sink(self) -> CoreSpec:
+        return self.cores[-1]
+
+    @property
+    def partition(self) -> CoreSpec | None:
+        first = self.cores[0]
+        return first if len(self.cores) > 1 and first.definition().role is CoreRole.LANE_PARTITION else None
+
+    @property
+    def chain(self) -> tuple[CoreSpec, ...]:
+        return self.cores[1:-1] if self.partition is not None else self.cores[:-1]
 
 
 class ScanCompositionSpec(CheckedModel):
@@ -927,11 +944,13 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 # text written under the old rule means what a reader of the new rule would
 # think, and the cheap side of the asymmetry is a cold cache entry.
 #
+#   9: a lane is one ordered list of cores, in place of the sink,
+#      partition and chain slots (2026-11-28)
 #   7: the core palette dropped its width-named entries, so a version-6 text
 #      can name a core this registry cannot resolve (2026-08-24)
 #   6: handle_table_capacity joined the canonical form (a table is hardware,
 #      so it is design identity, 2026-08-14)
-SPEC_CANONICAL_VERSION = "8"
+SPEC_CANONICAL_VERSION = "9"
 
 
 def canonical_spec_json(spec: ScanCompositionSpec) -> str:

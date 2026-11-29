@@ -68,10 +68,16 @@ class CoreRole(Enum):
     carries ``MODE`` (a :class:`dau_core.operators.DispatchMode`) and
     ``NUM_PARTITIONS`` parameters with those meanings. A range partitioner
     routes by ordered splitters instead and is deliberately not one.
+
+    ``LANE_PARTITION`` is read from a lane's core order: a lane is one
+    ordered list of cores, and a first core declaring this role is the
+    lane's partition filter, which selects the lane's rows from the
+    broadcast. The same core later in the list is an ordinary chain stage.
     """
 
     FRONT_UNPACK = "front-unpack"  # widens packed rows into the quad row the operator cores read
     KEY_DISPATCH = "key-dispatch"  # routes whole records to lanes by a decode over the key
+    LANE_PARTITION = "lane-partition"  # selects one lane's rows from the broadcast when it is the lane's first core
     # The shell infrastructure a composition sits in. Each of these is a job
     # exactly one registered core fills, and the composition asks for the
     # job rather than naming the core: the DDR scan shell's burst reader,
