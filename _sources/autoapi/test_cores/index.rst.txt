@@ -32,6 +32,8 @@ Functions
    test_cores.test_wide_combinational_cores_declare_pipeline_depth_without_changing_ingest
    test_cores.test_every_selectable_operator_declares_its_contract_kind
    test_cores.test_every_selectable_operator_declares_its_record_words
+   test_cores.test_max_result_words_follow_the_declared_record_count
+   test_cores.test_result_bound_declarations_are_checked
    test_cores.test_parameterized_record_words_resolve_from_defaults_and_overrides
    test_cores.test_only_combinational_per_beat_cores_support_pipeline_depth
    test_cores.test_sources_for_closes_dependencies_in_order
@@ -142,6 +144,10 @@ Module Contents
 
 
 .. py:function:: test_every_selectable_operator_declares_its_record_words() -> None
+
+.. py:function:: test_max_result_words_follow_the_declared_record_count() -> None
+
+.. py:function:: test_result_bound_declarations_are_checked() -> None
 
 .. py:function:: test_parameterized_record_words_resolve_from_defaults_and_overrides() -> None
 

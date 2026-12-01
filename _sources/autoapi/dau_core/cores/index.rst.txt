@@ -850,6 +850,24 @@ Module Contents
 
 
 
+   .. py:attribute:: output_records
+      :type:  pydantic.StrictInt | None
+      :value: None
+
+
+
+   .. py:attribute:: output_records_log2_param
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: output_record_words_max
+      :type:  pydantic.StrictInt | None
+      :value: None
+
+
+
    .. py:attribute:: supports_pipeline_depth
       :type:  bool
       :value: False
@@ -932,6 +950,13 @@ Module Contents
    .. py:method:: effective_output_record_words(params: collections.abc.Mapping[str, int]) -> int | None
 
       Concrete emitted width, or ``None`` for runtime-variable output.
+
+
+
+   .. py:method:: max_result_words(params: collections.abc.Mapping[str, int]) -> int | None
+
+      The most 64-bit words one job writes as this core's result, or
+      ``None`` when the core declares no bound.
 
 
 

@@ -966,6 +966,9 @@
     <a href="#dau_core.composition.ScanCompositionSpec.core_names">ScanCompositionSpec.core_names()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.composition.lane_result_bytes">lane_result_bytes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.composition.stream_shape_mismatches">stream_shape_mismatches()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1120,31 +1123,34 @@ planner-facing cost of a design before it is built.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition._contract_param" title="dau_core.composition._contract_param"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_contract_param</span></code></a>(core_spec, name, role) → int</p></td>
 <td><p>A parameter the composition reads off a core: its override, else the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.stream_shape_mismatches" title="dau_core.composition.stream_shape_mismatches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_shape_mismatches</span></code></a>(spec) → tuple[str, ...]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.lane_result_bytes" title="dau_core.composition.lane_result_bytes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lane_result_bytes</span></code></a>(lane) → int | None</p></td>
+<td><p>The most bytes one job writes as <code class="docutils literal notranslate"><span class="pre">lane</span></code>'s result: its sink's</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.stream_shape_mismatches" title="dau_core.composition.stream_shape_mismatches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stream_shape_mismatches</span></code></a>(spec) → tuple[str, ...]</p></td>
 <td><p>Describe every known record-width mismatch without rejecting <code class="docutils literal notranslate"><span class="pre">spec</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.throughput_rows_per_cycle" title="dau_core.composition.throughput_rows_per_cycle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">throughput_rows_per_cycle</span></code></a>(spec, *[, stage_pass_fractions]) → fractions.Fraction</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.throughput_rows_per_cycle" title="dau_core.composition.throughput_rows_per_cycle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">throughput_rows_per_cycle</span></code></a>(spec, *[, stage_pass_fractions]) → fractions.Fraction</p></td>
 <td><p>The composed design's GUARANTEED sustained ingest rate, in rows per</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.throughput_breakdown" title="dau_core.composition.throughput_breakdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">throughput_breakdown</span></code></a>(spec, *[, stage_pass_fractions]) → ThroughputBreakdown</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.throughput_breakdown" title="dau_core.composition.throughput_breakdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">throughput_breakdown</span></code></a>(spec, *[, stage_pass_fractions]) → ThroughputBreakdown</p></td>
 <td><p>The rate <a class="reference internal" href="#dau_core.composition.throughput_rows_per_cycle" title="dau_core.composition.throughput_rows_per_cycle"><code class="xref py py-func docutils literal notranslate"><span class="pre">throughput_rows_per_cycle()</span></code></a> reports, with every stage's</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.estimated_resources" title="dau_core.composition.estimated_resources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimated_resources</span></code></a>(spec, *, part, clock_ns) → dau_core.cores.ResourceEnvelope</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.estimated_resources" title="dau_core.composition.estimated_resources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimated_resources</span></code></a>(spec, *, part, clock_ns) → dau_core.cores.ResourceEnvelope</p></td>
 <td><p>Sum the measured resources of every instance the composition places.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.canonical_spec_json" title="dau_core.composition.canonical_spec_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">canonical_spec_json</span></code></a>(spec) → str</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.canonical_spec_json" title="dau_core.composition.canonical_spec_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">canonical_spec_json</span></code></a>(spec) → str</p></td>
 <td><p>The canonical serialized form of a composition spec: deterministic</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.spec_hash" title="dau_core.composition.spec_hash"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec_hash</span></code></a>(spec) → str</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.spec_hash" title="dau_core.composition.spec_hash"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec_hash</span></code></a>(spec) → str</p></td>
 <td><p>The content hash of a composition spec: sha256 over the canonical</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.build_id" title="dau_core.composition.build_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build_id</span></code></a>(spec_hash, platform) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.build_id" title="dau_core.composition.build_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build_id</span></code></a>(spec_hash, platform) → int</p></td>
 <td><p>The 64-bit identity a shell advertises: the leading 64 bits of a</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.canonical_version" title="dau_core.composition.canonical_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">canonical_version</span></code></a>(value) → str</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.canonical_version" title="dau_core.composition.canonical_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">canonical_version</span></code></a>(value) → str</p></td>
 <td><p>The canonical-form version a recorded spec hash was written under.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.composition.spec_from_canonical" title="dau_core.composition.spec_from_canonical"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec_from_canonical</span></code></a>(text) → ScanCompositionSpec</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.composition.spec_from_canonical" title="dau_core.composition.spec_from_canonical"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec_from_canonical</span></code></a>(text) → ScanCompositionSpec</p></td>
 <td><p>Rebuild a spec from its canonical form. Construction re-validates</p></td>
 </tr>
 </tbody>
@@ -1424,6 +1430,14 @@ re-validated first: a composition copied past its validators must not
 decide which sources reach the synthesis tool.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.composition.lane_result_bytes">
+<span class="sig-prename descclassname"><span class="pre">dau_core.composition.</span></span><span class="sig-name descname"><span class="pre">lane_result_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lane</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_core.composition.LaneSpec" title="dau_core.composition.LaneSpec"><span class="pre">LaneSpec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#dau_core.composition.lane_result_bytes" title="Link to this definition">¶</a></dt>
+<dd><p>The most bytes one job writes as <code class="docutils literal notranslate"><span class="pre">lane</span></code>’s result: its sink’s
+declared bound, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the sink declares none. A host sizes the
+lane’s output window by it.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1799,6 +1813,9 @@ departed name it meets.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.composition.ScanCompositionSpec.core_names">ScanCompositionSpec.core_names()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.composition.lane_result_bytes">lane_result_bytes()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.composition.stream_shape_mismatches">stream_shape_mismatches()</a>

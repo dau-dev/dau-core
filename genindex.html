@@ -5762,6 +5762,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreRole.LANE_PARTITION">LANE_PARTITION (dau_core.cores.CoreRole attribute)</a>
 </li>
+      <li><a href="autoapi/dau_core/composition/index.html#dau_core.composition.lane_result_bytes">lane_result_bytes() (in module dau_core.composition)</a>
+</li>
       <li><a href="autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.LaneCapability">LaneCapability (class in dau_core.capability_contract)</a>
 </li>
       <li><a href="autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.CapabilityContract.lanes">lanes (dau_core.capability_contract.CapabilityContract attribute)</a>
@@ -5814,10 +5816,10 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="autoapi/dau_core/fixed_point/index.html#dau_core.fixed_point.NormalCdfConstants.limit">limit (dau_core.fixed_point.NormalCdfConstants attribute)</a>
 </li>
-      <li><a href="autoapi/dau_core/tiles/index.html#dau_core.tiles.TileDefinition.literals">literals (dau_core.tiles.TileDefinition attribute)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="autoapi/dau_core/tiles/index.html#dau_core.tiles.TileDefinition.literals">literals (dau_core.tiles.TileDefinition attribute)</a>
+</li>
       <li><a href="autoapi/dau_core/fixed_point/index.html#dau_core.fixed_point.ExpConstants.ln2">ln2 (dau_core.fixed_point.ExpConstants attribute)</a>
 
       <ul>
@@ -6007,6 +6009,8 @@ window.runMermaid = runMermaid;</script>
       <li><a href="autoapi/dau_core/stream/index.html#dau_core.stream.RecordBatchLimits.max_batch_bytes">max_batch_bytes (dau_core.stream.RecordBatchLimits attribute)</a>
 </li>
       <li><a href="autoapi/dau_core/stream/index.html#dau_core.stream.RecordBatchLimits.max_columns">max_columns (dau_core.stream.RecordBatchLimits attribute)</a>
+</li>
+      <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreDefinition.max_result_words">max_result_words() (dau_core.cores.CoreDefinition method)</a>
 </li>
       <li><a href="autoapi/dau_core/stream/index.html#dau_core.stream.RecordBatchLimits.max_rows">max_rows (dau_core.stream.RecordBatchLimits attribute)</a>
 </li>
@@ -6743,9 +6747,15 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreDefinition.output_record_words">output_record_words (dau_core.cores.CoreDefinition attribute)</a>
 </li>
+      <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreDefinition.output_record_words_max">output_record_words_max (dau_core.cores.CoreDefinition attribute)</a>
+</li>
       <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreDefinition.output_record_words_param">output_record_words_param (dau_core.cores.CoreDefinition attribute)</a>
 </li>
       <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreDefinition.output_record_words_variable">output_record_words_variable (dau_core.cores.CoreDefinition attribute)</a>
+</li>
+      <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreDefinition.output_records">output_records (dau_core.cores.CoreDefinition attribute)</a>
+</li>
+      <li><a href="autoapi/dau_core/cores/index.html#dau_core.cores.CoreDefinition.output_records_log2_param">output_records_log2_param (dau_core.cores.CoreDefinition attribute)</a>
 </li>
       <li><a href="autoapi/dau_core/capabilities/index.html#dau_core.capabilities.OperatorCapability.output_type">output_type (dau_core.capabilities.OperatorCapability attribute)</a>
 
@@ -8550,6 +8560,8 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="autoapi/test_hash_grouped/index.html#test_hash_grouped.test_keys_are_int32_wires">test_keys_are_int32_wires() (in module test_hash_grouped)</a>
 </li>
+      <li><a href="autoapi/test_composition/index.html#test_composition.test_lane_result_bytes_follow_the_sink">test_lane_result_bytes_follow_the_sink() (in module test_composition)</a>
+</li>
       <li>
     test_lazy_exports
 
@@ -8591,15 +8603,17 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="autoapi/test_hdl_cocotb/index.html#test_hdl_cocotb.test_market_feature_runs_real_cocotb_against_systemverilog">test_market_feature_runs_real_cocotb_against_systemverilog() (in module test_hdl_cocotb)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/test_temporal/index.html#test_temporal.test_market_features_derives_every_field">test_market_features_derives_every_field() (in module test_temporal)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="autoapi/test_operators/index.html#test_operators.test_mask_dispatch_rejects_non_power_of_two">test_mask_dispatch_rejects_non_power_of_two() (in module test_operators)</a>
 </li>
       <li><a href="autoapi/test_operators/index.html#test_operators.test_mask_dispatch_routes_by_two_complement_low_bits">test_mask_dispatch_routes_by_two_complement_low_bits() (in module test_operators)</a>
 </li>
       <li><a href="autoapi/test_temporal/index.html#test_temporal.test_matched_rows_drops_the_misses">test_matched_rows_drops_the_misses() (in module test_temporal)</a>
+</li>
+      <li><a href="autoapi/test_cores/index.html#test_cores.test_max_result_words_follow_the_declared_record_count">test_max_result_words_follow_the_declared_record_count() (in module test_cores)</a>
 </li>
       <li><a href="autoapi/test_composition/index.html#test_composition.test_maximum_constraint_mirrors_the_bucket_bits_guard">test_maximum_constraint_mirrors_the_bucket_bits_guard() (in module test_composition)</a>
 </li>
@@ -8810,6 +8824,8 @@ window.runMermaid = runMermaid;</script>
       <li><a href="autoapi/test_validation_at_use/index.html#test_validation_at_use.test_replace_is_the_validated_copy">test_replace_is_the_validated_copy() (in module test_validation_at_use)</a>
 </li>
       <li><a href="autoapi/test_cores/index.html#test_cores.test_resource_measurement_refuses_an_unmeasured_part">test_resource_measurement_refuses_an_unmeasured_part() (in module test_cores)</a>
+</li>
+      <li><a href="autoapi/test_cores/index.html#test_cores.test_result_bound_declarations_are_checked">test_result_bound_declarations_are_checked() (in module test_cores)</a>
 </li>
       <li><a href="autoapi/test_hero/index.html#test_hero.test_roll_value_selects_the_windowed_bar_price">test_roll_value_selects_the_windowed_bar_price() (in module test_hero)</a>
 </li>

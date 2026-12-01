@@ -1161,6 +1161,15 @@
     <a href="#dau_core.cores.CoreDefinition.output_record_words_variable">CoreDefinition.output_record_words_variable</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.output_records">CoreDefinition.output_records</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.output_records_log2_param">CoreDefinition.output_records_log2_param</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.output_record_words_max">CoreDefinition.output_record_words_max</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.supports_pipeline_depth">CoreDefinition.supports_pipeline_depth</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1204,6 +1213,9 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.effective_output_record_words">CoreDefinition.effective_output_record_words()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.max_result_words">CoreDefinition.max_result_words()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.resource_measurement">CoreDefinition.resource_measurement()</a>
@@ -2117,6 +2129,21 @@ validated to form a valid model.</p>
 <dd></dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.output_records">
+<span class="sig-name descname"><span class="pre">output_records</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pydantic.StrictInt</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.cores.CoreDefinition.output_records" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.output_records_log2_param">
+<span class="sig-name descname"><span class="pre">output_records_log2_param</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.cores.CoreDefinition.output_records_log2_param" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.output_record_words_max">
+<span class="sig-name descname"><span class="pre">output_record_words_max</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">pydantic.StrictInt</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.cores.CoreDefinition.output_record_words_max" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.supports_pipeline_depth">
 <span class="sig-name descname"><span class="pre">supports_pipeline_depth</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#dau_core.cores.CoreDefinition.supports_pipeline_depth" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -2195,6 +2222,13 @@ This is useful if you want to do some validation that requires the entire model 
 <dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.effective_output_record_words">
 <span class="sig-name descname"><span class="pre">effective_output_record_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#dau_core.cores.CoreDefinition.effective_output_record_words" title="Link to this definition">¶</a></dt>
 <dd><p>Concrete emitted width, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for runtime-variable output.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.max_result_words">
+<span class="sig-name descname"><span class="pre">max_result_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#dau_core.cores.CoreDefinition.max_result_words" title="Link to this definition">¶</a></dt>
+<dd><p>The most 64-bit words one job writes as this core’s result, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> when the core declares no bound.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -2686,6 +2720,15 @@ to <a class="reference internal" href="#dau_core.cores.CoreDefinition.source_pat
     <a href="#dau_core.cores.CoreDefinition.output_record_words_variable">CoreDefinition.output_record_words_variable</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.output_records">CoreDefinition.output_records</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.output_records_log2_param">CoreDefinition.output_records_log2_param</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.output_record_words_max">CoreDefinition.output_record_words_max</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.supports_pipeline_depth">CoreDefinition.supports_pipeline_depth</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -2729,6 +2772,9 @@ to <a class="reference internal" href="#dau_core.cores.CoreDefinition.source_pat
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.effective_output_record_words">CoreDefinition.effective_output_record_words()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.max_result_words">CoreDefinition.max_result_words()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.resource_measurement">CoreDefinition.resource_measurement()</a>

@@ -58,6 +58,7 @@ Functions
    dau_core.composition._stream_job_cores
    dau_core.composition._validate_core_params
    dau_core.composition._contract_param
+   dau_core.composition.lane_result_bytes
    dau_core.composition.stream_shape_mismatches
    dau_core.composition.throughput_rows_per_cycle
    dau_core.composition.throughput_breakdown
@@ -356,6 +357,13 @@ Module Contents
       re-validated first: a composition copied past its validators must not
       decide which sources reach the synthesis tool.
 
+
+
+.. py:function:: lane_result_bytes(lane: LaneSpec) -> int | None
+
+   The most bytes one job writes as ``lane``'s result: its sink's
+   declared bound, or ``None`` when the sink declares none. A host sizes the
+   lane's output window by it.
 
 
 .. py:function:: stream_shape_mismatches(spec: ScanCompositionSpec) -> tuple[str, ...]
