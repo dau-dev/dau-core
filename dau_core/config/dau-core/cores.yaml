@@ -2754,6 +2754,8 @@ field-sum-aggregation:
   contract_kind: row-stream
   record_words: 2
   output_record_words_variable: true
+  output_record_words_max: 5
+  output_records: 1
   ingest:
     rows: 1
     per_cycles: 2
@@ -4185,6 +4187,8 @@ wide-group-table-sum:
   contract_kind: wide-row-stream
   record_words: 2
   output_record_words_variable: true
+  output_record_words_max: 6
+  output_records_log2_param: GROUP_BITS
   ingest:
     rows: 1
     per_cycles: 1
@@ -4312,6 +4316,8 @@ wide-field-sum-aggregation:
   contract_kind: wide-row-stream
   record_words: 2
   output_record_words_variable: true
+  output_record_words_max: 5
+  output_records: 1
   ingest:
     rows: 1
     per_cycles: 1

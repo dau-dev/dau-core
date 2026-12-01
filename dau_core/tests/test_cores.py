@@ -222,6 +222,28 @@ def test_every_selectable_operator_declares_its_record_words() -> None:
         assert definition.effective_record_words({}) >= 1
 
 
+def test_max_result_words_follow_the_declared_record_count() -> None:
+    # one close-out record, at its widest: four sums and the count
+    assert core("field-sum-aggregation").max_result_words({}) == 5
+    assert core("wide-field-sum-aggregation").max_result_words({}) == 5
+    # one record per group (group code, four sums, count), by GROUP_BITS
+    table = core("wide-group-table-sum")
+    assert table.max_result_words({}) == (1 << table.parameters["GROUP_BITS"].default) * 6
+    assert table.max_result_words({"GROUP_BITS": 10}) == 1024 * 6
+    # a core that declares no record count has no bound
+    assert core("grouped-field-sum-aggregation").max_result_words({}) is None
+
+
+def test_result_bound_declarations_are_checked() -> None:
+    table = core("wide-group-table-sum")
+    with pytest.raises(ValueError, match="both a fixed and a parameterized output record count"):
+        CoreDefinition.model_validate({**table.model_dump(), "output_records": 1})
+    with pytest.raises(ValueError, match="output record count follows undeclared parameter"):
+        CoreDefinition.model_validate({**table.model_dump(), "output_records_log2_param": "MISSING"})
+    with pytest.raises(ValueError, match="output_record_words_max"):
+        CoreDefinition.model_validate({**core("streaming-dedup").model_dump(), "output_record_words_max": 2})
+
+
 def test_parameterized_record_words_resolve_from_defaults_and_overrides() -> None:
     gather = core("int32-record-gather")
     assert gather.effective_record_words({}) == 4

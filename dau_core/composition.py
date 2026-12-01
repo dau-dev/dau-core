@@ -26,7 +26,7 @@ from pydantic import Field, StrictInt, model_validator
 from .cores import ContractKind, CoreDefinition, CoreKind, CoreRole, LoadImageKind, ResourceEnvelope
 from .element_types import ElementTypeError, element_code
 from .models import CheckedModel, FrozenMapping, ReadOnly
-from .operators import DispatchMode
+from .operators import STREAM_WORD_BYTES, DispatchMode
 from .registry import core, core_of_role, cores_of_role
 
 # THE SHELL INFRASTRUCTURE a composition sits in is selected by ROLE, not by
@@ -644,6 +644,14 @@ class ScanCompositionSpec(CheckedModel):
                 names.setdefault(stage.core)
             names.setdefault(lane.sink.core)
         return tuple(names)
+
+
+def lane_result_bytes(lane: LaneSpec) -> int | None:
+    """The most bytes one job writes as ``lane``'s result: its sink's
+    declared bound, or ``None`` when the sink declares none. A host sizes the
+    lane's output window by it."""
+    words = lane.sink.definition().max_result_words(lane.sink.params)
+    return None if words is None else words * STREAM_WORD_BYTES
 
 
 def stream_shape_mismatches(spec: ScanCompositionSpec) -> tuple[str, ...]:

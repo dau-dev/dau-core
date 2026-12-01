@@ -501,6 +501,17 @@ class CoreDefinition(CheckedModel):
     output_record_words: StrictInt | None = None
     output_record_words_param: str | None = None
     output_record_words_variable: bool = False
+    # The most one job writes as this core's result, for a core that ends a
+    # lane: a host reads the result from a memory window and sizes the window
+    # before the job runs. `output_records` is a fixed record count (1 for a
+    # single close-out record) and `output_records_log2_param` names the
+    # module parameter whose power of two is the count (a group table of
+    # 2**GROUP_BITS groups). A runtime-variable record declares its widest
+    # form in `output_record_words_max`. A core that declares no count has no
+    # bound: its result grows with its input.
+    output_records: StrictInt | None = None
+    output_records_log2_param: str | None = None
+    output_record_words_max: StrictInt | None = None
     # A generic elastic register-depth axis is valid only when computation is
     # combinational per beat. Multi-word framing/state machines must leave it
     # false even if a bespoke internal pipeline exists.
@@ -581,7 +592,17 @@ class CoreDefinition(CheckedModel):
             raise ValueError(f"core {self.name!r} declares both fixed/parameterized and runtime-variable output record words")
         if self.kind == CoreKind.OPERATOR and self.record_words is None and self.record_words_param is None:
             raise ValueError(f"operator core {self.name!r} declares no record_words (required public interface)")
-        for role, name in (("input record words", self.record_words_param), ("output record words", self.output_record_words_param)):
+        if self.output_records is not None and self.output_records < 1:
+            raise ValueError(f"core {self.name!r} output_records must be >= 1")
+        if self.output_records is not None and self.output_records_log2_param is not None:
+            raise ValueError(f"core {self.name!r} declares both a fixed and a parameterized output record count")
+        if self.output_record_words_max is not None and (self.output_record_words_max < 1 or not self.output_record_words_variable):
+            raise ValueError(f"core {self.name!r} output_record_words_max must be >= 1 and is for a runtime-variable output record")
+        for role, name in (
+            ("input record words", self.record_words_param),
+            ("output record words", self.output_record_words_param),
+            ("output record count", self.output_records_log2_param),
+        ):
             if name is not None and name not in self.parameters:
                 raise ValueError(f"core {self.name!r} {role} follows undeclared parameter {name!r}")
         if self.supports_pipeline_depth and "PIPELINE_DEPTH" not in self.parameters:
@@ -634,6 +655,18 @@ class CoreDefinition(CheckedModel):
         if self.output_record_words is not None:
             return int(self.output_record_words)
         return self.effective_record_words(params)
+
+    def max_result_words(self, params: Mapping[str, int]) -> int | None:
+        """The most 64-bit words one job writes as this core's result, or
+        ``None`` when the core declares no bound."""
+        if self.output_records_log2_param is not None:
+            records = 1 << self._parameter_value(self.output_records_log2_param, params)
+        elif self.output_records is not None:
+            records = int(self.output_records)
+        else:
+            return None
+        words = self.output_record_words_max if self.output_record_words_variable else self.effective_output_record_words(params)
+        return None if words is None else records * words
 
     def resource_measurement(self, *, part: str, clock_ns: float, params: Mapping[str, int]) -> ResourceMeasurement:
         """Resolve one exact measurement, never a neighboring point.
