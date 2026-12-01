@@ -80,16 +80,10 @@ Module Contents
 ---------------
 
 .. py:data:: _ASOF
-   :value: None
-
 
 .. py:data:: _BAR
-   :value: None
-
 
 .. py:data:: _ROLL
-   :value: None
-
 
 .. py:function:: _output_record_bytes(definition: dau_core.cores.CoreDefinition) -> int
 
