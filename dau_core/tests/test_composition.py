@@ -1539,6 +1539,17 @@ def test_selectivity_reconciles_the_model_with_q6_silicon() -> None:
         throughput_rows_per_cycle(dispatched, stage_pass_fractions=uneven)
 
 
+def test_lane_result_bytes_follow_the_sink() -> None:
+    from dau_core.composition import lane_result_bytes
+
+    one_record = LaneSpec(cores=(CoreSpec(core="row-map-alu", config={}), CoreSpec(core="field-sum-aggregation", config={})))
+    assert lane_result_bytes(one_record) == 5 * 8
+    table = LaneSpec(cores=(CoreSpec(core="wide-group-table-sum", config={}, params={"GROUP_BITS": 9}),))
+    assert lane_result_bytes(table) == 512 * 6 * 8
+    # a sink whose result grows with its input declares no bound
+    assert lane_result_bytes(LaneSpec(cores=(CoreSpec(core="grouped-field-sum-aggregation", config={}),))) is None
+
+
 def test_throughput_breakdown_names_the_binding_stage() -> None:
     from fractions import Fraction
 
