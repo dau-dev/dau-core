@@ -856,6 +856,12 @@ Module Contents
 
 
 
+   .. py:attribute:: output_records_param
+      :type:  str | None
+      :value: None
+
+
+
    .. py:attribute:: output_records_log2_param
       :type:  str | None
       :value: None
