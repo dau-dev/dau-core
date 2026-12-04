@@ -504,12 +504,14 @@ class CoreDefinition(CheckedModel):
     # The most one job writes as this core's result, for a core that ends a
     # lane: a host reads the result from a memory window and sizes the window
     # before the job runs. `output_records` is a fixed record count (1 for a
-    # single close-out record) and `output_records_log2_param` names the
-    # module parameter whose power of two is the count (a group table of
-    # 2**GROUP_BITS groups). A runtime-variable record declares its widest
-    # form in `output_record_words_max`. A core that declares no count has no
-    # bound: its result grows with its input.
+    # single close-out record), `output_records_param` names the module
+    # parameter that is the count (the K rows a top-k keeps), and
+    # `output_records_log2_param` names the one whose power of two is the
+    # count (a group table of 2**GROUP_BITS groups). A runtime-variable
+    # record declares its widest form in `output_record_words_max`. A core
+    # that declares no count has no bound: its result grows with its input.
     output_records: StrictInt | None = None
+    output_records_param: str | None = None
     output_records_log2_param: str | None = None
     output_record_words_max: StrictInt | None = None
     # A generic elastic register-depth axis is valid only when computation is
@@ -594,13 +596,14 @@ class CoreDefinition(CheckedModel):
             raise ValueError(f"operator core {self.name!r} declares no record_words (required public interface)")
         if self.output_records is not None and self.output_records < 1:
             raise ValueError(f"core {self.name!r} output_records must be >= 1")
-        if self.output_records is not None and self.output_records_log2_param is not None:
-            raise ValueError(f"core {self.name!r} declares both a fixed and a parameterized output record count")
+        if sum(count is not None for count in (self.output_records, self.output_records_param, self.output_records_log2_param)) > 1:
+            raise ValueError(f"core {self.name!r} declares its output record count more than one way")
         if self.output_record_words_max is not None and (self.output_record_words_max < 1 or not self.output_record_words_variable):
             raise ValueError(f"core {self.name!r} output_record_words_max must be >= 1 and is for a runtime-variable output record")
         for role, name in (
             ("input record words", self.record_words_param),
             ("output record words", self.output_record_words_param),
+            ("output record count", self.output_records_param),
             ("output record count", self.output_records_log2_param),
         ):
             if name is not None and name not in self.parameters:
@@ -661,6 +664,8 @@ class CoreDefinition(CheckedModel):
         ``None`` when the core declares no bound."""
         if self.output_records_log2_param is not None:
             records = 1 << self._parameter_value(self.output_records_log2_param, params)
+        elif self.output_records_param is not None:
+            records = self._parameter_value(self.output_records_param, params)
         elif self.output_records is not None:
             records = int(self.output_records)
         else:

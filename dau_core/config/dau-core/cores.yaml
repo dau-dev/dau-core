@@ -1309,6 +1309,7 @@ streaming-top-k:
   count_port: top_count
   contract_kind: row-stream
   record_words: 2
+  output_records_param: K
   ingest:
     rows: 1
     per_cycles: 2
