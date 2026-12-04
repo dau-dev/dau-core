@@ -230,14 +230,22 @@ def test_max_result_words_follow_the_declared_record_count() -> None:
     table = core("wide-group-table-sum")
     assert table.max_result_words({}) == (1 << table.parameters["GROUP_BITS"].default) * 6
     assert table.max_result_words({"GROUP_BITS": 10}) == 1024 * 6
+    # K rows of two words
+    top_k = core("streaming-top-k")
+    assert top_k.max_result_words({}) == top_k.parameters["K"].default * 2
+    assert top_k.max_result_words({"K": 128}) == 256
     # a core that declares no record count has no bound
     assert core("grouped-field-sum-aggregation").max_result_words({}) is None
 
 
 def test_result_bound_declarations_are_checked() -> None:
     table = core("wide-group-table-sum")
-    with pytest.raises(ValueError, match="both a fixed and a parameterized output record count"):
+    with pytest.raises(ValueError, match="declares its output record count more than one way"):
         CoreDefinition.model_validate({**table.model_dump(), "output_records": 1})
+    with pytest.raises(ValueError, match="declares its output record count more than one way"):
+        CoreDefinition.model_validate({**table.model_dump(), "output_records_param": "GROUP_BITS"})
+    with pytest.raises(ValueError, match="output record count follows undeclared parameter"):
+        CoreDefinition.model_validate({**core("streaming-top-k").model_dump(), "output_records_param": "MISSING"})
     with pytest.raises(ValueError, match="output record count follows undeclared parameter"):
         CoreDefinition.model_validate({**table.model_dump(), "output_records_log2_param": "MISSING"})
     with pytest.raises(ValueError, match="output_record_words_max"):

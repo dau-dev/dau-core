@@ -1546,6 +1546,8 @@ def test_lane_result_bytes_follow_the_sink() -> None:
     assert lane_result_bytes(one_record) == 5 * 8
     table = LaneSpec(cores=(CoreSpec(core="wide-group-table-sum", config={}, params={"GROUP_BITS": 9}),))
     assert lane_result_bytes(table) == 512 * 6 * 8
+    top_k = LaneSpec(cores=(CoreSpec(core="streaming-top-k", config={}, params={"K": 10}),))
+    assert lane_result_bytes(top_k) == 10 * 2 * 8
     # a sink whose result grows with its input declares no bound
     assert lane_result_bytes(LaneSpec(cores=(CoreSpec(core="grouped-field-sum-aggregation", config={}),))) is None
 
