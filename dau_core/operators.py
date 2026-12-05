@@ -1366,6 +1366,30 @@ def sort_bar_rows_by_key(rows: Iterable[tuple[int, int, int, int]]) -> list[tupl
     return sorted((tuple(row) for row in rows), key=lambda row: _wrap_int32(row[0]))
 
 
+def sort_rows_in_runs(rows: Iterable[tuple[int, int, int, int]], *, capacity: int) -> list[tuple[int, int, int, int]]:
+    """Golden semantics for the streaming merge sorter: the rows, in arrival
+    order, cut into runs of ``capacity`` rows (the last one shorter), each
+    run sorted ascending by its signed 32-bit key (field 0) with equal keys
+    in arrival order, and the runs in order. At most ``capacity`` rows come
+    back fully sorted. ``capacity`` is a power of two, at least 2."""
+    if capacity < 2 or capacity & (capacity - 1):
+        raise ValueError(f"capacity must be a power of two >= 2, got {capacity}")
+    held = [tuple(row) for row in rows]
+    return [row for start in range(0, len(held), capacity) for row in sort_bar_rows_by_key(held[start : start + capacity])]
+
+
+def merge_sorted_row_runs(runs: Iterable[Iterable[tuple[int, int, int, int]]]) -> list[tuple[int, int, int, int]]:
+    """Golden semantics for the run merge tree: every row of ``runs``, each
+    already ascending by its signed 32-bit key (field 0), as one run
+    ascending by key. Equal keys come out in run order, and within a run in
+    its own order."""
+    held = [[tuple(row) for row in run] for run in runs]
+    for index, run in enumerate(held):
+        if run != sort_bar_rows_by_key(run):
+            raise ValueError(f"run {index} is not ascending by key")
+    return sort_bar_rows_by_key(row for run in held for row in run)
+
+
 TOP_K_MAX = 128
 
 

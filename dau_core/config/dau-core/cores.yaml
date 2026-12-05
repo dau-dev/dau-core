@@ -2001,6 +2001,100 @@ bitonic-sorter:
       # only int32 is MEASURED; the RTL elaborates the whole declared range
       choices: [int32]
 
+streaming-merge-sorter:
+  _target_: dau_core.cores.CoreDefinition
+  name: streaming-merge-sorter
+  kind: operator
+  module: dau_streaming_merge_sorter
+  source: dau_streaming_merge_sorter.sv
+  description: 'Streaming merge sorter: quad rows in and out at one per cycle, sorted in runs of CAPACITY rows (ascending
+    by key, stable). A cascade of log2(CAPACITY) two-way merge stages, each holding its runs in two FIFOs; it stores
+    about three rows per row of CAPACITY and never holds its input, whatever the order of the keys. A batch of at most
+    CAPACITY rows leaves fully sorted.'
+  golden: dau_core.operators:sort_rows_in_runs
+  bench: dau_core.tests.cocotb_benches.dau_streaming_merge_sorter_tb
+  # Measured 2026-12-04 via dau-build task=tasks/build/synthesize-cores. The
+  # block RAM is the FIFOs: about three rows of 131 bits per row of CAPACITY.
+  measured_from: 1:41305b6614f14981e82aea2df3d4544710bcba307e068074488113e940051557
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {CAPACITY: 1024, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 5307
+      ff: 7754
+      bram36: 32.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.103
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {CAPACITY: 4096, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 6377
+      ff: 9216
+      bram36: 66.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.095
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {CAPACITY: 16384, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 7410
+      ff: 10863
+      bram36: 212.5
+      dsp: 0
+      timing: met
+      wns_ns: 1.787
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {CAPACITY: 1024, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 5307
+      ff: 7754
+      bram36: 32.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.893
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {CAPACITY: 4096, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 6371
+      ff: 9216
+      bram36: 66.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.684
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {CAPACITY: 16384, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 7369
+      ff: 10779
+      bram36: 212.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.585
+  count_port: sorted_count
+  contract_kind: wide-row-stream
+  record_words: 2
+  ingest:
+    rows: 1
+    per_cycles: 1
+  parameters:
+    CAPACITY:
+      default: 1024
+      minimum: 2
+      maximum: 65536
+    SLOTS:
+      default: 1
+      choices: [1]
+    KEY_WIDTH:
+      # the ELEMENT TYPE of the sort key, as on bitonic-sorter: the rows are
+      # carried whole and only this lane is compared. int32 encodes as 32.
+      element_type: true
+      default: int32
+      minimum: 8
+      maximum: 32
+      # only int32 is MEASURED; the RTL elaborates the whole declared range
+      choices: [int32]
+
 row-predicate-filter:
   _target_: dau_core.cores.CoreDefinition
   config_operators:
@@ -3682,6 +3776,219 @@ record-batch-aggregation:
       maximum: 32
       # only int32 is MEASURED; the RTL elaborates the whole declared range
       choices: [int32]
+
+run-merge-tree:
+  _target_: dau_core.cores.CoreDefinition
+  name: run-merge-tree
+  kind: stream-infra
+  module: dau_run_merge_tree
+  source: dau_run_merge_tree.sv
+  description: 'Run merge tree: FAN_IN sorted runs of quad rows in, one sorted run out at one row per cycle, equal keys
+    in input order. A binary tree of FAN_IN - 1 two-way mergers, each input a two-entry buffer. An input with no run
+    sends one PAD row with its last flag.'
+  golden: dau_core.operators:merge_sorted_row_runs
+  bench: dau_core.tests.cocotb_benches.dau_run_merge_tree_tb
+  # Measured 2026-12-04 via dau-build task=tasks/build/synthesize-cores.
+  measured_from: 1:5e0bba53246894a80e34674840352a96ffa8729e3a8b6f3caac3c0dce1c14096
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {FAN_IN: 8, KEY_WIDTH: int32}
+      lut: 3549
+      ff: 4599
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.798
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {FAN_IN: 32, KEY_WIDTH: int32}
+      lut: 14705
+      ff: 20367
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.416
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {FAN_IN: 64, KEY_WIDTH: int32}
+      lut: 29559
+      ff: 41391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.798
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {FAN_IN: 8, KEY_WIDTH: int32}
+      lut: 3549
+      ff: 4599
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.275
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {FAN_IN: 32, KEY_WIDTH: int32}
+      lut: 14705
+      ff: 20367
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.024
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {FAN_IN: 64, KEY_WIDTH: int32}
+      lut: 29525
+      ff: 41391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.275
+  parameters:
+    FAN_IN:
+      default: 8
+      choices: [2, 4, 8, 16, 32, 64]
+    KEY_WIDTH:
+      # the ELEMENT TYPE of the sort key, as on streaming-merge-sorter
+      element_type: true
+      default: int32
+      minimum: 8
+      maximum: 32
+      # only int32 is MEASURED; the RTL elaborates the whole declared range
+      choices: [int32]
+
+axi-run-reader:
+  _target_: dau_core.cores.CoreDefinition
+  name: axi-run-reader
+  kind: stream-infra
+  module: dau_axi_run_reader
+  source: dau_axi_run_reader.sv
+  description: 'AXI4 read master streaming CURSORS runs of quad rows at once, each on its own row stream: the read side
+    of a merge pass. One read channel serves every cursor, bursts granted in turn to the cursors with room, several in
+    flight; a cursor loaded with no rows delivers one PAD row.'
+  # Measured 2026-12-04 via dau-build task=tasks/build/synthesize-cores. Each
+  # cursor's buffer is 16 beats of distributed RAM, about 770 LUT at 512 bits.
+  measured_from: 1:55c88b5feb9500ba4b581821d97da43b0527972620549c0443f8eb8feed6f1d3
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CURSORS: 8}
+      lut: 6289
+      ff: 1044
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.003
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CURSORS: 32}
+      lut: 24599
+      ff: 3826
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.669
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CURSORS: 64}
+      lut: 49379
+      ff: 7567
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.011
+  # DATA_WIDTH is the read beat: DATA_WIDTH/128 quad rows
+  parameters:
+    DATA_WIDTH:
+      default: 512
+      choices: [128, 256, 512]
+    CURSORS:
+      default: 8
+      choices: [2, 4, 8, 16, 32, 64]
+
+axi-row-writer:
+  _target_: dau_core.cores.CoreDefinition
+  name: axi-row-writer
+  kind: stream-infra
+  module: dau_axi_row_writer
+  source: dau_axi_row_writer.sv
+  description: 'AXI4 write master streaming quad rows to a region, DATA_WIDTH/128 to a beat, without pausing the stream
+    to write a burst: the write side of a sort pass.'
+  # Measured 2026-12-04 via dau-build task=tasks/build/synthesize-cores.
+  measured_from: 1:0dc2772cd8f4fc14f2a755be6b753a406757c5d81e7e3213e8988b42041814e2
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512}
+      lut: 637
+      ff: 668
+      bram36: 7.5
+      dsp: 0
+      timing: met
+      wns_ns: 4.509
+  parameters:
+    DATA_WIDTH:
+      default: 512
+      choices: [128, 256, 512]
+
+sort-engine:
+  _target_: dau_core.cores.CoreDefinition
+  name: sort-engine
+  kind: shell-adapter
+  module: dau_sort_engine
+  source: dau_sort_engine.sv
+  description: 'Sorts a table of quad rows held in memory as merge passes between two regions: one pass forming sorted
+    runs of CAPACITY rows, then passes merging FAN_IN runs at a time until one is left. About a cycle per row per pass.'
+  depends:
+  - streaming-merge-sorter
+  - run-merge-tree
+  - axi-run-reader
+  - axi-row-writer
+  golden: dau_core.operators:sort_bar_rows_by_key
+  bench: dau_core.tests.cocotb_benches.dau_sort_engine_tb
+  # Measured 2026-12-04 via dau-build task=tasks/build/synthesize-cores: the
+  # engine whole, its sorter, tree, reader and writer included.
+  measured_from: 1:c3885070f66776ea9f0f1a86b276a11ab72972c77bb6894e1b155cd9c54d4518
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 1024, FAN_IN: 8}
+      lut: 15563
+      ff: 14142
+      bram36: 39.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.052
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 4096, FAN_IN: 32}
+      lut: 40297
+      ff: 34238
+      bram36: 73.5
+      dsp: 0
+      timing: met
+      wns_ns: 2.652
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 4096, FAN_IN: 64}
+      lut: 84093
+      ff: 59191
+      bram36: 73.5
+      dsp: 0
+      timing: met
+      wns_ns: 1.735
+  parameters:
+    DATA_WIDTH:
+      default: 512
+      choices: [128, 256, 512]
+    CAPACITY:
+      default: 1024
+      minimum: 4
+      maximum: 65536
+    FAN_IN:
+      default: 8
+      choices: [2, 4, 8, 16, 32, 64]
 
 stream-broadcast:
   _target_: dau_core.cores.CoreDefinition
