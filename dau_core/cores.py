@@ -92,6 +92,9 @@ class CoreRole(Enum):
     SHELL_REGISTERS = "shell-registers"
     STREAM_JOB_SHELL = "stream-job-shell"
     FRONT_GEARBOX = "front-gearbox"
+    # sorts a table held in memory through its own read and write masters;
+    # a sort composition places it in place of the scan shell and its lanes
+    SORT_ENGINE = "sort-engine"
 
 
 class ContractKind(Enum):

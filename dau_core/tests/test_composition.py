@@ -1010,7 +1010,10 @@ def test_spec_hash_pinned_fixture() -> None:
     #
     # canonical version 9: a lane is one ordered list of cores, so the form
     # and this digest both moved.
-    assert spec_hash(spec) == "9:382d225e87b6419bd07b473455f6cda2e5c5225be285de1decabac04bb576620"
+    #
+    # canonical version 10: the spec gained sort_engine, which every text
+    # now spells (as null here), so the digest moved again.
+    assert spec_hash(spec) == "10:08ea36f01dbb9808d86ae2aac252a1978a5feb4f47f55be0cd75d320540f89c4"
 
 
 def test_spec_from_canonical_revalidates() -> None:
@@ -1911,6 +1914,7 @@ def test_shell_infrastructure_is_selected_by_role_not_by_name() -> None:
         "identity-registers",
         "record-gearbox",
         "bram-stream-job",
+        "sort-engine",
     ):
         assert f'"{name}"' not in source, f"composition names {name!r} instead of asking the registry for its role"
     singletons = (
@@ -1932,3 +1936,76 @@ def test_shell_infrastructure_is_selected_by_role_not_by_name() -> None:
 def test_a_stream_job_must_name_a_stream_job_shell() -> None:
     with pytest.raises(CompositionError, match="stream-job-shell"):
         ScanCompositionSpec(name="bad", stream_job="axi-burst-reader", lanes=(LaneSpec(cores=(_BAR,)),))
+
+
+def _sort_spec(**overrides: Any) -> ScanCompositionSpec:
+    fields: dict[str, Any] = {
+        "name": "table-sort",
+        "lanes": (),
+        "data_width": 512,
+        "handle_table_capacity": 4,
+        "sort_engine": CoreSpec(core="sort-engine", params={"CAPACITY": 4096, "FAN_IN": 32}),
+    }
+    return ScanCompositionSpec(**{**fields, **overrides})
+
+
+def test_a_sort_composition_places_the_engine_and_no_lanes() -> None:
+    """A sort design is a spec with an engine and no lanes. Its cores are
+    the engine (whose own cores follow through its dependencies) and the
+    identity block, and it prices as the engine's measured point."""
+    from dau_core.composition import canonical_spec_json, spec_from_canonical
+
+    spec = _sort_spec()
+    assert spec.core_names() == ("sort-engine", "identity-registers")
+    assert not spec.is_wide_lane()
+    assert stream_shape_mismatches(spec) == ()
+    priced = _priced(spec)
+    engine = core("sort-engine").resource_measurement(part=_PART, clock_ns=_CLOCK_NS, params={"CAPACITY": 4096, "FAN_IN": 32}).usable_envelope()
+    assert priced.lut == engine.lut + _core_lut("identity-registers")
+    assert priced.bram36 == engine.bram36
+    assert spec_from_canonical(canonical_spec_json(spec)) == spec
+
+
+def test_sort_passes_count_the_run_pass_and_each_merge() -> None:
+    from dau_core.composition import sort_passes
+
+    spec = _sort_spec()
+    # one run: the run pass alone
+    assert sort_passes(spec, 1) == 1
+    assert sort_passes(spec, 4096) == 1
+    # up to FAN_IN runs merge in one more pass
+    assert sort_passes(spec, 4097) == 2
+    assert sort_passes(spec, 4096 * 32) == 2
+    assert sort_passes(spec, 4096 * 32 + 1) == 3
+    assert sort_passes(spec, 4096 * 32 * 32) == 3
+    assert sort_passes(spec, 6_001_215) == 4
+    with pytest.raises(CompositionError, match="no sort engine"):
+        sort_passes(bar_noc_spec(), 100)
+    with pytest.raises(ValueError, match="positive"):
+        sort_passes(spec, 0)
+
+
+def test_a_sort_composition_refuses_what_its_top_cannot_place() -> None:
+    with pytest.raises(CompositionError, match="alone"):
+        _sort_spec(lanes=(LaneSpec(cores=(_BAR,)),))
+    with pytest.raises(CompositionError, match="does not match"):
+        _sort_spec(data_width=256)
+    with pytest.raises(CompositionError, match="3 handles"):
+        _sort_spec(handle_table_capacity=2)
+    with pytest.raises(CompositionError, match="does not declare role 'sort-engine'"):
+        _sort_spec(sort_engine=CoreSpec(core="streaming-merge-sorter"))
+    with pytest.raises(CompositionError, match="power of two"):
+        _sort_spec(sort_engine=CoreSpec(core="sort-engine", params={"CAPACITY": 3000}))
+    with pytest.raises(CompositionError, match="stream_job"):
+        _sort_spec(stream_job="bram-stream-job")
+    with pytest.raises(CompositionError, match="at least one lane"):
+        ScanCompositionSpec(name="empty", lanes=())
+
+
+def test_a_sort_composition_has_no_ingest_rate() -> None:
+    """Its job time is passes over the table, so the rate model refuses it
+    and a planner asks ``sort_passes``."""
+    from dau_core.composition import throughput_rows_per_cycle
+
+    with pytest.raises(CompositionError, match="sort_passes"):
+        throughput_rows_per_cycle(_sort_spec())

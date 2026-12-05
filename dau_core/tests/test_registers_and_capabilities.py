@@ -20,7 +20,10 @@ from dau_core.registers import (
     RegisterOffset,
     RegisterWriteError,
     ResetScope,
+    SortFaultCode,
+    SortRegisterOffset,
     StreamProtocolVersion,
+    sort_result,
 )
 from dau_core.stream import LogicalType, OperationCode
 
@@ -337,3 +340,26 @@ def test_each_word_group_arrives_no_later_than_the_current_map() -> None:
     """The gates a reader checks a resident shell against: capability words
     before job capacity, and neither newer than the map this package writes."""
     assert CAPABILITY_WORDS_REGISTER_MAP_VERSION < JOB_CAPACITY_REGISTER_MAP_VERSION <= CURRENT_REGISTER_MAP_VERSION
+
+
+def test_the_sort_block_shares_no_address_with_a_scan_design() -> None:
+    """Only a sort design decodes the sort block, so it sits above every
+    lane block a scan design could place and inside the register window."""
+    from dau_core.registers import NOC_LANE_STRIDE
+
+    offsets = [int(offset) for offset in SortRegisterOffset]
+    assert len(set(offsets)) == len(offsets)
+    assert all(offset % 4 == 0 and offset < 0x1000 for offset in offsets)
+    # sixty-four lanes is more than any shell places
+    assert min(offsets) >= NOC_LANE_BASE + 56 * NOC_LANE_STRIDE
+    shared = {int(offset) for offset in RegisterOffset} | {int(offset) for offset in HandleTableRegisterOffset}
+    assert not shared & set(offsets)
+    assert int(SortFaultCode.MEMORY) not in {int(code) for code in HandleFaultCode}
+
+
+def test_sort_result_decodes_the_region_and_the_passes() -> None:
+    # a finished job leaves the step at the last handle it resolved
+    assert sort_result(0x0002_0300) == (False, 3, 2)
+    assert sort_result(0x0002_0201) == (True, 2, 2)
+    # a job refused on region A
+    assert sort_result(0x0001_0000).refused_handle == 1

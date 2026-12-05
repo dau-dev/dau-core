@@ -268,3 +268,26 @@ def test_a_core_capability_carries_the_parameters_it_was_built_with() -> None:
     assert params["IN_WIDTH"] == 64
     assert set(params) == set(dispatcher.definition().parameters)
     assert CapabilityContract.from_mapping(json.loads(json.dumps(contract.to_mapping()))) == contract
+
+
+def test_a_sort_design_contract_carries_its_engine() -> None:
+    """A sort design advertises no lanes; a planner reads the run length,
+    the fan-in and the beat from the engine's parameters."""
+    spec = ScanCompositionSpec(
+        name="table-sort",
+        lanes=(),
+        data_width=512,
+        handle_table_capacity=4,
+        sort_engine=CoreSpec(core="sort-engine", params={"CAPACITY": 4096, "FAN_IN": 32}),
+    )
+    contract = capability_contract(spec)
+    assert contract.lane_count == 0
+    assert contract.sort_engine is not None
+    assert dict(contract.sort_engine.params) == {"DATA_WIDTH": 512, "CAPACITY": 4096, "FAN_IN": 32}
+    assert contract.sort_capacity == 0
+    assert contract.to_design().units == ()
+    mapping = json.loads(json.dumps(contract.to_mapping()))
+    assert mapping["sort_engine"]["core"] == "sort-engine"
+    assert CapabilityContract.from_mapping(mapping) == contract
+    # a scan design spells the member too, as null
+    assert capability_contract(bar_noc_spec()).to_mapping()["sort_engine"] is None
