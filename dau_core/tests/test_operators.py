@@ -53,9 +53,11 @@ from dau_core.operators import (
     map_values,
     mask_dispatch_records,
     mask_dispatch_rows,
+    merge_sorted_row_runs,
     pack_splitters,
     scratchpad_scan,
     sessionize_scan,
+    sort_rows_in_runs,
     streaming_top_k,
     stride_distribute_rows,
     unpack_rows,
@@ -1043,6 +1045,24 @@ def _heap_top_k(rows, k):
             kept.append((key, arrival, tuple(row)))
     kept.sort(key=lambda e: (-e[0], e[1]))
     return [row for _, _, row in kept]
+
+
+def test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order():
+    rows = [(3, 0, 0, 0), (1, 1, 0, 0), (3, 2, 0, 0), (2, 3, 0, 0), (0, 4, 0, 0), (-1, 5, 0, 0)]
+    assert sort_rows_in_runs(rows, capacity=4) == [(1, 1, 0, 0), (2, 3, 0, 0), (3, 0, 0, 0), (3, 2, 0, 0), (-1, 5, 0, 0), (0, 4, 0, 0)]
+    assert sort_rows_in_runs(rows, capacity=8) == sorted(rows, key=lambda row: row[0])
+    assert sort_rows_in_runs([], capacity=2) == []
+    for capacity in (0, 1, 3, 12):
+        with pytest.raises(ValueError, match="power of two"):
+            sort_rows_in_runs(rows, capacity=capacity)
+
+
+def test_merge_sorted_row_runs_keeps_ties_in_run_order():
+    runs = [[(1, 0, 0, 0), (5, 1, 0, 0)], [], [(1, 2, 0, 0), (1, 3, 0, 0), (9, 4, 0, 0)], [(-2, 5, 0, 0)]]
+    assert merge_sorted_row_runs(runs) == [(-2, 5, 0, 0), (1, 0, 0, 0), (1, 2, 0, 0), (1, 3, 0, 0), (5, 1, 0, 0), (9, 4, 0, 0)]
+    assert merge_sorted_row_runs([[], []]) == []
+    with pytest.raises(ValueError, match="run 1 is not ascending"):
+        merge_sorted_row_runs([[(1, 0, 0, 0)], [(2, 0, 0, 0), (1, 0, 0, 0)]])
 
 
 def test_streaming_top_k_orders_by_key_desc_limit_k():

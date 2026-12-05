@@ -176,6 +176,9 @@ def test_every_selectable_operator_declares_its_ingest_rate() -> None:
         # 4128 cycles with the output always ready.
         "datetime-format",
         "key-mask-dispatcher",
+        # the merge cascade's FIFOs are sized so no stage holds its input;
+        # its bench measures one row per cycle over descending keys
+        "streaming-merge-sorter",
         "stride-distributor",
         "wide-row-predicate-filter",
         "wide-row-map-alu",
@@ -398,6 +401,8 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "axi-ram-sim",
         "axi-random-probe",
         "axi-record-writer",
+        "axi-row-writer",
+        "axi-run-reader",
         "axi-stream-job",
         "axi-write-mux",
         "bar-aggregation",
@@ -437,11 +442,14 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "row-map-alu",
         "row-predicate-filter",
         "row-unpack",
+        "run-merge-tree",
         "scratchpad",
         "session-gap",
+        "sort-engine",
         "stream-aggregation",
         "stream-broadcast",
         "streaming-dedup",
+        "streaming-merge-sorter",
         "streaming-top-k",
         "stride-distributor",
         "time-bucket-key",
@@ -660,6 +668,7 @@ def test_silent_on_success_operator_set_is_pinned() -> None:
         "wide-row-predicate-filter",
         "wide-row-map-alu",
         "record-gearbox",
+        "streaming-merge-sorter",
     }
     # the grouped multi-sum core emits many group records but exactly ONE
     # success close-out per batch (after the final group) — terminal-legal

@@ -31,8 +31,10 @@ _PARAMETER = re.compile(r"\bparameter\b(?:\s+(?:logic|int|bit|reg|wire|integer))
 # the port list opens after the parameter list closes; the two may be
 # separated by a newline (`)\n(`), which a literal ") (" match misses
 _PORT_LIST = re.compile(r"\)\s*\(")
-# `dau_something #( .NAME(...), ... ) instance_name (`
-_INSTANTIATION = re.compile(r"\b(dau_\w+)\s*#\s*\((.*?)\)\s*\w+\s*\(", re.DOTALL)
+# `dau_something #( .NAME(...), ... ) instance_name (`. Not the module's own
+# header, `module dau_something #(`: matched from there, the first
+# instantiation in the file was read as bindings on the module that makes it
+_INSTANTIATION = re.compile(r"(?<!module )\b(dau_\w+)\s*#\s*\((.*?)\)\s*\w+\s*\(", re.DOTALL)
 _BINDING = re.compile(r"\.(\w+)\s*\(")
 
 

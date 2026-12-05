@@ -757,6 +757,59 @@ def test_wide_streaming_top_k_runs_real_cocotb_against_systemverilog(tmp_path: P
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize("capacity", [2, 8, 64, 1024])
+def test_streaming_merge_sorter_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capacity: int) -> None:
+    # the bench reads the env var to size its streams and its golden to the DUT
+    monkeypatch.setenv("DAU_SORT_CAPACITY", str(capacity))
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_streaming_merge_sorter.sv",),
+        hdl_toplevel="dau_streaming_merge_sorter",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_streaming_merge_sorter_tb",
+        tmp_path=tmp_path,
+        parameters={"CAPACITY": capacity},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize("fan_in", [2, 8, 32])
+def test_run_merge_tree_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fan_in: int) -> None:
+    # the bench reads the env var to drive as many inputs as the DUT has
+    monkeypatch.setenv("DAU_MERGE_FAN_IN", str(fan_in))
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_run_merge_tree.sv",),
+        hdl_toplevel="dau_run_merge_tree",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_run_merge_tree_tb",
+        tmp_path=tmp_path,
+        parameters={"FAN_IN": fan_in},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize(("data_width", "capacity", "fan_in"), [(512, 8, 4), (512, 4, 2), (128, 8, 4), (256, 16, 8), (512, 64, 8)])
+def test_sort_engine_runs_real_cocotb_against_systemverilog(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data_width: int, capacity: int, fan_in: int
+) -> None:
+    # the bench reads the env vars to size its tables and expected passes to the DUT
+    monkeypatch.setenv("DAU_SORT_CAPACITY", str(capacity))
+    monkeypatch.setenv("DAU_MERGE_FAN_IN", str(fan_in))
+    _run_cocotb_verilator(
+        sources=(
+            DAU_HDL_INCLUDE_DIR / "dau_streaming_merge_sorter.sv",
+            DAU_HDL_INCLUDE_DIR / "dau_run_merge_tree.sv",
+            DAU_HDL_INCLUDE_DIR / "dau_axi_run_reader.sv",
+            DAU_HDL_INCLUDE_DIR / "dau_axi_row_writer.sv",
+            DAU_HDL_INCLUDE_DIR / "dau_sort_engine.sv",
+            Path(str(DAU_AXI_RAM_SIM_SV)),
+            _SV_TB_DIR / "dau_sort_engine_sim.sv",
+        ),
+        hdl_toplevel="dau_sort_engine_sim",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_sort_engine_tb",
+        tmp_path=tmp_path,
+        parameters={"DATA_WIDTH": data_width, "CAPACITY": capacity, "FAN_IN": fan_in},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 @pytest.mark.parametrize("slots", [1, 2, 4, 8])
 def test_wide_group_table_sum_runs_real_cocotb_against_systemverilog(tmp_path: Path, slots: int) -> None:
     _run_cocotb_verilator(
