@@ -38,7 +38,7 @@ def _signed32(value: int) -> int:
     return value - (1 << 32) if value >= 1 << 31 else value
 
 
-def _decode(beat: int) -> tuple[int, int, int, int]:
+def _decode(beat: int) -> tuple[int, ...]:
     return tuple(_signed32((beat >> (32 * field)) & 0xFFFF_FFFF) for field in range(4))
 
 
