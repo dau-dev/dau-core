@@ -390,6 +390,7 @@ top-k:
     - frame: frame.sort("key", descending=True).head(k)
   cores:
     - core: streaming-top-k
+      wide: wide-streaming-top-k
       inputs: {key: {source: row-key}, k: {parameter: K}}
   result: the k rows with the largest key, largest first, ties by arrival
 

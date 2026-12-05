@@ -1332,6 +1332,145 @@ streaming-top-k:
       # only int32 is MEASURED; the RTL elaborates the whole declared range
       choices: [int32]
 
+wide-streaming-top-k:
+  _target_: dau_core.cores.CoreDefinition
+  name: wide-streaming-top-k
+  kind: operator
+  module: dau_wide_streaming_top_k
+  source: dau_wide_streaming_top_k.sv
+  description: 'Wide-lane streaming top-k: SLOTS whole quad rows per beat in front of the size-K sorted array of
+    streaming-top-k. Each slot is compared with the smallest key the array holds as its beat arrives, and only a slot
+    that could be kept waits for the array, one per cycle in arrival order; a beat with none costs one cycle. Pads are
+    never ranked. Ranking, tie order and the drained record are those of streaming-top-k.'
+  golden: dau_core.operators:streaming_top_k
+  bench: dau_core.tests.cocotb_benches.dau_wide_streaming_top_k_tb
+  # Measured 2026-12-04 via dau-build task=tasks/build/synthesize-cores: K in
+  # {8, 16, 32, 64, 128} at SLOTS=1 on xc7a200t (a 128-bit read feed) and at
+  # SLOTS=4 on xc7k325t (a 512-bit one). LUT follows K as on streaming-top-k,
+  # and the slack leaves room for a faster clock.
+  measured_from: 1:7455da8a2169992d63b319e71950d908345d74db9d4f99f195f0201d17e6af78
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {K: 8, SLOTS: 1, FIELD_WIDTH: int32}
+      lut: 1414
+      ff: 1391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.264
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {K: 16, SLOTS: 1, FIELD_WIDTH: int32}
+      lut: 2576
+      ff: 2428
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.340
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {K: 32, SLOTS: 1, FIELD_WIDTH: int32}
+      lut: 4992
+      ff: 4508
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.340
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {K: 64, SLOTS: 1, FIELD_WIDTH: int32}
+      lut: 13753
+      ff: 8616
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.220
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {K: 128, SLOTS: 1, FIELD_WIDTH: int32}
+      lut: 30720
+      ff: 16991
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.240
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 8, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 2052
+      ff: 1767
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.370
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 16, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 3240
+      ff: 2803
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.353
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 32, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 5432
+      ff: 4894
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.667
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 64, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 14593
+      ff: 9019
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.872
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 128, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 28040
+      ff: 17278
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.580
+  count_port: top_count
+  contract_kind: wide-row-stream
+  record_words: 2
+  output_records_param: K
+  # The streaming regime: keys in no particular order, where a row that beats
+  # the smallest key held is rare once the array is full (about K * ln(rows /
+  # K) of all the rows). Keys that arrive ascending make every row wait for
+  # the array and the rate is one row per cycle whatever SLOTS is; that is a
+  # property of the staged order, which the planner sees.
+  ingest:
+    rows: 1
+    per_cycles: 1
+    scales_with_param: SLOTS
+  success_close_out: true
+  parameters:
+    K:
+      default: 8
+      maximum: 128
+    SLOTS:
+      default: 4
+      choices: [1, 2, 4, 8]
+    FIELD_WIDTH:
+      # the ELEMENT TYPE of the row's lanes, as on streaming-top-k: one type
+      # for the key and the three payload lanes. int32 encodes as 32.
+      element_type: true
+      default: int32
+      minimum: 8
+      maximum: 32
+      # only int32 is MEASURED; the RTL elaborates the whole declared range
+      choices: [int32]
+
 pair-key-filter:
   _target_: dau_core.cores.CoreDefinition
   name: pair-key-filter

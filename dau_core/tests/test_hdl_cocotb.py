@@ -743,6 +743,20 @@ def test_wide_field_sum_aggregation_runs_real_cocotb_against_systemverilog(tmp_p
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize(("slots", "k"), [(1, 8), (2, 8), (4, 8), (8, 8), (4, 1), (4, 16)])
+def test_wide_streaming_top_k_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, slots: int, k: int) -> None:
+    # the K-agnostic bench reads the env var to size its expectations to the DUT
+    monkeypatch.setenv("DAU_TOP_K", str(k))
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_wide_streaming_top_k.sv",),
+        hdl_toplevel="dau_wide_streaming_top_k",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_wide_streaming_top_k_tb",
+        tmp_path=tmp_path,
+        parameters={"SLOTS": slots, "K": k},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 @pytest.mark.parametrize("slots", [1, 2, 4, 8])
 def test_wide_group_table_sum_runs_real_cocotb_against_systemverilog(tmp_path: Path, slots: int) -> None:
     _run_cocotb_verilator(
