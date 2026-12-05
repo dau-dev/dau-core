@@ -907,6 +907,12 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_registers_and_capabilities.test_each_word_group_arrives_no_later_than_the_current_map">test_each_word_group_arrives_no_later_than_the_current_map()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registers_and_capabilities.test_the_sort_block_shares_no_address_with_a_scan_design">test_the_sort_block_shares_no_address_with_a_scan_design()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registers_and_capabilities.test_sort_result_decodes_the_region_and_the_passes">test_sort_result_decodes_the_region_and_the_passes()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -967,6 +973,12 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_registers_and_capabilities.test_each_word_group_arrives_no_later_than_the_current_map" title="test_registers_and_capabilities.test_each_word_group_arrives_no_later_than_the_current_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_each_word_group_arrives_no_later_than_the_current_map</span></code></a>() → None</p></td>
 <td><p>The gates a reader checks a resident shell against: capability words</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_registers_and_capabilities.test_the_sort_block_shares_no_address_with_a_scan_design" title="test_registers_and_capabilities.test_the_sort_block_shares_no_address_with_a_scan_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_sort_block_shares_no_address_with_a_scan_design</span></code></a>() → None</p></td>
+<td><p>Only a sort design decodes the sort block, so it sits above every</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_registers_and_capabilities.test_sort_result_decodes_the_region_and_the_passes" title="test_registers_and_capabilities.test_sort_result_decodes_the_region_and_the_passes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sort_result_decodes_the_region_and_the_passes</span></code></a>() → None</p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -1065,6 +1077,18 @@ already reads as ‘not advertised’ rather than as a value.</p>
 before job capacity, and neither newer than the map this package writes.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="test_registers_and_capabilities.test_the_sort_block_shares_no_address_with_a_scan_design">
+<span class="sig-prename descclassname"><span class="pre">test_registers_and_capabilities.</span></span><span class="sig-name descname"><span class="pre">test_the_sort_block_shares_no_address_with_a_scan_design</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_registers_and_capabilities.test_the_sort_block_shares_no_address_with_a_scan_design" title="Link to this definition">¶</a></dt>
+<dd><p>Only a sort design decodes the sort block, so it sits above every
+lane block a scan design could place and inside the register window.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_registers_and_capabilities.test_sort_result_decodes_the_region_and_the_passes">
+<span class="sig-prename descclassname"><span class="pre">test_registers_and_capabilities.</span></span><span class="sig-name descname"><span class="pre">test_sort_result_decodes_the_region_and_the_passes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_registers_and_capabilities.test_sort_result_decodes_the_region_and_the_passes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </section>
 </section>
 
@@ -1145,6 +1169,12 @@ before job capacity, and neither newer than the map this package writes.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_registers_and_capabilities.test_each_word_group_arrives_no_later_than_the_current_map">test_each_word_group_arrives_no_later_than_the_current_map()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registers_and_capabilities.test_the_sort_block_shares_no_address_with_a_scan_design">test_the_sort_block_shares_no_address_with_a_scan_design()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registers_and_capabilities.test_sort_result_decodes_the_region_and_the_passes">test_sort_result_decodes_the_region_and_the_passes()</a>
   </li>
 </ul>
 

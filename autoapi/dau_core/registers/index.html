@@ -1106,6 +1106,51 @@
     <a href="#dau_core.registers.HandleFaultCode.OUT_OF_BOUNDS">HandleFaultCode.OUT_OF_BOUNDS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.SortRegisterOffset">SortRegisterOffset</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_ID">SortRegisterOffset.REGION_A_HANDLE_ID</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_GENERATION">SortRegisterOffset.REGION_A_HANDLE_GENERATION</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_ID">SortRegisterOffset.REGION_B_HANDLE_ID</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_GENERATION">SortRegisterOffset.REGION_B_HANDLE_GENERATION</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.RESULT">SortRegisterOffset.RESULT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.RUN_ROWS">SortRegisterOffset.RUN_ROWS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.FAN_IN">SortRegisterOffset.FAN_IN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.SortFaultCode">SortFaultCode</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortFaultCode.MEMORY">SortFaultCode.MEMORY</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.SortResult">SortResult</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortResult.in_region_b">SortResult.in_region_b</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortResult.passes">SortResult.passes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortResult.refused_handle">SortResult.refused_handle</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.sort_result">sort_result()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registers.NOC_LANE_BASE">NOC_LANE_BASE</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1433,22 +1478,31 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.HandleFaultCode" title="dau_core.registers.HandleFaultCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HandleFaultCode</span></code></a></p></td>
 <td><p>LAST_ERROR codes a shell reports for a job it REFUSED to start on a</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.NocLaneRegisterOffset" title="dau_core.registers.NocLaneRegisterOffset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NocLaneRegisterOffset</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.SortRegisterOffset" title="dau_core.registers.SortRegisterOffset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SortRegisterOffset</span></code></a></p></td>
 <td><p>Enum where members are also (and must be) ints</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.ResetScope" title="dau_core.registers.ResetScope"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResetScope</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.SortFaultCode" title="dau_core.registers.SortFaultCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SortFaultCode</span></code></a></p></td>
+<td><p>LAST_ERROR codes of a sort job that started and then stopped. Next</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.SortResult" title="dau_core.registers.SortResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SortResult</span></code></a></p></td>
+<td><p>A <code class="docutils literal notranslate"><span class="pre">SortRegisterOffset.RESULT</span></code> read, decoded.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.NocLaneRegisterOffset" title="dau_core.registers.NocLaneRegisterOffset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NocLaneRegisterOffset</span></code></a></p></td>
+<td><p>Enum where members are also (and must be) ints</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.ResetScope" title="dau_core.registers.ResetScope"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResetScope</span></code></a></p></td>
 <td><p>Support for integer-based Flags</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.JobControlFlag" title="dau_core.registers.JobControlFlag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JobControlFlag</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.JobControlFlag" title="dau_core.registers.JobControlFlag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JobControlFlag</span></code></a></p></td>
 <td><p>Support for integer-based Flags</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.JobStatusFlag" title="dau_core.registers.JobStatusFlag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JobStatusFlag</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.JobStatusFlag" title="dau_core.registers.JobStatusFlag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JobStatusFlag</span></code></a></p></td>
 <td><p>Support for integer-based Flags</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.StreamJobRegisterContract" title="dau_core.registers.StreamJobRegisterContract"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamJobRegisterContract</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.StreamJobRegisterContract" title="dau_core.registers.StreamJobRegisterContract"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamJobRegisterContract</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.RegisterBlockSnapshot" title="dau_core.registers.RegisterBlockSnapshot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RegisterBlockSnapshot</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.RegisterBlockSnapshot" title="dau_core.registers.RegisterBlockSnapshot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RegisterBlockSnapshot</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1458,34 +1512,37 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.noc_lane_register" title="dau_core.registers.noc_lane_register"><code class="xref py py-obj docutils literal notranslate"><span class="pre">noc_lane_register</span></code></a>(lane, offset) → int</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.sort_result" title="dau_core.registers.sort_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort_result</span></code></a>(value) → SortResult</p></td>
+<td><p>Decode a <code class="docutils literal notranslate"><span class="pre">SortRegisterOffset.RESULT</span></code> read.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.noc_lane_register" title="dau_core.registers.noc_lane_register"><code class="xref py py-obj docutils literal notranslate"><span class="pre">noc_lane_register</span></code></a>(lane, offset) → int</p></td>
 <td><p>BAR window offset of one lane's register.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.platform_id_to_u32" title="dau_core.registers.platform_id_to_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">platform_id_to_u32</span></code></a>(platform_id) → int</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.platform_id_to_u32" title="dau_core.registers.platform_id_to_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">platform_id_to_u32</span></code></a>(platform_id) → int</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._low_u32" title="dau_core.registers._low_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_low_u32</span></code></a>(value) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._low_u32" title="dau_core.registers._low_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_low_u32</span></code></a>(value) → int</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._high_u32" title="dau_core.registers._high_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_high_u32</span></code></a>(value) → int</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._high_u32" title="dau_core.registers._high_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_high_u32</span></code></a>(value) → int</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._hex32" title="dau_core.registers._hex32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hex32</span></code></a>(value) → str</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._hex32" title="dau_core.registers._hex32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hex32</span></code></a>(value) → str</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._hex64" title="dau_core.registers._hex64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hex64</span></code></a>(value) → str</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._hex64" title="dau_core.registers._hex64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hex64</span></code></a>(value) → str</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._flag_bit" title="dau_core.registers._flag_bit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_flag_bit</span></code></a>(flag) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._flag_bit" title="dau_core.registers._flag_bit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_flag_bit</span></code></a>(flag) → int</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._validate_u16" title="dau_core.registers._validate_u16"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_u16</span></code></a>(name, value) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._validate_u16" title="dau_core.registers._validate_u16"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_u16</span></code></a>(name, value) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._validate_u32" title="dau_core.registers._validate_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_u32</span></code></a>(name, value) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._validate_u32" title="dau_core.registers._validate_u32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_u32</span></code></a>(name, value) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._validate_u64" title="dau_core.registers._validate_u64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_u64</span></code></a>(name, value) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._validate_u64" title="dau_core.registers._validate_u64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_u64</span></code></a>(name, value) → None</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1896,6 +1953,93 @@ job outright is not one of them.</p>
 <span class="sig-name descname"><span class="pre">OUT_OF_BOUNDS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">251</span></em><a class="headerlink" href="#dau_core.registers.HandleFaultCode.OUT_OF_BOUNDS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.registers.</span></span><span class="sig-name descname"><span class="pre">SortRegisterOffset</span></span><a class="reference internal" href="../../../_modules/dau_core/registers.html#SortRegisterOffset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.registers.SortRegisterOffset" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>Enum where members are also (and must be) ints</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_ID">
+<span class="sig-name descname"><span class="pre">REGION_A_HANDLE_ID</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2048</span></em><a class="headerlink" href="#dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_ID" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_GENERATION">
+<span class="sig-name descname"><span class="pre">REGION_A_HANDLE_GENERATION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2052</span></em><a class="headerlink" href="#dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_GENERATION" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_ID">
+<span class="sig-name descname"><span class="pre">REGION_B_HANDLE_ID</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2056</span></em><a class="headerlink" href="#dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_ID" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_GENERATION">
+<span class="sig-name descname"><span class="pre">REGION_B_HANDLE_GENERATION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2060</span></em><a class="headerlink" href="#dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_GENERATION" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset.RESULT">
+<span class="sig-name descname"><span class="pre">RESULT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2064</span></em><a class="headerlink" href="#dau_core.registers.SortRegisterOffset.RESULT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset.RUN_ROWS">
+<span class="sig-name descname"><span class="pre">RUN_ROWS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2068</span></em><a class="headerlink" href="#dau_core.registers.SortRegisterOffset.RUN_ROWS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortRegisterOffset.FAN_IN">
+<span class="sig-name descname"><span class="pre">FAN_IN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2072</span></em><a class="headerlink" href="#dau_core.registers.SortRegisterOffset.FAN_IN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.registers.SortFaultCode">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.registers.</span></span><span class="sig-name descname"><span class="pre">SortFaultCode</span></span><a class="reference internal" href="../../../_modules/dau_core/registers.html#SortFaultCode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.registers.SortFaultCode" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>LAST_ERROR codes of a sort job that started and then stopped. Next
+to the handle refusals at the top of the code space, which a sort job
+reports for its three handles like any other job.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortFaultCode.MEMORY">
+<span class="sig-name descname"><span class="pre">MEMORY</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">250</span></em><a class="headerlink" href="#dau_core.registers.SortFaultCode.MEMORY" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.registers.SortResult">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.registers.</span></span><span class="sig-name descname"><span class="pre">SortResult</span></span><a class="reference internal" href="../../../_modules/dau_core/registers.html#SortResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.registers.SortResult" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">NamedTuple</span></code></p>
+<p>A <code class="docutils literal notranslate"><span class="pre">SortRegisterOffset.RESULT</span></code> read, decoded.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortResult.in_region_b">
+<span class="sig-name descname"><span class="pre">in_region_b</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#dau_core.registers.SortResult.in_region_b" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortResult.passes">
+<span class="sig-name descname"><span class="pre">passes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.registers.SortResult.passes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.registers.SortResult.refused_handle">
+<span class="sig-name descname"><span class="pre">refused_handle</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.registers.SortResult.refused_handle" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.registers.sort_result">
+<span class="sig-prename descclassname"><span class="pre">dau_core.registers.</span></span><span class="sig-name descname"><span class="pre">sort_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.registers.SortResult" title="dau_core.registers.SortResult"><span class="pre">SortResult</span></a></span></span><a class="reference internal" href="../../../_modules/dau_core/registers.html#sort_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.registers.sort_result" title="Link to this definition">¶</a></dt>
+<dd><p>Decode a <code class="docutils literal notranslate"><span class="pre">SortRegisterOffset.RESULT</span></code> read.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -2592,6 +2736,51 @@ job outright is not one of them.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.registers.HandleFaultCode.OUT_OF_BOUNDS">HandleFaultCode.OUT_OF_BOUNDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.SortRegisterOffset">SortRegisterOffset</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_ID">SortRegisterOffset.REGION_A_HANDLE_ID</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_A_HANDLE_GENERATION">SortRegisterOffset.REGION_A_HANDLE_GENERATION</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_ID">SortRegisterOffset.REGION_B_HANDLE_ID</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.REGION_B_HANDLE_GENERATION">SortRegisterOffset.REGION_B_HANDLE_GENERATION</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.RESULT">SortRegisterOffset.RESULT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.RUN_ROWS">SortRegisterOffset.RUN_ROWS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortRegisterOffset.FAN_IN">SortRegisterOffset.FAN_IN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.SortFaultCode">SortFaultCode</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortFaultCode.MEMORY">SortFaultCode.MEMORY</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.SortResult">SortResult</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortResult.in_region_b">SortResult.in_region_b</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortResult.passes">SortResult.passes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.registers.SortResult.refused_handle">SortResult.refused_handle</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.sort_result">sort_result()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registers.NOC_LANE_BASE">NOC_LANE_BASE</a>

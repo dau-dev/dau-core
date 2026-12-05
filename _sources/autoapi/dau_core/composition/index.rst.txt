@@ -17,6 +17,9 @@ dau_core.composition
 
    N=1 with no filter degenerates to the single-core DDR scan.
 
+   A sort composition is the other shape: no lanes, and a sort engine alone on
+   the memory read and write masters (``sort_engine``).
+
 
 
 Attributes
@@ -26,6 +29,7 @@ Attributes
 
    dau_core.composition._SCAN_SHELL_ROLES
    dau_core.composition.LOAD_PHASE_BINDING
+   dau_core.composition.SORT_JOB_HANDLES
    dau_core.composition.SPEC_CANONICAL_VERSION
 
 
@@ -62,6 +66,7 @@ Functions
    dau_core.composition.stream_shape_mismatches
    dau_core.composition.throughput_rows_per_cycle
    dau_core.composition.throughput_breakdown
+   dau_core.composition.sort_passes
    dau_core.composition.estimated_resources
    dau_core.composition.canonical_spec_json
    dau_core.composition.spec_hash
@@ -85,6 +90,10 @@ Module Contents
 
 .. py:data:: LOAD_PHASE_BINDING
    :value: 'load_phase'
+
+
+.. py:data:: SORT_JOB_HANDLES
+   :value: 3
 
 
 .. py:exception:: CompositionError
@@ -306,10 +315,24 @@ Module Contents
 
 
 
+   .. py:attribute:: sort_engine
+      :type:  CoreSpec | None
+      :value: None
+
+
+
    .. py:method:: model_post_init(context) -> None
 
       Override this method to perform additional initialization after `__init__` and `model_construct`.
       This is useful if you want to do some validation that requires the entire model to be initialized.
+
+
+
+   .. py:method:: _validate_sort_engine(engine: CoreSpec) -> None
+
+      The sort shape: the engine reads the table and writes the sorted
+      rows itself, so no lane, fan-out or front stage sits beside it, and
+      every address a job names is a handle.
 
 
 
@@ -335,7 +358,7 @@ Module Contents
       Whether this is the wide-lane shape: the lanes' terminals speak the
       wide-row-stream contract, so the reader (or front unpacker) feeds
       them whole beats of quad rows with no partitioner (validated at
-      construction).
+      construction). A sort composition has no lanes and is not one.
 
 
 
@@ -473,6 +496,14 @@ Module Contents
    marked.
 
 
+.. py:function:: sort_passes(spec: ScanCompositionSpec, rows: int) -> int
+
+   The passes a sort composition takes over a table of ``rows`` rows:
+   one forming sorted runs of the engine's ``CAPACITY`` rows, then one for
+   each time ``FAN_IN`` runs merge into one, until one run is left. Each
+   pass reads and writes every row once.
+
+
 .. py:function:: estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float) -> dau_core.cores.ResourceEnvelope
 
    Sum the measured resources of every instance the composition places.
@@ -486,7 +517,7 @@ Module Contents
 
 
 .. py:data:: SPEC_CANONICAL_VERSION
-   :value: '9'
+   :value: '10'
 
 
 .. py:function:: canonical_spec_json(spec: ScanCompositionSpec) -> str

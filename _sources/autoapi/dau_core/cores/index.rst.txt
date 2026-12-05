@@ -239,6 +239,11 @@ Module Contents
 
 
 
+   .. py:attribute:: SORT_ENGINE
+      :value: 'sort-engine'
+
+
+
 .. py:class:: ContractKind(*args, **kwds)
 
    Bases: :py:obj:`enum.Enum`

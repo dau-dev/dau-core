@@ -22,6 +22,8 @@ Functions
    test_registers_and_capabilities.test_device_capabilities_keep_host_computed_operators_apart_from_hardware
    test_registers_and_capabilities.test_the_addresses_of_the_deleted_registers_are_unmapped
    test_registers_and_capabilities.test_each_word_group_arrives_no_later_than_the_current_map
+   test_registers_and_capabilities.test_the_sort_block_shares_no_address_with_a_scan_design
+   test_registers_and_capabilities.test_sort_result_decodes_the_region_and_the_passes
 
 
 Module Contents
@@ -92,4 +94,12 @@ Module Contents
    The gates a reader checks a resident shell against: capability words
    before job capacity, and neither newer than the map this package writes.
 
+
+.. py:function:: test_the_sort_block_shares_no_address_with_a_scan_design() -> None
+
+   Only a sort design decodes the sort block, so it sits above every
+   lane block a scan design could place and inside the register window.
+
+
+.. py:function:: test_sort_result_decodes_the_region_and_the_passes() -> None
 

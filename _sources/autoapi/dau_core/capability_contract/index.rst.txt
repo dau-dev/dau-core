@@ -61,7 +61,7 @@ Module Contents
 ---------------
 
 .. py:data:: CAPABILITY_CONTRACT_SCHEMA
-   :value: 2
+   :value: 3
 
 
 .. py:data:: _CONTRACT_WIRE_KEYS
@@ -256,6 +256,12 @@ Module Contents
    .. py:attribute:: reconfigurable
       :type:  bool
       :value: False
+
+
+
+   .. py:attribute:: sort_engine
+      :type:  CoreCapability | None
+      :value: None
 
 
 

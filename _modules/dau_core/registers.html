@@ -1279,6 +1279,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span><span class="p">,</span> <span class="n">IntFlag</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
 
 <span class="n">DAU_MAGIC_WORD</span> <span class="o">=</span> <span class="mh">0x44415531</span>
 
@@ -1495,6 +1496,63 @@ window.runMermaid = runMermaid;</script>
     <span class="n">BAD_ID</span> <span class="o">=</span> <span class="mh">0xFD</span>  <span class="c1"># the id names no slot of this table (capacity is planned, never discovered)</span>
     <span class="n">STALE</span> <span class="o">=</span> <span class="mh">0xFC</span>  <span class="c1"># the slot is freed, or live at a different generation: the region was handed to someone else</span>
     <span class="n">OUT_OF_BOUNDS</span> <span class="o">=</span> <span class="mh">0xFB</span>  <span class="c1"># the job asks for more bytes than the grant</span></div>
+
+
+
+<span class="c1"># The sort block: the registers only a sort design's top decodes. A sort job</span>
+<span class="c1"># names its table in JOB_HANDLE_ID/JOB_HANDLE_GENERATION like any handle job,</span>
+<span class="c1"># and the two regions its passes alternate between here. When the job is done</span>
+<span class="c1"># RESULT says which region has the sorted rows and RESULT_LENGTH_LOW their</span>
+<span class="c1"># bytes.</span>
+<span class="c1">#</span>
+<span class="c1"># Window-absolute offsets, pinned to what the generator emits</span>
+<span class="c1"># (dau_build.sort_job.SortRegisterLayout). The block sits at 0x800, above the</span>
+<span class="c1"># lane blocks a scan design puts at NOC_LANE_BASE, so no address means one</span>
+<span class="c1"># thing on a scan design and another on a sort design.</span>
+<div class="viewcode-block" id="SortRegisterOffset">
+<a class="viewcode-back" href="../../autoapi/dau_core/registers/index.html#dau_core.registers.SortRegisterOffset">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SortRegisterOffset</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+    <span class="n">REGION_A_HANDLE_ID</span> <span class="o">=</span> <span class="mh">0x0800</span>
+    <span class="n">REGION_A_HANDLE_GENERATION</span> <span class="o">=</span> <span class="mh">0x0804</span>
+    <span class="n">REGION_B_HANDLE_ID</span> <span class="o">=</span> <span class="mh">0x0808</span>
+    <span class="n">REGION_B_HANDLE_GENERATION</span> <span class="o">=</span> <span class="mh">0x080C</span>
+    <span class="n">RESULT</span> <span class="o">=</span> <span class="mh">0x0810</span>  <span class="c1"># read only; decode with sort_result</span>
+    <span class="n">RUN_ROWS</span> <span class="o">=</span> <span class="mh">0x0814</span>  <span class="c1"># read only: the rows of a run after the first pass</span>
+    <span class="n">FAN_IN</span> <span class="o">=</span> <span class="mh">0x0818</span>  <span class="c1"># read only: the runs merged at a time</span></div>
+
+
+
+<div class="viewcode-block" id="SortFaultCode">
+<a class="viewcode-back" href="../../autoapi/dau_core/registers/index.html#dau_core.registers.SortFaultCode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SortFaultCode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""LAST_ERROR codes of a sort job that started and then stopped. Next</span>
+<span class="sd">    to the handle refusals at the top of the code space, which a sort job</span>
+<span class="sd">    reports for its three handles like any other job."""</span>
+
+    <span class="n">MEMORY</span> <span class="o">=</span> <span class="mh">0xFA</span>  <span class="c1"># a memory read or write answered with an error response</span></div>
+
+
+
+<div class="viewcode-block" id="SortResult">
+<a class="viewcode-back" href="../../autoapi/dau_core/registers/index.html#dau_core.registers.SortResult">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SortResult</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A ``SortRegisterOffset.RESULT`` read, decoded."""</span>
+
+    <span class="c1"># the sorted rows are in region B (region A otherwise)</span>
+    <span class="n">in_region_b</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1"># the passes the job took</span>
+    <span class="n">passes</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1"># for a job refused on a handle (a HandleFaultCode in LAST_ERROR), the</span>
+    <span class="c1"># handle it stopped on: 0 the table, 1 region A, 2 region B</span>
+    <span class="n">refused_handle</span><span class="p">:</span> <span class="nb">int</span></div>
+
+
+
+<div class="viewcode-block" id="sort_result">
+<a class="viewcode-back" href="../../autoapi/dau_core/registers/index.html#dau_core.registers.sort_result">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sort_result</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SortResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Decode a ``SortRegisterOffset.RESULT`` read."""</span>
+    <span class="k">return</span> <span class="n">SortResult</span><span class="p">(</span><span class="n">in_region_b</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">value</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">),</span> <span class="n">passes</span><span class="o">=</span><span class="p">(</span><span class="n">value</span> <span class="o">&gt;&gt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">,</span> <span class="n">refused_handle</span><span class="o">=</span><span class="p">(</span><span class="n">value</span> <span class="o">&gt;&gt;</span> <span class="mi">16</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0x3</span><span class="p">)</span></div>
 
 
 

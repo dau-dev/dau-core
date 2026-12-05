@@ -39,6 +39,9 @@ Classes
    dau_core.registers.HandleTableRegisterOffset
    dau_core.registers.HandleTableControlFlag
    dau_core.registers.HandleFaultCode
+   dau_core.registers.SortRegisterOffset
+   dau_core.registers.SortFaultCode
+   dau_core.registers.SortResult
    dau_core.registers.NocLaneRegisterOffset
    dau_core.registers.ResetScope
    dau_core.registers.JobControlFlag
@@ -52,6 +55,7 @@ Functions
 
 .. autoapisummary::
 
+   dau_core.registers.sort_result
    dau_core.registers.noc_lane_register
    dau_core.registers.platform_id_to_u32
    dau_core.registers._low_u32
@@ -461,6 +465,95 @@ Module Contents
    .. py:attribute:: OUT_OF_BOUNDS
       :value: 251
 
+
+
+.. py:class:: SortRegisterOffset
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Enum where members are also (and must be) ints
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: REGION_A_HANDLE_ID
+      :value: 2048
+
+
+
+   .. py:attribute:: REGION_A_HANDLE_GENERATION
+      :value: 2052
+
+
+
+   .. py:attribute:: REGION_B_HANDLE_ID
+      :value: 2056
+
+
+
+   .. py:attribute:: REGION_B_HANDLE_GENERATION
+      :value: 2060
+
+
+
+   .. py:attribute:: RESULT
+      :value: 2064
+
+
+
+   .. py:attribute:: RUN_ROWS
+      :value: 2068
+
+
+
+   .. py:attribute:: FAN_IN
+      :value: 2072
+
+
+
+.. py:class:: SortFaultCode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   LAST_ERROR codes of a sort job that started and then stopped. Next
+   to the handle refusals at the top of the code space, which a sort job
+   reports for its three handles like any other job.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: MEMORY
+      :value: 250
+
+
+
+.. py:class:: SortResult
+
+   Bases: :py:obj:`NamedTuple`
+
+
+   A ``SortRegisterOffset.RESULT`` read, decoded.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: in_region_b
+      :type:  bool
+
+
+   .. py:attribute:: passes
+      :type:  int
+
+
+   .. py:attribute:: refused_handle
+      :type:  int
+
+
+.. py:function:: sort_result(value: int) -> SortResult
+
+   Decode a ``SortRegisterOffset.RESULT`` read.
 
 
 .. py:data:: NOC_LANE_BASE
