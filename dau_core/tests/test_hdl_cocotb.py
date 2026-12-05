@@ -975,12 +975,20 @@ def test_record_batch_aggregation_runs_real_cocotb_against_systemverilog(tmp_pat
 # The include path is not optional: a core that `includes types.svh does not
 # compile without it, and Verilator does not search the including file's own
 # directory.
+# One C++ file per model. Verilator splits a large model and then builds it
+# through a precompiled header, and the verilator package CI installs passes
+# that header to the compiler as an input file (its `-include` flag is empty),
+# so every bench large enough to split failed to compile there: the 1024-row
+# merge sorter, the 32-input merge tree and the sort engine. Unsplit, a model
+# builds without the header on any install.
 VERILATOR_BUILD_ARGS = (
     "--timing",
     "-Wno-fatal",
     "-Werror-USERFATAL",
     "-Werror-SELRANGE",
     "-Werror-MULTIDRIVEN",
+    "--output-split",
+    "0",
     f"-I{DAU_HDL_INCLUDE_DIR}",
 )
 
