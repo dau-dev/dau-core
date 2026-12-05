@@ -79,6 +79,7 @@ Submodules
    /autoapi/cocotb_benches/dau_wide_ingest_chain_tb/index
    /autoapi/cocotb_benches/dau_wide_row_map_alu_tb/index
    /autoapi/cocotb_benches/dau_wide_row_predicate_filter_tb/index
+   /autoapi/cocotb_benches/dau_wide_streaming_top_k_tb/index
    /autoapi/cocotb_benches/rate_probe/index
 
 

@@ -1,0 +1,111 @@
+cocotb_benches.dau_wide_streaming_top_k_tb
+==========================================
+
+.. py:module:: cocotb_benches.dau_wide_streaming_top_k_tb
+
+.. autoapi-nested-parse::
+
+   Wide-lane streaming top-k: SLOTS whole quad rows per beat, golden-equal
+   to ``streaming_top_k`` over the rows in beat order. The all-ones PAD row is
+   never ranked, and the drained record is the 64-bit core's, word for word.
+   The collect/status harness is shared with the 64-bit bench.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_wide_streaming_top_k_tb.K
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_wide_streaming_top_k_tb._run
+   cocotb_benches.dau_wide_streaming_top_k_tb._random_rows
+   cocotb_benches.dau_wide_streaming_top_k_tb.sustained_ingest_meets_registry_floor
+   cocotb_benches.dau_wide_streaming_top_k_tb.wide_top_k_matches_the_64_bit_golden
+   cocotb_benches.dau_wide_streaming_top_k_tb.ties_keep_the_earliest_arrival_across_slots_and_beats
+   cocotb_benches.dau_wide_streaming_top_k_tb.rising_keys_make_every_row_a_candidate
+   cocotb_benches.dau_wide_streaming_top_k_tb.signed_keys_order_as_integers
+   cocotb_benches.dau_wide_streaming_top_k_tb.pad_rows_are_never_ranked
+   cocotb_benches.dau_wide_streaming_top_k_tb.a_batch_of_pads_drains_no_rows
+   cocotb_benches.dau_wide_streaming_top_k_tb.a_trailing_all_pad_beat_closes_the_batch
+   cocotb_benches.dau_wide_streaming_top_k_tb.backpressured_drain_is_stable
+   cocotb_benches.dau_wide_streaming_top_k_tb.back_to_back_batches_start_from_an_empty_array
+   cocotb_benches.dau_wide_streaming_top_k_tb.long_random_streams_match_the_golden
+
+
+Module Contents
+---------------
+
+.. py:data:: K
+
+.. py:function:: _run(dut, rows, *, ready_pattern=(1, ), beats=None)
+   :async:
+
+
+.. py:function:: _random_rows(rng: random.Random, count: int, *, low: int = -40, high: int = 40)
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
+   Keys that never rise: once the array is full no row is a candidate,
+   which is the regime the declared rate describes. The K rows that fill
+   the array each take a cycle, so the stream is long enough to spread
+   them under the probe's tolerance.
+
+
+.. py:function:: wide_top_k_matches_the_64_bit_golden(dut)
+   :async:
+
+
+.. py:function:: ties_keep_the_earliest_arrival_across_slots_and_beats(dut)
+   :async:
+
+
+.. py:function:: rising_keys_make_every_row_a_candidate(dut)
+   :async:
+
+
+   The slowest input: each row beats the smallest key held, so every
+   slot of every beat waits its turn for the array.
+
+
+.. py:function:: signed_keys_order_as_integers(dut)
+   :async:
+
+
+.. py:function:: pad_rows_are_never_ranked(dut)
+   :async:
+
+
+   One real row in a beat of pads, and a real row whose fields are all
+   -1 but for one: only the full all-ones row is the pad.
+
+
+.. py:function:: a_batch_of_pads_drains_no_rows(dut)
+   :async:
+
+
+.. py:function:: a_trailing_all_pad_beat_closes_the_batch(dut)
+   :async:
+
+
+.. py:function:: backpressured_drain_is_stable(dut)
+   :async:
+
+
+.. py:function:: back_to_back_batches_start_from_an_empty_array(dut)
+   :async:
+
+
+.. py:function:: long_random_streams_match_the_golden(dut)
+   :async:
+
+
