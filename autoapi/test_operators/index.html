@@ -596,6 +596,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_run_merge_tree_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_run_merge_tree_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_scratchpad_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_scratchpad_tb</span>
     </a>
@@ -606,6 +611,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_sort_engine_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_sort_engine_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_stream_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_stream_aggregation_tb</span>
     </a>
@@ -613,6 +623,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_streaming_dedup_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_streaming_dedup_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_streaming_merge_sorter_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_streaming_merge_sorter_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1196,6 +1211,12 @@
     <a href="#test_operators._heap_top_k">_heap_top_k()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order">test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order">test_merge_sorted_row_runs_keeps_ties_in_run_order()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_operators.test_streaming_top_k_orders_by_key_desc_limit_k">test_streaming_top_k_orders_by_key_desc_limit_k()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1661,6 +1682,12 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_operators._heap_top_k" title="test_operators._heap_top_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_heap_top_k</span></code></a>(rows, k)</p></td>
 <td><p>Operational model of the size-k min-heap core: fill k, then replace the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order" title="test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order</span></code></a>()</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order" title="test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_merge_sorted_row_runs_keeps_ties_in_run_order</span></code></a>()</p></td>
+<td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_orders_by_key_desc_limit_k" title="test_operators.test_streaming_top_k_orders_by_key_desc_limit_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_orders_by_key_desc_limit_k</span></code></a>()</p></td>
 <td><p></p></td>
@@ -2348,6 +2375,16 @@ algorithm the hardware runs; the equivalence test proves it matches the
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order">
+<span class="sig-prename descclassname"><span class="pre">test_operators.</span></span><span class="sig-name descname"><span class="pre">test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order">
+<span class="sig-prename descclassname"><span class="pre">test_operators.</span></span><span class="sig-name descname"><span class="pre">test_merge_sorted_row_runs_keeps_ties_in_run_order</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="test_operators.test_streaming_top_k_orders_by_key_desc_limit_k">
 <span class="sig-prename descclassname"><span class="pre">test_operators.</span></span><span class="sig-name descname"><span class="pre">test_streaming_top_k_orders_by_key_desc_limit_k</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_operators.test_streaming_top_k_orders_by_key_desc_limit_k" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -2911,6 +2948,12 @@ re-encoding it would truncate silently.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_operators._heap_top_k">_heap_top_k()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order">test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order">test_merge_sorted_row_runs_keeps_ties_in_run_order()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_operators.test_streaming_top_k_orders_by_key_desc_limit_k">test_streaming_top_k_orders_by_key_desc_limit_k()</a>

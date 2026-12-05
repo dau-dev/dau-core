@@ -129,6 +129,8 @@ Functions
    test_operators.test_keyed_asof_join_holds_one_build_per_key
    test_operators._wrap32
    test_operators._heap_top_k
+   test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order
+   test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order
    test_operators.test_streaming_top_k_orders_by_key_desc_limit_k
    test_operators.test_streaming_top_k_ties_keep_earliest_arrival
    test_operators.test_streaming_top_k_signed_key_comparison
@@ -424,6 +426,10 @@ Module Contents
    algorithm the hardware runs; the equivalence test proves it matches the
    ``streaming_top_k`` spec.
 
+
+.. py:function:: test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order()
+
+.. py:function:: test_merge_sorted_row_runs_keeps_ties_in_run_order()
 
 .. py:function:: test_streaming_top_k_orders_by_key_desc_limit_k()
 

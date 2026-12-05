@@ -134,6 +134,8 @@ Functions
    dau_core.operators.stride_distribute_rows
    dau_core.operators.pack_splitters
    dau_core.operators.sort_bar_rows_by_key
+   dau_core.operators.sort_rows_in_runs
+   dau_core.operators.merge_sorted_row_runs
    dau_core.operators.streaming_top_k
    dau_core.operators.time_bucket_key_rows
    dau_core.operators.gather_records
@@ -1892,6 +1894,23 @@ Module Contents
    Golden semantics for the batch bitonic sorter: rows ascending by the
    signed 32-bit key, STABLE (rows with equal keys keep input order — the
    core tie-breaks on load index).
+
+
+.. py:function:: sort_rows_in_runs(rows: collections.abc.Iterable[tuple[int, int, int, int]], *, capacity: int) -> list[tuple[int, int, int, int]]
+
+   Golden semantics for the streaming merge sorter: the rows, in arrival
+   order, cut into runs of ``capacity`` rows (the last one shorter), each
+   run sorted ascending by its signed 32-bit key (field 0) with equal keys
+   in arrival order, and the runs in order. At most ``capacity`` rows come
+   back fully sorted. ``capacity`` is a power of two, at least 2.
+
+
+.. py:function:: merge_sorted_row_runs(runs: collections.abc.Iterable[collections.abc.Iterable[tuple[int, int, int, int]]]) -> list[tuple[int, int, int, int]]
+
+   Golden semantics for the run merge tree: every row of ``runs``, each
+   already ascending by its signed 32-bit key (field 0), as one run
+   ascending by key. Equal keys come out in run order, and within a run in
+   its own order.
 
 
 .. py:data:: TOP_K_MAX

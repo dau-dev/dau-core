@@ -1,0 +1,115 @@
+cocotb_benches.dau_sort_engine_tb
+=================================
+
+.. py:module:: cocotb_benches.dau_sort_engine_tb
+
+.. autoapi-nested-parse::
+
+   Sort engine against the AXI RAM model: a table loaded through the
+   backdoor leaves sorted (ascending by key, equal keys in table order) in the
+   region the engine names, after the number of passes its CAPACITY and FAN_IN
+   give. The table index rides every row's payload, so a row out of place among
+   equal keys is caught.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_sort_engine_tb.CAPACITY
+   cocotb_benches.dau_sort_engine_tb.FAN_IN
+   cocotb_benches.dau_sort_engine_tb._ROW_MASK
+   cocotb_benches.dau_sort_engine_tb._MEM_BEATS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_sort_engine_tb._beat_rows
+   cocotb_benches.dau_sort_engine_tb._layout
+   cocotb_benches.dau_sort_engine_tb._start
+   cocotb_benches.dau_sort_engine_tb._load
+   cocotb_benches.dau_sort_engine_tb._read
+   cocotb_benches.dau_sort_engine_tb._sort
+   cocotb_benches.dau_sort_engine_tb._passes
+   cocotb_benches.dau_sort_engine_tb._rows
+   cocotb_benches.dau_sort_engine_tb.tables_of_every_shape_leave_sorted
+   cocotb_benches.dau_sort_engine_tb.tables_already_in_order_either_way
+   cocotb_benches.dau_sort_engine_tb.full_range_keys_sort_as_signed_integers
+   cocotb_benches.dau_sort_engine_tb.a_second_sort_reuses_the_regions
+   cocotb_benches.dau_sort_engine_tb.a_sort_costs_about_a_cycle_a_row_a_pass
+
+
+Module Contents
+---------------
+
+.. py:data:: CAPACITY
+
+.. py:data:: FAN_IN
+
+.. py:data:: _ROW_MASK
+   :value: 340282366920938463463374607431768211455
+
+
+.. py:data:: _MEM_BEATS
+   :value: 16384
+
+
+.. py:function:: _beat_rows(dut) -> int
+
+.. py:function:: _layout(dut) -> tuple[int, int, int]
+
+   Byte addresses of the table and the two regions: a quarter of the
+   RAM model each, which is on a 4 KiB boundary at every beat width.
+
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _load(dut, address: int, rows) -> None
+   :async:
+
+
+.. py:function:: _read(dut, address: int, count: int)
+   :async:
+
+
+.. py:function:: _sort(dut, rows)
+   :async:
+
+
+   The sorted rows, the passes taken and the cycles the sort ran.
+
+
+.. py:function:: _passes(count: int) -> int
+
+   Run formation, then merges until one run is left.
+
+
+.. py:function:: _rows(rng: random.Random, count: int, *, low: int = -9, high: int = 9)
+
+.. py:function:: tables_of_every_shape_leave_sorted(dut)
+   :async:
+
+
+.. py:function:: tables_already_in_order_either_way(dut)
+   :async:
+
+
+.. py:function:: full_range_keys_sort_as_signed_integers(dut)
+   :async:
+
+
+.. py:function:: a_second_sort_reuses_the_regions(dut)
+   :async:
+
+
+.. py:function:: a_sort_costs_about_a_cycle_a_row_a_pass(dut)
+   :async:
+
+

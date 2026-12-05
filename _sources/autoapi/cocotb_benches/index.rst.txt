@@ -67,10 +67,13 @@ Submodules
    /autoapi/cocotb_benches/dau_row_unpack_slots_tb/index
    /autoapi/cocotb_benches/dau_row_unpack_tb/index
    /autoapi/cocotb_benches/dau_row_unpack_wide_tb/index
+   /autoapi/cocotb_benches/dau_run_merge_tree_tb/index
    /autoapi/cocotb_benches/dau_scratchpad_tb/index
    /autoapi/cocotb_benches/dau_session_gap_tb/index
+   /autoapi/cocotb_benches/dau_sort_engine_tb/index
    /autoapi/cocotb_benches/dau_stream_aggregation_tb/index
    /autoapi/cocotb_benches/dau_streaming_dedup_tb/index
+   /autoapi/cocotb_benches/dau_streaming_merge_sorter_tb/index
    /autoapi/cocotb_benches/dau_streaming_top_k_tb/index
    /autoapi/cocotb_benches/dau_stride_distributor_tb/index
    /autoapi/cocotb_benches/dau_time_bucket_key_tb/index

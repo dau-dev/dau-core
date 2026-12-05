@@ -1,0 +1,118 @@
+cocotb_benches.dau_run_merge_tree_tb
+====================================
+
+.. py:module:: cocotb_benches.dau_run_merge_tree_tb
+
+.. autoapi-nested-parse::
+
+   Run merge tree: FAN_IN sorted runs in, one sorted run out, golden-equal
+   to ``merge_sorted_row_runs`` with equal keys in input order, at one row per
+   cycle. Each input is driven by its own sender; an input with no run sends
+   one PAD with input_last.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_run_merge_tree_tb.FAN_IN
+   cocotb_benches.dau_run_merge_tree_tb._ROW_MASK
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_run_merge_tree_tb._Inputs
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_run_merge_tree_tb._start
+   cocotb_benches.dau_run_merge_tree_tb._collect
+   cocotb_benches.dau_run_merge_tree_tb._run
+   cocotb_benches.dau_run_merge_tree_tb._runs
+   cocotb_benches.dau_run_merge_tree_tb._renumber
+   cocotb_benches.dau_run_merge_tree_tb.merged_runs_leave_at_one_row_per_cycle
+   cocotb_benches.dau_run_merge_tree_tb.runs_of_every_length_match_the_golden
+   cocotb_benches.dau_run_merge_tree_tb.equal_keys_leave_in_input_order
+   cocotb_benches.dau_run_merge_tree_tb.a_merge_of_no_rows_returns_one_pad
+   cocotb_benches.dau_run_merge_tree_tb.slow_inputs_and_a_slow_reader_change_nothing
+
+
+Module Contents
+---------------
+
+.. py:data:: FAN_IN
+
+.. py:data:: _ROW_MASK
+   :value: 340282366920938463463374607431768211455
+
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:class:: _Inputs(dut, groups)
+
+   The FAN_IN input ports, driven a queue of beats each. One process
+   owns the packed signals, since several writing slices of one would race.
+
+
+   .. py:attribute:: dut
+
+
+   .. py:attribute:: queues
+
+
+   .. py:method:: drive(gaps: random.Random | None = None) -> None
+      :async:
+
+
+
+.. py:function:: _collect(dut, merges: int, ready_pattern=(1, )) -> tuple[list[list[int]], int]
+   :async:
+
+
+   The beats of ``merges`` merged runs, and the cycles from the first
+   beat to the last.
+
+
+.. py:function:: _run(dut, groups, *, ready_pattern=(1, ), gaps: random.Random | None = None)
+   :async:
+
+
+.. py:function:: _runs(rng: random.Random, lengths, *, low: int = -5, high: int = 5)
+
+   One sorted run per input, of the given lengths; the input index and
+   the position in the run ride the payload.
+
+
+.. py:function:: _renumber(runs)
+
+.. py:function:: merged_runs_leave_at_one_row_per_cycle(dut)
+   :async:
+
+
+.. py:function:: runs_of_every_length_match_the_golden(dut)
+   :async:
+
+
+.. py:function:: equal_keys_leave_in_input_order(dut)
+   :async:
+
+
+.. py:function:: a_merge_of_no_rows_returns_one_pad(dut)
+   :async:
+
+
+.. py:function:: slow_inputs_and_a_slow_reader_change_nothing(dut)
+   :async:
+
+

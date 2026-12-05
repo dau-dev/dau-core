@@ -1,0 +1,123 @@
+cocotb_benches.dau_streaming_merge_sorter_tb
+============================================
+
+.. py:module:: cocotb_benches.dau_streaming_merge_sorter_tb
+
+.. autoapi-nested-parse::
+
+   Streaming merge sorter: quad rows in, the same rows out in sorted runs of
+   CAPACITY, golden-equal to ``sort_rows_in_runs``, at one row per cycle
+   whatever the order of the keys. The arrival index rides every payload, so a
+   row out of place among equal keys is caught.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_streaming_merge_sorter_tb.CAPACITY
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_streaming_merge_sorter_tb._start
+   cocotb_benches.dau_streaming_merge_sorter_tb._signed32
+   cocotb_benches.dau_streaming_merge_sorter_tb._decode
+   cocotb_benches.dau_streaming_merge_sorter_tb._collect
+   cocotb_benches.dau_streaming_merge_sorter_tb._run
+   cocotb_benches.dau_streaming_merge_sorter_tb._rows
+   cocotb_benches.dau_streaming_merge_sorter_tb.sustained_ingest_meets_registry_floor
+   cocotb_benches.dau_streaming_merge_sorter_tb.runs_match_the_golden_at_every_length
+   cocotb_benches.dau_streaming_merge_sorter_tb.one_run_is_fully_sorted_and_stable
+   cocotb_benches.dau_streaming_merge_sorter_tb.keys_already_in_order_either_way
+   cocotb_benches.dau_streaming_merge_sorter_tb.signed_keys_order_as_integers
+   cocotb_benches.dau_streaming_merge_sorter_tb.pads_are_dropped_and_do_not_count_toward_a_run
+   cocotb_benches.dau_streaming_merge_sorter_tb.a_batch_that_ends_on_a_pad_closes_on_its_last_row_or_a_pad
+   cocotb_benches.dau_streaming_merge_sorter_tb.a_batch_of_pads_returns_one_pad
+   cocotb_benches.dau_streaming_merge_sorter_tb.back_to_back_batches_do_not_share_a_run
+   cocotb_benches.dau_streaming_merge_sorter_tb.a_slow_reader_changes_nothing
+
+
+Module Contents
+---------------
+
+.. py:data:: CAPACITY
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _signed32(value: int) -> int
+
+.. py:function:: _decode(beat: int) -> tuple[int, ...]
+
+.. py:function:: _collect(dut, ready_pattern=(1, )) -> list[int]
+   :async:
+
+
+   Every beat up to and including the one with output_last.
+
+
+.. py:function:: _run(dut, rows, *, ready_pattern=(1, ), beats=None)
+   :async:
+
+
+   The rows the sorter returns for ``rows`` (or for ``beats`` as given),
+   with a closing PAD beat dropped.
+
+
+.. py:function:: _rows(rng: random.Random, count: int, *, low: int = -6, high: int = 6)
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
+   Descending keys: every pair takes its second run whole before its
+   first, which is when the first FIFO is fullest.
+
+
+.. py:function:: runs_match_the_golden_at_every_length(dut)
+   :async:
+
+
+.. py:function:: one_run_is_fully_sorted_and_stable(dut)
+   :async:
+
+
+.. py:function:: keys_already_in_order_either_way(dut)
+   :async:
+
+
+.. py:function:: signed_keys_order_as_integers(dut)
+   :async:
+
+
+.. py:function:: pads_are_dropped_and_do_not_count_toward_a_run(dut)
+   :async:
+
+
+.. py:function:: a_batch_that_ends_on_a_pad_closes_on_its_last_row_or_a_pad(dut)
+   :async:
+
+
+   The end of the batch joins the last run when that run has no partner,
+   and leaves as a PAD beat when every run has one (whole runs).
+
+
+.. py:function:: a_batch_of_pads_returns_one_pad(dut)
+   :async:
+
+
+.. py:function:: back_to_back_batches_do_not_share_a_run(dut)
+   :async:
+
+
+.. py:function:: a_slow_reader_changes_nothing(dut)
+   :async:
+
+

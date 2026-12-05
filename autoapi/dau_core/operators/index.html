@@ -596,6 +596,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_run_merge_tree_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_run_merge_tree_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_scratchpad_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_scratchpad_tb</span>
     </a>
@@ -606,6 +611,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_sort_engine_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_sort_engine_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_stream_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_stream_aggregation_tb</span>
     </a>
@@ -613,6 +623,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_streaming_dedup_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_streaming_dedup_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_streaming_merge_sorter_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_streaming_merge_sorter_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1604,6 +1619,12 @@
     <a href="#dau_core.operators.sort_bar_rows_by_key">sort_bar_rows_by_key()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.operators.sort_rows_in_runs">sort_rows_in_runs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.operators.merge_sorted_row_runs">merge_sorted_row_runs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.operators.TOP_K_MAX">TOP_K_MAX</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -2147,6 +2168,12 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.sort_bar_rows_by_key" title="dau_core.operators.sort_bar_rows_by_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort_bar_rows_by_key</span></code></a>(rows) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the batch bitonic sorter: rows ascending by the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.sort_rows_in_runs" title="dau_core.operators.sort_rows_in_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort_rows_in_runs</span></code></a>(rows, *, capacity) → list[tuple[int, int, int, int]]</p></td>
+<td><p>Golden semantics for the streaming merge sorter: the rows, in arrival</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.merge_sorted_row_runs" title="dau_core.operators.merge_sorted_row_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge_sorted_row_runs</span></code></a>(runs) → list[tuple[int, int, int, int]]</p></td>
+<td><p>Golden semantics for the run merge tree: every row of <code class="docutils literal notranslate"><span class="pre">runs</span></code>, each</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.streaming_top_k" title="dau_core.operators.streaming_top_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">streaming_top_k</span></code></a>(rows, *, k) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the streaming top-k heap core: in one pass keep the</p></td>
@@ -3952,6 +3979,25 @@ signed 32-bit key, STABLE (rows with equal keys keep input order — the
 core tie-breaks on load index).</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.operators.sort_rows_in_runs">
+<span class="sig-prename descclassname"><span class="pre">dau_core.operators.</span></span><span class="sig-name descname"><span class="pre">sort_rows_in_runs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/operators.html#sort_rows_in_runs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.operators.sort_rows_in_runs" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the streaming merge sorter: the rows, in arrival
+order, cut into runs of <code class="docutils literal notranslate"><span class="pre">capacity</span></code> rows (the last one shorter), each
+run sorted ascending by its signed 32-bit key (field 0) with equal keys
+in arrival order, and the runs in order. At most <code class="docutils literal notranslate"><span class="pre">capacity</span></code> rows come
+back fully sorted. <code class="docutils literal notranslate"><span class="pre">capacity</span></code> is a power of two, at least 2.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.operators.merge_sorted_row_runs">
+<span class="sig-prename descclassname"><span class="pre">dau_core.operators.</span></span><span class="sig-name descname"><span class="pre">merge_sorted_row_runs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/operators.html#merge_sorted_row_runs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.operators.merge_sorted_row_runs" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the run merge tree: every row of <code class="docutils literal notranslate"><span class="pre">runs</span></code>, each
+already ascending by its signed 32-bit key (field 0), as one run
+ascending by key. Equal keys come out in run order, and within a run in
+its own order.</p>
+</dd></dl>
+
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_core.operators.TOP_K_MAX">
 <span class="sig-prename descclassname"><span class="pre">dau_core.operators.</span></span><span class="sig-name descname"><span class="pre">TOP_K_MAX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">128</span></em><a class="headerlink" href="#dau_core.operators.TOP_K_MAX" title="Link to this definition">¶</a></dt>
@@ -5243,6 +5289,12 @@ test that keeps it honest. Every partial must carry the same
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.operators.sort_bar_rows_by_key">sort_bar_rows_by_key()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.operators.sort_rows_in_runs">sort_rows_in_runs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.operators.merge_sorted_row_runs">merge_sorted_row_runs()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.operators.TOP_K_MAX">TOP_K_MAX</a>
