@@ -9,6 +9,9 @@ config-port bindings; a generator walks it to emit the shell top, and
 planner-facing cost of a design before it is built.
 
 N=1 with no filter degenerates to the single-core DDR scan.
+
+A sort composition is the other shape: no lanes, and a sort engine alone on
+the memory read and write masters (``sort_engine``).
 """
 
 from __future__ import annotations
@@ -62,6 +65,10 @@ def _stream_job_cores(name: str) -> tuple[str, ...]:
 # phase-switched by the host instead of baked, making the composition
 # two-phase (LOAD the build image, then PROBE)
 LOAD_PHASE_BINDING = "load_phase"
+
+# the handles one sort job names: the table and the two regions the passes
+# alternate between
+SORT_JOB_HANDLES = 3
 
 
 class CompositionError(Exception):
@@ -260,13 +267,20 @@ class ScanCompositionSpec(CheckedModel):
     # where the flops are rather than duplicated here as a second number to
     # keep in step.
     handle_table_capacity: int = 0
+    # THE SORT ENGINE: a core that sorts a table held in memory, reading it
+    # and writing the sorted rows through the two memory masters itself. A
+    # composition naming one is a sort design: it places no lanes, and its
+    # top is the register window, the handle table and the engine.
+    # ``data_width`` is the engine's beat and ``handle_table_capacity`` holds
+    # the three handles a job names.
+    sort_engine: CoreSpec | None = None
 
     def model_post_init(self, context) -> None:
         # composition validation raises CompositionError directly (the public
         # contract consumers catch); model_post_init propagates it unwrapped,
         # unlike a pydantic validator
         super().model_post_init(context)
-        if not self.lanes:
+        if not self.lanes and self.sort_engine is None:
             raise CompositionError("a scan composition needs at least one lane")
         if self.data_width not in (64, 128, 256, 512):
             raise CompositionError(f"data_width must be 64/128/256/512, got {self.data_width}")
@@ -279,6 +293,9 @@ class ScanCompositionSpec(CheckedModel):
             raise CompositionError(f"addr_width must be 32 or 64, got {self.addr_width}")
         if self.handle_table_capacity < 0:
             raise CompositionError(f"handle_table_capacity must be 0 (no table) or a positive slot count, got {self.handle_table_capacity}")
+        if self.sort_engine is not None:
+            self._validate_sort_engine(self.sort_engine)
+            return
         wide_lane = self.lanes[0].sink.definition().contract_kind is ContractKind.WIDE_ROW_STREAM
         if wide_lane:
             # THE WIDE LANE: reader beats wire straight into a chain of
@@ -519,6 +536,31 @@ class ScanCompositionSpec(CheckedModel):
                 _validate_core_params(stage, "lane chain stage")
         self._validate_load_phase_shape()
 
+    def _validate_sort_engine(self, engine: CoreSpec) -> None:
+        """The sort shape: the engine reads the table and writes the sorted
+        rows itself, so no lane, fan-out or front stage sits beside it, and
+        every address a job names is a handle."""
+        if engine.definition().role is not CoreRole.SORT_ENGINE:
+            options = [candidate.name for candidate in cores_of_role(CoreRole.SORT_ENGINE)]
+            raise CompositionError(f"sort engine {engine.core!r} does not declare role {CoreRole.SORT_ENGINE.value!r} ({options})")
+        _validate_core_params(engine, "sort engine")
+        if self.lanes or self.partitioner is not None or self.front_unpack is not None or self.front_gearbox is not None:
+            raise CompositionError("a sort composition places the sort engine alone: it takes no lanes, partitioner or front stage")
+        if self.stream_job is not None:
+            raise CompositionError(f"a sort composition has its own top; stream_job={self.stream_job!r} cannot stage it")
+        if self.fused_chain:
+            raise CompositionError("a sort composition has no lane chain to fuse")
+        beat = _contract_param(engine, "DATA_WIDTH", "sort engine")
+        if beat != self.data_width:
+            raise CompositionError(
+                f"sort engine {engine.core!r} reads and writes {beat}-bit beats; data_width={self.data_width} does not match (set data_width to the engine's DATA_WIDTH)"
+            )
+        if self.handle_table_capacity < SORT_JOB_HANDLES:
+            raise CompositionError(
+                f"a sort job names {SORT_JOB_HANDLES} handles (the table and two regions); handle_table_capacity={self.handle_table_capacity} "
+                "cannot hold them"
+            )
+
     def _validate_load_phase_shape(self) -> None:
         """The two-phase load shape (v1): a core binding ``cfg_load`` to the
         reserved ``load_phase`` symbol is driven by the shell's LOAD_PHASE
@@ -600,8 +642,8 @@ class ScanCompositionSpec(CheckedModel):
         """Whether this is the wide-lane shape: the lanes' terminals speak the
         wide-row-stream contract, so the reader (or front unpacker) feeds
         them whole beats of quad rows with no partitioner (validated at
-        construction)."""
-        return self.lanes[0].sink.definition().contract_kind is ContractKind.WIDE_ROW_STREAM
+        construction). A sort composition has no lanes and is not one."""
+        return bool(self.lanes) and self.lanes[0].sink.definition().contract_kind is ContractKind.WIDE_ROW_STREAM
 
     def wide_fanout_width(self) -> int | None:
         """The beat width the stream broadcast fans out to several wide
@@ -622,6 +664,10 @@ class ScanCompositionSpec(CheckedModel):
         decide which sources reach the synthesis tool."""
         self.check()
         names: dict[str, None] = {}
+        if self.sort_engine is not None:
+            # the engine's own cores reach the build through its declared
+            # dependencies, like any core's
+            return (self.sort_engine.core, core_of_role(CoreRole.SHELL_REGISTERS).name)
         if self.stream_job is not None:
             for name in _stream_job_cores(self.stream_job):
                 names.setdefault(name)
@@ -767,6 +813,10 @@ def throughput_breakdown(spec: ScanCompositionSpec, *, stage_pass_fractions: Map
     lane rates sum, so when the lanes bind the first lane's slowest stage is
     marked."""
     spec = spec.check()
+    if spec.sort_engine is not None:
+        raise CompositionError(
+            "a sort composition has no sustained ingest rate: its job takes passes over the table (see sort_passes), about a cycle per row each"
+        )
 
     def _core_rate(core_spec: CoreSpec, role: str) -> Fraction:
         definition = core_spec.definition()
@@ -881,6 +931,26 @@ def throughput_breakdown(spec: ScanCompositionSpec, *, stage_pass_fractions: Map
     return ThroughputBreakdown(rate, tuple(stages))
 
 
+def sort_passes(spec: ScanCompositionSpec, rows: int) -> int:
+    """The passes a sort composition takes over a table of ``rows`` rows:
+    one forming sorted runs of the engine's ``CAPACITY`` rows, then one for
+    each time ``FAN_IN`` runs merge into one, until one run is left. Each
+    pass reads and writes every row once."""
+    spec = spec.check()
+    if spec.sort_engine is None:
+        raise CompositionError(f"composition {spec.name!r} places no sort engine")
+    if rows < 1:
+        raise ValueError(f"rows must be positive, got {rows}")
+    run_rows = _contract_param(spec.sort_engine, "CAPACITY", "sort engine")
+    fan_in = _contract_param(spec.sort_engine, "FAN_IN", "sort engine")
+    passes = 1
+    runs = -(-rows // run_rows)
+    while runs > 1:
+        runs = -(-runs // fan_in)
+        passes += 1
+    return passes
+
+
 def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float) -> ResourceEnvelope:
     """Sum the measured resources of every instance the composition places.
 
@@ -903,6 +973,12 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
         bram += envelope.bram36
         dsp += envelope.dsp
 
+    if spec.sort_engine is not None:
+        # the engine's point is the engine whole: its sorter, merge tree,
+        # reader and writer are measured inside it
+        add(spec.sort_engine.core, spec.sort_engine.params)
+        add(core_of_role(CoreRole.SHELL_REGISTERS).name)
+        return ResourceEnvelope(lut=lut, ff=ff, bram36=bram, dsp=dsp)
     if spec.stream_job is not None:
         for name in _stream_job_cores(spec.stream_job):
             add(name)
@@ -952,13 +1028,15 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 # text written under the old rule means what a reader of the new rule would
 # think, and the cheap side of the asymmetry is a cold cache entry.
 #
+#   10: sort_engine joined the canonical form (a sort design is a spec
+#       with an engine and no lanes, 2026-12-04)
 #   9: a lane is one ordered list of cores, in place of the sink,
 #      partition and chain slots (2026-11-28)
 #   7: the core palette dropped its width-named entries, so a version-6 text
 #      can name a core this registry cannot resolve (2026-08-24)
 #   6: handle_table_capacity joined the canonical form (a table is hardware,
 #      so it is design identity, 2026-08-14)
-SPEC_CANONICAL_VERSION = "9"
+SPEC_CANONICAL_VERSION = "10"
 
 
 def canonical_spec_json(spec: ScanCompositionSpec) -> str:

@@ -34,7 +34,7 @@ from .registers import CURRENT_REGISTER_MAP_VERSION, RegisterMapVersion
 from .registry import core
 from .stream import LogicalType, OperationCode
 
-CAPABILITY_CONTRACT_SCHEMA = 2
+CAPABILITY_CONTRACT_SCHEMA = 3
 
 # the keys ``CapabilityContract.to_mapping`` writes beside the model's own
 # fields: the envelope and the derived register words
@@ -167,6 +167,10 @@ class CapabilityContract(CheckedModel):
     # fact about the bitstream, carried in its manifest; never a caller's
     # declaration.
     reconfigurable: bool = False
+    # the sort engine of a sort design, which has no lanes: its params say
+    # the rows of a run after the first pass (CAPACITY), the runs merged at a
+    # time (FAN_IN) and the beat it reads and writes (DATA_WIDTH)
+    sort_engine: CoreCapability | None = None
 
     @property
     def lane_count(self) -> int:
@@ -239,6 +243,7 @@ class CapabilityContract(CheckedModel):
             "lanes": [lane.to_mapping() for lane in self.lanes],
             "partitioner": self.partitioner.to_mapping() if self.partitioner is not None else None,
             "reconfigurable": self.reconfigurable,
+            "sort_engine": self.sort_engine.to_mapping() if self.sort_engine is not None else None,
         }
 
     @classmethod
@@ -251,12 +256,14 @@ class CapabilityContract(CheckedModel):
         mapping = _exact_keys(mapping, frozenset(cls.model_fields) | _CONTRACT_WIRE_KEYS, "capability contract")
         major, _, minor = str(mapping["register_map_version"]).partition(".")
         partitioner = mapping["partitioner"]
+        sort_engine = mapping["sort_engine"]
         return cls(
             name=mapping["name"],
             lanes=tuple(LaneCapability.from_mapping(lane) for lane in mapping["lanes"]),
             partitioner=CoreCapability.from_mapping(partitioner) if partitioner is not None else None,
             register_map_version=RegisterMapVersion(int(major), int(minor)),
             reconfigurable=mapping["reconfigurable"],
+            sort_engine=CoreCapability.from_mapping(sort_engine) if sort_engine is not None else None,
         )
 
 
@@ -293,4 +300,5 @@ def capability_contract(spec: ScanCompositionSpec) -> CapabilityContract:
         name=spec.name,
         lanes=tuple(LaneCapability(cores=tuple(core_capability(core_spec) for core_spec in lane.cores)) for lane in spec.lanes),
         partitioner=core_capability(spec.partitioner) if spec.partitioner is not None else None,
+        sort_engine=core_capability(spec.sort_engine) if spec.sort_engine is not None else None,
     )

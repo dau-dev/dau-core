@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import IntEnum, IntFlag
+from typing import NamedTuple
 
 DAU_MAGIC_WORD = 0x44415531
 
@@ -183,6 +184,51 @@ class HandleFaultCode(IntEnum):
     BAD_ID = 0xFD  # the id names no slot of this table (capacity is planned, never discovered)
     STALE = 0xFC  # the slot is freed, or live at a different generation: the region was handed to someone else
     OUT_OF_BOUNDS = 0xFB  # the job asks for more bytes than the grant
+
+
+# The sort block: the registers only a sort design's top decodes. A sort job
+# names its table in JOB_HANDLE_ID/JOB_HANDLE_GENERATION like any handle job,
+# and the two regions its passes alternate between here. When the job is done
+# RESULT says which region has the sorted rows and RESULT_LENGTH_LOW their
+# bytes.
+#
+# Window-absolute offsets, pinned to what the generator emits
+# (dau_build.sort_job.SortRegisterLayout). The block sits at 0x800, above the
+# lane blocks a scan design puts at NOC_LANE_BASE, so no address means one
+# thing on a scan design and another on a sort design.
+class SortRegisterOffset(IntEnum):
+    REGION_A_HANDLE_ID = 0x0800
+    REGION_A_HANDLE_GENERATION = 0x0804
+    REGION_B_HANDLE_ID = 0x0808
+    REGION_B_HANDLE_GENERATION = 0x080C
+    RESULT = 0x0810  # read only; decode with sort_result
+    RUN_ROWS = 0x0814  # read only: the rows of a run after the first pass
+    FAN_IN = 0x0818  # read only: the runs merged at a time
+
+
+class SortFaultCode(IntEnum):
+    """LAST_ERROR codes of a sort job that started and then stopped. Next
+    to the handle refusals at the top of the code space, which a sort job
+    reports for its three handles like any other job."""
+
+    MEMORY = 0xFA  # a memory read or write answered with an error response
+
+
+class SortResult(NamedTuple):
+    """A ``SortRegisterOffset.RESULT`` read, decoded."""
+
+    # the sorted rows are in region B (region A otherwise)
+    in_region_b: bool
+    # the passes the job took
+    passes: int
+    # for a job refused on a handle (a HandleFaultCode in LAST_ERROR), the
+    # handle it stopped on: 0 the table, 1 region A, 2 region B
+    refused_handle: int
+
+
+def sort_result(value: int) -> SortResult:
+    """Decode a ``SortRegisterOffset.RESULT`` read."""
+    return SortResult(in_region_b=bool(value & 1), passes=(value >> 8) & 0xFF, refused_handle=(value >> 16) & 0x3)
 
 
 # broadcast-NoC lane register block: one NOC_LANE_STRIDE-sized window per

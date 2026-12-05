@@ -2082,6 +2082,7 @@ streaming-merge-sorter:
       default: 1024
       minimum: 2
       maximum: 65536
+      power_of_two: true
     SLOTS:
       default: 1
       choices: [1]
@@ -3936,6 +3937,7 @@ sort-engine:
   _target_: dau_core.cores.CoreDefinition
   name: sort-engine
   kind: shell-adapter
+  role: sort-engine
   module: dau_sort_engine
   source: dau_sort_engine.sv
   description: 'Sorts a table of quad rows held in memory as merge passes between two regions: one pass forming sorted
@@ -3986,6 +3988,7 @@ sort-engine:
       default: 1024
       minimum: 4
       maximum: 65536
+      power_of_two: true
     FAN_IN:
       default: 8
       choices: [2, 4, 8, 16, 32, 64]
