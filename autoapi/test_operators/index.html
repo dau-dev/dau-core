@@ -656,6 +656,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_wide_grouped_field_sum_aggregation_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_wide_ingest_chain_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_ingest_chain_tb</span>
     </a>
@@ -1062,6 +1067,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_operators.test_grouped_field_sum_reappearing_key_opens_a_new_group">test_grouped_field_sum_reappearing_key_opens_a_new_group()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_operators.test_kept_grouped_field_sum_emits_only_groups_passing_the_test">test_kept_grouped_field_sum_emits_only_groups_passing_the_test()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_operators.test_grouped_field_sum_int64_accumulation_and_masks">test_grouped_field_sum_int64_accumulation_and_masks()</a>
@@ -1554,238 +1562,241 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_grouped_field_sum_reappearing_key_opens_a_new_group" title="test_operators.test_grouped_field_sum_reappearing_key_opens_a_new_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grouped_field_sum_reappearing_key_opens_a_new_group</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_grouped_field_sum_int64_accumulation_and_masks" title="test_operators.test_grouped_field_sum_int64_accumulation_and_masks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grouped_field_sum_int64_accumulation_and_masks</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_kept_grouped_field_sum_emits_only_groups_passing_the_test" title="test_operators.test_kept_grouped_field_sum_emits_only_groups_passing_the_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_kept_grouped_field_sum_emits_only_groups_passing_the_test</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_grouped_field_sum_empty_and_mask_validation" title="test_operators.test_grouped_field_sum_empty_and_mask_validation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grouped_field_sum_empty_and_mask_validation</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_grouped_field_sum_int64_accumulation_and_masks" title="test_operators.test_grouped_field_sum_int64_accumulation_and_masks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grouped_field_sum_int64_accumulation_and_masks</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_membership_semi_keeps_members_anti_keeps_non_members" title="test_operators.test_membership_semi_keeps_members_anti_keeps_non_members"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_semi_keeps_members_anti_keeps_non_members</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_grouped_field_sum_empty_and_mask_validation" title="test_operators.test_grouped_field_sum_empty_and_mask_validation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grouped_field_sum_empty_and_mask_validation</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_membership_empty_and_full_sets" title="test_operators.test_membership_empty_and_full_sets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_empty_and_full_sets</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_membership_semi_keeps_members_anti_keeps_non_members" title="test_operators.test_membership_semi_keeps_members_anti_keeps_non_members"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_semi_keeps_members_anti_keeps_non_members</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_membership_out_of_range_keys_are_non_members" title="test_operators.test_membership_out_of_range_keys_are_non_members"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_out_of_range_keys_are_non_members</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_membership_empty_and_full_sets" title="test_operators.test_membership_empty_and_full_sets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_empty_and_full_sets</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_membership_image_words_round_trip_is_exact" title="test_operators.test_membership_image_words_round_trip_is_exact"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_image_words_round_trip_is_exact</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_membership_out_of_range_keys_are_non_members" title="test_operators.test_membership_out_of_range_keys_are_non_members"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_out_of_range_keys_are_non_members</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_membership_build_set_validation" title="test_operators.test_membership_build_set_validation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_build_set_validation</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_membership_image_words_round_trip_is_exact" title="test_operators.test_membership_image_words_round_trip_is_exact"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_image_words_round_trip_is_exact</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_membership_kind_and_mode_are_one_hot_config" title="test_operators.test_membership_kind_and_mode_are_one_hot_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_kind_and_mode_are_one_hot_config</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_membership_build_set_validation" title="test_operators.test_membership_build_set_validation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_build_set_validation</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_membership_order_is_preserved" title="test_operators.test_membership_order_is_preserved"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_order_is_preserved</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_membership_kind_and_mode_are_one_hot_config" title="test_operators.test_membership_kind_and_mode_are_one_hot_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_kind_and_mode_are_one_hot_config</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_dedup_counts_each_key_once" title="test_operators.test_dedup_counts_each_key_once"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_counts_each_key_once</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_membership_order_is_preserved" title="test_operators.test_membership_order_is_preserved"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_membership_order_is_preserved</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_dedup_accumulates_across_batches" title="test_operators.test_dedup_accumulates_across_batches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_accumulates_across_batches</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_dedup_counts_each_key_once" title="test_operators.test_dedup_counts_each_key_once"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_counts_each_key_once</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_dedup_rejects_an_out_of_range_key_and_drops_the_accumulation" title="test_operators.test_dedup_rejects_an_out_of_range_key_and_drops_the_accumulation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_rejects_an_out_of_range_key_and_drops_the_accumulation</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_dedup_accumulates_across_batches" title="test_operators.test_dedup_accumulates_across_batches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_accumulates_across_batches</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_dedup_key_space_must_be_a_representable_bitmap" title="test_operators.test_dedup_key_space_must_be_a_representable_bitmap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_key_space_must_be_a_representable_bitmap</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_dedup_rejects_an_out_of_range_key_and_drops_the_accumulation" title="test_operators.test_dedup_rejects_an_out_of_range_key_and_drops_the_accumulation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_rejects_an_out_of_range_key_and_drops_the_accumulation</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_inner_join_carries_build_payload" title="test_operators.test_broadcast_join_inner_join_carries_build_payload"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_inner_join_carries_build_payload</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_dedup_key_space_must_be_a_representable_bitmap" title="test_operators.test_dedup_key_space_must_be_a_representable_bitmap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dedup_key_space_must_be_a_representable_bitmap</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_field_select_mixes_build_and_probe" title="test_operators.test_broadcast_join_field_select_mixes_build_and_probe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_field_select_mixes_build_and_probe</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_inner_join_carries_build_payload" title="test_operators.test_broadcast_join_inner_join_carries_build_payload"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_inner_join_carries_build_payload</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_carry_probe_columns" title="test_operators.test_broadcast_join_carry_probe_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_carry_probe_columns</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_field_select_mixes_build_and_probe" title="test_operators.test_broadcast_join_field_select_mixes_build_and_probe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_field_select_mixes_build_and_probe</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_last_writer_wins_on_duplicate_build_key" title="test_operators.test_broadcast_join_last_writer_wins_on_duplicate_build_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_last_writer_wins_on_duplicate_build_key</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_carry_probe_columns" title="test_operators.test_broadcast_join_carry_probe_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_carry_probe_columns</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_all_misses_emit_nothing" title="test_operators.test_broadcast_join_all_misses_emit_nothing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_all_misses_emit_nothing</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_last_writer_wins_on_duplicate_build_key" title="test_operators.test_broadcast_join_last_writer_wins_on_duplicate_build_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_last_writer_wins_on_duplicate_build_key</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_int32_wraparound_in_payload" title="test_operators.test_broadcast_join_int32_wraparound_in_payload"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_int32_wraparound_in_payload</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_all_misses_emit_nothing" title="test_operators.test_broadcast_join_all_misses_emit_nothing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_all_misses_emit_nothing</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_key_range_is_rejected" title="test_operators.test_broadcast_join_key_range_is_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_key_range_is_rejected</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_int32_wraparound_in_payload" title="test_operators.test_broadcast_join_int32_wraparound_in_payload"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_int32_wraparound_in_payload</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_config_validation" title="test_operators.test_broadcast_join_config_validation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_config_validation</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_key_range_is_rejected" title="test_operators.test_broadcast_join_key_range_is_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_key_range_is_rejected</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_bounded_key_space_and_order_preserved" title="test_operators.test_broadcast_join_bounded_key_space_and_order_preserved"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_bounded_key_space_and_order_preserved</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_config_validation" title="test_operators.test_broadcast_join_config_validation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_config_validation</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators._pack" title="test_operators._pack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_pack</span></code></a>(specs, fields) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_broadcast_join_bounded_key_space_and_order_preserved" title="test_operators.test_broadcast_join_bounded_key_space_and_order_preserved"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_broadcast_join_bounded_key_space_and_order_preserved</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators._pack" title="test_operators._pack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_pack</span></code></a>(specs, fields) → int</p></td>
 <td><p>Pack four field values into one word at the specs' offsets/widths</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_single_word_exact_quad_row_tuple" title="test_operators.test_unpack_single_word_exact_quad_row_tuple"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_single_word_exact_quad_row_tuple</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_single_word_exact_quad_row_tuple" title="test_operators.test_unpack_single_word_exact_quad_row_tuple"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_single_word_exact_quad_row_tuple</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_zero_extend_keeps_field_positive" title="test_operators.test_unpack_zero_extend_keeps_field_positive"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_zero_extend_keeps_field_positive</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_zero_extend_keeps_field_positive" title="test_operators.test_unpack_zero_extend_keeps_field_positive"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_zero_extend_keeps_field_positive</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_sign_extend_recovers_negative" title="test_operators.test_unpack_sign_extend_recovers_negative"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_sign_extend_recovers_negative</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_sign_extend_recovers_negative" title="test_operators.test_unpack_sign_extend_recovers_negative"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_sign_extend_recovers_negative</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_fields_cross_byte_boundaries" title="test_operators.test_unpack_fields_cross_byte_boundaries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_fields_cross_byte_boundaries</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_fields_cross_byte_boundaries" title="test_operators.test_unpack_fields_cross_byte_boundaries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_fields_cross_byte_boundaries</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_boundary_widths_one_and_thirtytwo" title="test_operators.test_unpack_boundary_widths_one_and_thirtytwo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_boundary_widths_one_and_thirtytwo</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_boundary_widths_one_and_thirtytwo" title="test_operators.test_unpack_boundary_widths_one_and_thirtytwo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_boundary_widths_one_and_thirtytwo</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_width32_unsigned_wraps_to_signed_int32" title="test_operators.test_unpack_width32_unsigned_wraps_to_signed_int32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_width32_unsigned_wraps_to_signed_int32</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_width32_unsigned_wraps_to_signed_int32" title="test_operators.test_unpack_width32_unsigned_wraps_to_signed_int32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_width32_unsigned_wraps_to_signed_int32</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_q6_like_packing" title="test_operators.test_unpack_q6_like_packing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_q6_like_packing</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_q6_like_packing" title="test_operators.test_unpack_q6_like_packing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_q6_like_packing</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_q1_like_packing_and_order_preserved" title="test_operators.test_unpack_q1_like_packing_and_order_preserved"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_q1_like_packing_and_order_preserved</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_q1_like_packing_and_order_preserved" title="test_operators.test_unpack_q1_like_packing_and_order_preserved"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_q1_like_packing_and_order_preserved</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_field_spec_config_rejects" title="test_operators.test_unpack_field_spec_config_rejects"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_field_spec_config_rejects</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_field_spec_config_rejects" title="test_operators.test_unpack_field_spec_config_rejects"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_field_spec_config_rejects</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_requires_four_specs" title="test_operators.test_unpack_requires_four_specs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_requires_four_specs</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_requires_four_specs" title="test_operators.test_unpack_requires_four_specs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_requires_four_specs</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_empty_input" title="test_operators.test_unpack_empty_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_empty_input</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_empty_input" title="test_operators.test_unpack_empty_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_empty_input</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_bypass_returns_quad_rows_unchanged" title="test_operators.test_unpack_bypass_returns_quad_rows_unchanged"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_bypass_returns_quad_rows_unchanged</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_bypass_returns_quad_rows_unchanged" title="test_operators.test_unpack_bypass_returns_quad_rows_unchanged"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_bypass_returns_quad_rows_unchanged</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_bypass_ignores_field_specs" title="test_operators.test_unpack_bypass_ignores_field_specs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_bypass_ignores_field_specs</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_bypass_ignores_field_specs" title="test_operators.test_unpack_bypass_ignores_field_specs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_bypass_ignores_field_specs</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_unpack_bypass_empty_input" title="test_operators.test_unpack_bypass_empty_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_bypass_empty_input</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_unpack_bypass_empty_input" title="test_operators.test_unpack_bypass_empty_input"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unpack_bypass_empty_input</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_bars_are_a_selection_over_the_generic_field_aggregate" title="test_operators.test_bars_are_a_selection_over_the_generic_field_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bars_are_a_selection_over_the_generic_field_aggregate</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_bars_are_a_selection_over_the_generic_field_aggregate" title="test_operators.test_bars_are_a_selection_over_the_generic_field_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bars_are_a_selection_over_the_generic_field_aggregate</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_grouped_field_aggregate_per_field_stats" title="test_operators.test_grouped_field_aggregate_per_field_stats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grouped_field_aggregate_per_field_stats</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_grouped_field_aggregate_per_field_stats" title="test_operators.test_grouped_field_aggregate_per_field_stats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grouped_field_aggregate_per_field_stats</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_finance_asof_is_the_generic_keyed_asof_join" title="test_operators.test_finance_asof_is_the_generic_keyed_asof_join"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_finance_asof_is_the_generic_keyed_asof_join</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_finance_asof_is_the_generic_keyed_asof_join" title="test_operators.test_finance_asof_is_the_generic_keyed_asof_join"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_finance_asof_is_the_generic_keyed_asof_join</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_asof_join_holds_one_build_per_key" title="test_operators.test_keyed_asof_join_holds_one_build_per_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_asof_join_holds_one_build_per_key</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_asof_join_holds_one_build_per_key" title="test_operators.test_keyed_asof_join_holds_one_build_per_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_asof_join_holds_one_build_per_key</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators._wrap32" title="test_operators._wrap32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_wrap32</span></code></a>(value) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators._wrap32" title="test_operators._wrap32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_wrap32</span></code></a>(value) → int</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators._heap_top_k" title="test_operators._heap_top_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_heap_top_k</span></code></a>(rows, k)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators._heap_top_k" title="test_operators._heap_top_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_heap_top_k</span></code></a>(rows, k)</p></td>
 <td><p>Operational model of the size-k min-heap core: fill k, then replace the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order" title="test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order" title="test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order" title="test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_merge_sorted_row_runs_keeps_ties_in_run_order</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order" title="test_operators.test_merge_sorted_row_runs_keeps_ties_in_run_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_merge_sorted_row_runs_keeps_ties_in_run_order</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_orders_by_key_desc_limit_k" title="test_operators.test_streaming_top_k_orders_by_key_desc_limit_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_orders_by_key_desc_limit_k</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_orders_by_key_desc_limit_k" title="test_operators.test_streaming_top_k_orders_by_key_desc_limit_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_orders_by_key_desc_limit_k</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_ties_keep_earliest_arrival" title="test_operators.test_streaming_top_k_ties_keep_earliest_arrival"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_ties_keep_earliest_arrival</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_ties_keep_earliest_arrival" title="test_operators.test_streaming_top_k_ties_keep_earliest_arrival"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_ties_keep_earliest_arrival</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_signed_key_comparison" title="test_operators.test_streaming_top_k_signed_key_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_signed_key_comparison</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_signed_key_comparison" title="test_operators.test_streaming_top_k_signed_key_comparison"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_signed_key_comparison</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_k_at_or_over_row_count_returns_all_sorted" title="test_operators.test_streaming_top_k_k_at_or_over_row_count_returns_all_sorted"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_k_at_or_over_row_count_returns_all_sorted</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_k_at_or_over_row_count_returns_all_sorted" title="test_operators.test_streaming_top_k_k_at_or_over_row_count_returns_all_sorted"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_k_at_or_over_row_count_returns_all_sorted</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_rejects_out_of_range_k" title="test_operators.test_streaming_top_k_rejects_out_of_range_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_rejects_out_of_range_k</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_rejects_out_of_range_k" title="test_operators.test_streaming_top_k_rejects_out_of_range_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_rejects_out_of_range_k</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_matches_bounded_heap_model" title="test_operators.test_streaming_top_k_matches_bounded_heap_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_matches_bounded_heap_model</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_streaming_top_k_matches_bounded_heap_model" title="test_operators.test_streaming_top_k_matches_bounded_heap_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_matches_bounded_heap_model</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_carries_a_dependency_per_key" title="test_operators.test_keyed_state_carries_a_dependency_per_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_carries_a_dependency_per_key</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_carries_a_dependency_per_key" title="test_operators.test_keyed_state_carries_a_dependency_per_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_carries_a_dependency_per_key</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_emits_post_update_so_back_to_back_rows_see_the_write" title="test_operators.test_keyed_state_emits_post_update_so_back_to_back_rows_see_the_write"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_emits_post_update_so_back_to_back_rows_see_the_write</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_emits_post_update_so_back_to_back_rows_see_the_write" title="test_operators.test_keyed_state_emits_post_update_so_back_to_back_rows_see_the_write"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_emits_post_update_so_back_to_back_rows_see_the_write</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_first_row_of_a_key_starts_from_initial" title="test_operators.test_keyed_state_first_row_of_a_key_starts_from_initial"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_first_row_of_a_key_starts_from_initial</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_first_row_of_a_key_starts_from_initial" title="test_operators.test_keyed_state_first_row_of_a_key_starts_from_initial"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_first_row_of_a_key_starts_from_initial</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_add_wraps_in_the_int32_domain" title="test_operators.test_keyed_state_add_wraps_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_add_wraps_in_the_int32_domain</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_add_wraps_in_the_int32_domain" title="test_operators.test_keyed_state_add_wraps_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_add_wraps_in_the_int32_domain</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_refuses_to_evict_and_reports_where_it_filled" title="test_operators.test_keyed_state_refuses_to_evict_and_reports_where_it_filled"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_refuses_to_evict_and_reports_where_it_filled</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_refuses_to_evict_and_reports_where_it_filled" title="test_operators.test_keyed_state_refuses_to_evict_and_reports_where_it_filled"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_refuses_to_evict_and_reports_where_it_filled</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_rejects_a_capacity_the_hardware_cannot_hold" title="test_operators.test_keyed_state_rejects_a_capacity_the_hardware_cannot_hold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_rejects_a_capacity_the_hardware_cannot_hold</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_rejects_a_capacity_the_hardware_cannot_hold" title="test_operators.test_keyed_state_rejects_a_capacity_the_hardware_cannot_hold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_rejects_a_capacity_the_hardware_cannot_hold</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_keys_and_values_live_in_the_int32_domain" title="test_operators.test_keyed_state_keys_and_values_live_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_keys_and_values_live_in_the_int32_domain</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_keys_and_values_live_in_the_int32_domain" title="test_operators.test_keyed_state_keys_and_values_live_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_keys_and_values_live_in_the_int32_domain</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_rejects_an_unsupported_op" title="test_operators.test_keyed_state_rejects_an_unsupported_op"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_rejects_an_unsupported_op</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_keyed_state_rejects_an_unsupported_op" title="test_operators.test_keyed_state_rejects_an_unsupported_op"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keyed_state_rejects_an_unsupported_op</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_emits_post_op_state_per_row" title="test_operators.test_scratchpad_emits_post_op_state_per_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_emits_post_op_state_per_row</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_emits_post_op_state_per_row" title="test_operators.test_scratchpad_emits_post_op_state_per_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_emits_post_op_state_per_row</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_overflow_is_an_error_that_preserves_emitted_rows" title="test_operators.test_scratchpad_overflow_is_an_error_that_preserves_emitted_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_overflow_is_an_error_that_preserves_emitted_rows</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_overflow_is_an_error_that_preserves_emitted_rows" title="test_operators.test_scratchpad_overflow_is_an_error_that_preserves_emitted_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_overflow_is_an_error_that_preserves_emitted_rows</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_values_live_in_the_int32_domain" title="test_operators.test_scratchpad_values_live_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_values_live_in_the_int32_domain</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_values_live_in_the_int32_domain" title="test_operators.test_scratchpad_values_live_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_values_live_in_the_int32_domain</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_rejects_a_grant_the_arena_cannot_hold" title="test_operators.test_scratchpad_rejects_a_grant_the_arena_cannot_hold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_rejects_a_grant_the_arena_cannot_hold</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_scratchpad_rejects_a_grant_the_arena_cannot_hold" title="test_operators.test_scratchpad_rejects_a_grant_the_arena_cannot_hold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_scratchpad_rejects_a_grant_the_arena_cannot_hold</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sessionize_closes_on_gap_and_at_batch_end" title="test_operators.test_sessionize_closes_on_gap_and_at_batch_end"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_closes_on_gap_and_at_batch_end</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_sessionize_closes_on_gap_and_at_batch_end" title="test_operators.test_sessionize_closes_on_gap_and_at_batch_end"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_closes_on_gap_and_at_batch_end</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_sessionize_gap_boundary_is_exclusive" title="test_operators.test_sessionize_gap_boundary_is_exclusive"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_gap_boundary_is_exclusive</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sessionize_gap_boundary_is_exclusive" title="test_operators.test_sessionize_gap_boundary_is_exclusive"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_gap_boundary_is_exclusive</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sessionize_requires_per_batch_time_order" title="test_operators.test_sessionize_requires_per_batch_time_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_requires_per_batch_time_order</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_sessionize_requires_per_batch_time_order" title="test_operators.test_sessionize_requires_per_batch_time_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_requires_per_batch_time_order</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_sessionize_capacity_bounds_distinct_keys" title="test_operators.test_sessionize_capacity_bounds_distinct_keys"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_capacity_bounds_distinct_keys</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sessionize_capacity_bounds_distinct_keys" title="test_operators.test_sessionize_capacity_bounds_distinct_keys"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_capacity_bounds_distinct_keys</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sessionize_rejects_bad_parameters" title="test_operators.test_sessionize_rejects_bad_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_rejects_bad_parameters</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_sessionize_rejects_bad_parameters" title="test_operators.test_sessionize_rejects_bad_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_rejects_bad_parameters</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_sessionize_times_and_keys_live_in_the_int32_domain" title="test_operators.test_sessionize_times_and_keys_live_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_times_and_keys_live_in_the_int32_domain</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_sessionize_times_and_keys_live_in_the_int32_domain" title="test_operators.test_sessionize_times_and_keys_live_in_the_int32_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sessionize_times_and_keys_live_in_the_int32_domain</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_spreads_keys_that_mask_dispatch_collapses" title="test_operators.test_hash_dispatch_spreads_keys_that_mask_dispatch_collapses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_spreads_keys_that_mask_dispatch_collapses</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_spreads_keys_that_mask_dispatch_collapses" title="test_operators.test_hash_dispatch_spreads_keys_that_mask_dispatch_collapses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_spreads_keys_that_mask_dispatch_collapses</span></code></a>() → None</p></td>
 <td><p>Why HASH mode exists: MASK reads the key's LOW bits, so keys sharing</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_is_a_pinned_function_of_the_key" title="test_operators.test_hash_dispatch_is_a_pinned_function_of_the_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_is_a_pinned_function_of_the_key</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_is_a_pinned_function_of_the_key" title="test_operators.test_hash_dispatch_is_a_pinned_function_of_the_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_is_a_pinned_function_of_the_key</span></code></a>() → None</p></td>
 <td><p>A row's partition is part of the answer, so the constant and the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_preserves_order_and_drops_nothing" title="test_operators.test_hash_dispatch_preserves_order_and_drops_nothing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_preserves_order_and_drops_nothing</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_preserves_order_and_drops_nothing" title="test_operators.test_hash_dispatch_preserves_order_and_drops_nothing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_preserves_order_and_drops_nothing</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_requires_a_power_of_two" title="test_operators.test_hash_dispatch_requires_a_power_of_two"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_requires_a_power_of_two</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_requires_a_power_of_two" title="test_operators.test_hash_dispatch_requires_a_power_of_two"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_requires_a_power_of_two</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_records_agree_with_the_row_form" title="test_operators.test_hash_dispatch_records_agree_with_the_row_form"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_records_agree_with_the_row_form</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_hash_dispatch_records_agree_with_the_row_form" title="test_operators.test_hash_dispatch_records_agree_with_the_row_form"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hash_dispatch_records_agree_with_the_row_form</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_divide_at_zero_fractional_bits_is_python_floor_division" title="test_operators.test_divide_at_zero_fractional_bits_is_python_floor_division"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_divide_at_zero_fractional_bits_is_python_floor_division</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_divide_at_zero_fractional_bits_is_python_floor_division" title="test_operators.test_divide_at_zero_fractional_bits_is_python_floor_division"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_divide_at_zero_fractional_bits_is_python_floor_division</span></code></a>() → None</p></td>
 <td><p>The bridge a <cite>col_a // col_b</cite> lowering rests on.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_field_sum_combine_refuses_a_malformed_record_and_an_overflowing_union" title="test_operators.test_field_sum_combine_refuses_a_malformed_record_and_an_overflowing_union"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_field_sum_combine_refuses_a_malformed_record_and_an_overflowing_union</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_field_sum_combine_refuses_a_malformed_record_and_an_overflowing_union" title="test_operators.test_field_sum_combine_refuses_a_malformed_record_and_an_overflowing_union"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_field_sum_combine_refuses_a_malformed_record_and_an_overflowing_union</span></code></a>() → None</p></td>
 <td><p>A record whose sums do not match its mask is not a record; a union</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_field_sum_decode_refuses_non_integer_words" title="test_operators.test_field_sum_decode_refuses_non_integer_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_field_sum_decode_refuses_non_integer_words</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_field_sum_decode_refuses_non_integer_words" title="test_operators.test_field_sum_decode_refuses_non_integer_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_field_sum_decode_refuses_non_integer_words</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_operators.test_row_predicate_terms_counts_the_config_terms" title="test_operators.test_row_predicate_terms_counts_the_config_terms"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_row_predicate_terms_counts_the_config_terms</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_operators.test_row_predicate_terms_counts_the_config_terms" title="test_operators.test_row_predicate_terms_counts_the_config_terms"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_row_predicate_terms_counts_the_config_terms</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -2120,6 +2131,11 @@ would silently attribute one field’s sum to another.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="test_operators.test_grouped_field_sum_reappearing_key_opens_a_new_group">
 <span class="sig-prename descclassname"><span class="pre">test_operators.</span></span><span class="sig-name descname"><span class="pre">test_grouped_field_sum_reappearing_key_opens_a_new_group</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_operators.test_grouped_field_sum_reappearing_key_opens_a_new_group" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_operators.test_kept_grouped_field_sum_emits_only_groups_passing_the_test">
+<span class="sig-prename descclassname"><span class="pre">test_operators.</span></span><span class="sig-name descname"><span class="pre">test_kept_grouped_field_sum_emits_only_groups_passing_the_test</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_operators.test_kept_grouped_field_sum_emits_only_groups_passing_the_test" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -2801,6 +2817,9 @@ re-encoding it would truncate silently.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_operators.test_grouped_field_sum_reappearing_key_opens_a_new_group">test_grouped_field_sum_reappearing_key_opens_a_new_group()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_operators.test_kept_grouped_field_sum_emits_only_groups_passing_the_test">test_kept_grouped_field_sum_emits_only_groups_passing_the_test()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_operators.test_grouped_field_sum_int64_accumulation_and_masks">test_grouped_field_sum_int64_accumulation_and_masks()</a>

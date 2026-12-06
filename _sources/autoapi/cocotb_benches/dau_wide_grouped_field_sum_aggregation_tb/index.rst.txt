@@ -1,0 +1,114 @@
+cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb
+========================================================
+
+.. py:module:: cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb
+
+.. autoapi-nested-parse::
+
+   Wide ordered grouped field sums: SLOTS whole quad rows per beat, the
+   groups of the 64-bit core (runs of equal keys, wherever a run falls across
+   slots and beats), of which only those passing the keep test are emitted;
+   golden-equal to ``kept_grouped_field_sum_rows``. Pads are neither rows nor
+   group boundaries; the last kept record carries ``output_last``, and a batch
+   that keeps nothing emits nothing.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb._golden_words
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb._configure
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb._run_beats
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb._run
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb._runs
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.sustained_ingest_meets_registry_floor
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.every_group_is_emitted_without_a_test
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.only_groups_passing_the_test_are_emitted
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.the_tested_field_need_not_be_emitted
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.a_group_spans_many_beats
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.the_last_kept_record_closes_the_stream
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.a_batch_keeping_nothing_emits_no_record
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.pads_are_neither_rows_nor_boundaries
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.an_all_pad_batch_emits_no_record
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.a_batch_starts_with_no_group_open
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.backpressured_records_drain_stably
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.one_group_past_the_cap_invalidates_the_batch
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.a_bad_configuration_drains_and_reports_config_error
+
+
+Module Contents
+---------------
+
+.. py:function:: _golden_words(rows, *, field_mask: int, keep=(0, 0, 0)) -> list[int]
+
+.. py:function:: _configure(dut, *, field_mask: int, keep=(0, 0, 0)) -> None
+
+.. py:function:: _run_beats(dut, beats, expected, *, ready_pattern=(1, )) -> list[int]
+   :async:
+
+
+.. py:function:: _run(dut, rows, *, field_mask: int, keep=(0, 0, 0), ready_pattern=(1, )) -> list[int]
+   :async:
+
+
+.. py:function:: _runs(rng: random.Random, groups: int, *, longest: int, small: bool = False) -> list[tuple[int, int, int, int]]
+
+   Rows in runs of equal keys, 1 to ``longest`` rows a run; a key may
+   come back after others.
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
+.. py:function:: every_group_is_emitted_without_a_test(dut)
+   :async:
+
+
+.. py:function:: only_groups_passing_the_test_are_emitted(dut)
+   :async:
+
+
+.. py:function:: the_tested_field_need_not_be_emitted(dut)
+   :async:
+
+
+.. py:function:: a_group_spans_many_beats(dut)
+   :async:
+
+
+.. py:function:: the_last_kept_record_closes_the_stream(dut)
+   :async:
+
+
+.. py:function:: a_batch_keeping_nothing_emits_no_record(dut)
+   :async:
+
+
+.. py:function:: pads_are_neither_rows_nor_boundaries(dut)
+   :async:
+
+
+.. py:function:: an_all_pad_batch_emits_no_record(dut)
+   :async:
+
+
+.. py:function:: a_batch_starts_with_no_group_open(dut)
+   :async:
+
+
+.. py:function:: backpressured_records_drain_stably(dut)
+   :async:
+
+
+.. py:function:: one_group_past_the_cap_invalidates_the_batch(dut)
+   :async:
+
+
+.. py:function:: a_bad_configuration_drains_and_reports_config_error(dut)
+   :async:
+
+

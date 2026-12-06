@@ -20,6 +20,7 @@ Attributes
    dau_core.operators.STREAM_WORD_BYTES
    dau_core.operators._STREAM_WORD_MASK
    dau_core.operators.KEY_SPACE_MULTIPLE
+   dau_core.operators.GROUP_KEEP_COUNT
    dau_core.operators.DEDUP_KEY_SPACE_MAX
    dau_core.operators.DISPATCH_HASH_MULTIPLIER
    dau_core.operators.TOP_K_MAX
@@ -37,6 +38,7 @@ Exceptions
 
 .. autoapisummary::
 
+   dau_core.operators.KeptGroupCapacityError
    dau_core.operators.MembershipBuildSetError
    dau_core.operators.EmptyInputError
    dau_core.operators.UnsupportedAggregationError
@@ -69,6 +71,7 @@ Classes
    dau_core.operators.FieldSumAggregate
    dau_core.operators.GroupedFieldSumErrorCode
    dau_core.operators.GroupedFieldSumAggregate
+   dau_core.operators.KeptGroupErrorCode
    dau_core.operators.MembershipKind
    dau_core.operators.MembershipMode
    dau_core.operators.MembershipErrorCode
@@ -119,6 +122,7 @@ Functions
    dau_core.operators._signed_int64
    dau_core.operators.field_sum_rows
    dau_core.operators.grouped_field_sum_rows
+   dau_core.operators.kept_grouped_field_sum_rows
    dau_core.operators.group_table_sum_rows
    dau_core.operators.filter_rows_by_membership
    dau_core.operators.count_distinct_rows
@@ -1156,6 +1160,58 @@ Module Contents
    the host, never in the core (the partial-bar contract). ``field_mask``
    bit i selects field i; at least one field must be selected (a zero mask
    is an unconfigured core and reports CONFIG on hardware).
+
+
+.. py:data:: GROUP_KEEP_COUNT
+   :value: 4
+
+
+   ``keep_field`` value that tests a group's row count instead of a field sum.
+
+.. py:class:: KeptGroupErrorCode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Status codes of the wide ordered grouped field-sum core, as on its
+   ``status_error_code``.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: CONFIG
+      :value: 1
+
+
+
+   .. py:attribute:: CAPACITY
+      :value: 3
+
+
+
+.. py:exception:: KeptGroupCapacityError
+
+   Bases: :py:obj:`ValueError`
+
+
+   More groups passed the test than ``max_groups``: the hardware reports
+   :attr:`KeptGroupErrorCode.CAPACITY` and the batch has no answer.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+.. py:function:: kept_grouped_field_sum_rows(rows: collections.abc.Iterable[tuple[int, int, int, int]], *, field_mask: int, keep_field: int = 0, keep_op: int = 0, keep_constant: int = 0, max_groups: int | None = None) -> list[GroupedFieldSumAggregate]
+
+   Golden semantics for the wide ordered grouped field-sum core: the
+   groups of :func:`grouped_field_sum_rows`, of which only those passing
+   one test are emitted. The test compares the group's INT64 sum of field
+   ``keep_field`` (any of the four, selected by the mask or not), or its
+   row count when ``keep_field`` is :data:`GROUP_KEEP_COUNT`, with
+   ``keep_constant`` under the :class:`PredicateOp` ``keep_op``. A
+   ``keep_op`` of zero keeps every group. ``max_groups`` is the core's
+   MAX_GROUPS: a batch emitting more raises :class:`KeptGroupCapacityError`.
+   Rows are the batch's real rows; the wide lane's all-ones pad never
+   reaches this function.
 
 
 .. py:function:: group_table_sum_rows(rows: collections.abc.Iterable[tuple[int, int, int, int]], *, field_mask: int, group_shift: int, group_bits: int) -> list[GroupedFieldSumAggregate]

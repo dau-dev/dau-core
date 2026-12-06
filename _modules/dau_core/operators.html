@@ -1060,6 +1060,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/cocotb_benches/dau_wide_grouped_field_sum_aggregation_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/cocotb_benches/dau_wide_ingest_chain_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_ingest_chain_tb</span>
     </a>
@@ -2206,6 +2211,68 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">current_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">GroupedFieldSumAggregate</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">current_key</span><span class="p">,</span> <span class="n">field_mask</span><span class="o">=</span><span class="n">field_mask</span><span class="p">,</span> <span class="n">sums</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">sums</span><span class="p">),</span> <span class="n">count</span><span class="o">=</span><span class="n">count</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">results</span></div>
+
+
+
+<span class="n">GROUP_KEEP_COUNT</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="sd">"""``keep_field`` value that tests a group's row count instead of a field sum."""</span>
+
+
+<div class="viewcode-block" id="KeptGroupErrorCode">
+<a class="viewcode-back" href="../../autoapi/dau_core/operators/index.html#dau_core.operators.KeptGroupErrorCode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">KeptGroupErrorCode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Status codes of the wide ordered grouped field-sum core, as on its</span>
+<span class="sd">    ``status_error_code``."""</span>
+
+    <span class="n">CONFIG</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># a zero mask, a keep field past the count, or keep op 7</span>
+    <span class="n">CAPACITY</span> <span class="o">=</span> <span class="mi">3</span>  <span class="c1"># more groups passed the test than the core may emit</span></div>
+
+
+
+<div class="viewcode-block" id="KeptGroupCapacityError">
+<a class="viewcode-back" href="../../autoapi/dau_core/operators/index.html#dau_core.operators.KeptGroupCapacityError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">KeptGroupCapacityError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""More groups passed the test than ``max_groups``: the hardware reports</span>
+<span class="sd">    :attr:`KeptGroupErrorCode.CAPACITY` and the batch has no answer."""</span></div>
+
+
+
+<div class="viewcode-block" id="kept_grouped_field_sum_rows">
+<a class="viewcode-back" href="../../autoapi/dau_core/operators/index.html#dau_core.operators.kept_grouped_field_sum_rows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">kept_grouped_field_sum_rows</span><span class="p">(</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">field_mask</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">keep_field</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">keep_op</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">keep_constant</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">max_groups</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">GroupedFieldSumAggregate</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the wide ordered grouped field-sum core: the</span>
+<span class="sd">    groups of :func:`grouped_field_sum_rows`, of which only those passing</span>
+<span class="sd">    one test are emitted. The test compares the group's INT64 sum of field</span>
+<span class="sd">    ``keep_field`` (any of the four, selected by the mask or not), or its</span>
+<span class="sd">    row count when ``keep_field`` is :data:`GROUP_KEEP_COUNT`, with</span>
+<span class="sd">    ``keep_constant`` under the :class:`PredicateOp` ``keep_op``. A</span>
+<span class="sd">    ``keep_op`` of zero keeps every group. ``max_groups`` is the core's</span>
+<span class="sd">    MAX_GROUPS: a batch emitting more raises :class:`KeptGroupCapacityError`.</span>
+<span class="sd">    Rows are the batch's real rows; the wide lane's all-ones pad never</span>
+<span class="sd">    reaches this function."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">keep_field</span> <span class="o">&lt;=</span> <span class="n">GROUP_KEEP_COUNT</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"keep_field must name one of the four fields or the count"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">keep_op</span> <span class="ow">and</span> <span class="n">keep_op</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">PredicateOp</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"keep_op </span><span class="si">{</span><span class="n">keep_op</span><span class="si">}</span><span class="s2"> is not a predicate opcode"</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">grouped_field_sum_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">field_mask</span><span class="o">=</span><span class="n">field_mask</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">keep_op</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">keep_field</span> <span class="o">==</span> <span class="n">GROUP_KEEP_COUNT</span><span class="p">:</span>
+            <span class="n">tested</span> <span class="o">=</span> <span class="p">[</span><span class="n">group</span><span class="o">.</span><span class="n">count</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tested</span> <span class="o">=</span> <span class="p">[</span><span class="n">group</span><span class="o">.</span><span class="n">sums</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">grouped_field_sum_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">field_mask</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">keep_field</span><span class="p">)]</span>
+        <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">group</span> <span class="k">for</span> <span class="n">group</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">tested</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">_compare</span><span class="p">(</span><span class="n">PredicateOp</span><span class="p">(</span><span class="n">keep_op</span><span class="p">),</span> <span class="n">value</span><span class="p">,</span> <span class="n">keep_constant</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">max_groups</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_groups</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">KeptGroupCapacityError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span><span class="si">}</span><span class="s2"> groups pass the test; the core emits at most </span><span class="si">{</span><span class="n">max_groups</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">groups</span></div>
 
 
 
