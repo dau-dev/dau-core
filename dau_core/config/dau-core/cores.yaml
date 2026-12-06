@@ -4655,6 +4655,110 @@ wide-group-table-sum:
   unit_kind: aggregation
   success_close_out: true
 
+wide-grouped-field-sum-aggregation:
+  _target_: dau_core.cores.CoreDefinition
+  config_operators:
+    cfg_keep_op: dau_core.operators:PredicateOp
+  name: wide-grouped-field-sum-aggregation
+  kind: operator
+  module: dau_wide_grouped_field_sum_aggregation
+  source: dau_wide_grouped_field_sum_aggregation.sv
+  description: 'Wide-lane ordered grouped field sums: SLOTS whole quad rows per beat, one beat per cycle; consecutive
+    rows with equal keys form a group wherever the run falls across slots and beats, as in
+    grouped-field-sum-aggregation, and a group is emitted (key, the cfg_field_mask-selected INT64 sums, count) only if
+    its sum of field cfg_keep_field, or its row count, passes cfg_keep_op against cfg_keep_constant; cfg_keep_op 0
+    keeps every group. Pads are neither rows nor group boundaries.'
+  depends:
+  - predicate-pkg
+  golden: dau_core.operators:kept_grouped_field_sum_rows
+  bench: dau_core.tests.cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb
+  # Measured 2026-12-05 via dau-build task=tasks/build/synthesize-cores, at
+  # the slots a 128, 256 and 512-bit read feed and the packed front give. The
+  # prefix sum over the slots is what grows: eight slots cost 2.3 times four.
+  measured_from: 1:5c59573e6aa1099446aad2172f7422badfc15d54ac957129baf1143d23e2b302
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 1, FIELD_WIDTH: int32}
+      lut: 1897
+      ff: 2173
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.506
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 2, FIELD_WIDTH: int32}
+      lut: 2713
+      ff: 2964
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.388
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 4776
+      ff: 4579
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.439
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 4776
+      ff: 4579
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.772
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 11071
+      ff: 7891
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.02
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 11071
+      ff: 7891
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.353
+  count_port: group_count
+  contract_kind: wide-row-stream
+  record_words: 2
+  output_record_words_variable: true
+  output_record_words_max: 6
+  # Where few groups pass the test. A kept group stops the beats for the
+  # cycles its record takes to leave, so a test that keeps every group runs
+  # at the record stream's rate; which it is depends on the data and the
+  # test, which the planner sees.
+  ingest:
+    rows: 1
+    per_cycles: 1
+    scales_with_param: SLOTS
+  unit_kind: aggregation
+  success_close_out: true
+  parameters:
+    SLOTS:
+      default: 4
+      choices: [1, 2, 4, 8]
+    FIELD_WIDTH:
+      # the ELEMENT TYPE of the row's lanes, as on grouped-field-sum-aggregation
+      element_type: true
+      default: int32
+      minimum: 8
+      maximum: 32
+      # only int32 is MEASURED; the RTL elaborates the whole declared range
+      choices: [int32]
+
 wide-field-sum-aggregation:
   _target_: dau_core.cores.CoreDefinition
   name: wide-field-sum-aggregation

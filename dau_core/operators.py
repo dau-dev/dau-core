@@ -749,6 +749,36 @@ def grouped_field_sum_rows(rows: Iterable[tuple[int, int, int, int]], *, field_m
     return results
 
 
+GROUP_KEEP_COUNT = 4
+"""``keep_field`` value that tests a group's row count instead of a field sum."""
+
+
+def kept_grouped_field_sum_rows(
+    rows: Iterable[tuple[int, int, int, int]], *, field_mask: int, keep_field: int = 0, keep_op: int = 0, keep_constant: int = 0
+) -> list[GroupedFieldSumAggregate]:
+    """Golden semantics for the wide ordered grouped field-sum core: the
+    groups of :func:`grouped_field_sum_rows`, of which only those passing
+    one test are emitted. The test compares the group's INT64 sum of field
+    ``keep_field`` (any of the four, selected by the mask or not), or its
+    row count when ``keep_field`` is :data:`GROUP_KEEP_COUNT`, with
+    ``keep_constant`` under the :class:`PredicateOp` ``keep_op``. A
+    ``keep_op`` of zero keeps every group. Rows are the batch's real rows;
+    the wide lane's all-ones pad never reaches this function."""
+    if not 0 <= keep_field <= GROUP_KEEP_COUNT:
+        raise ValueError("keep_field must name one of the four fields or the count")
+    if keep_op and keep_op not in tuple(PredicateOp):
+        raise ValueError(f"keep_op {keep_op} is not a predicate opcode")
+    rows = list(rows)
+    groups = grouped_field_sum_rows(rows, field_mask=field_mask)
+    if not keep_op:
+        return groups
+    if keep_field == GROUP_KEEP_COUNT:
+        tested = [group.count for group in groups]
+    else:
+        tested = [group.sums[0] for group in grouped_field_sum_rows(rows, field_mask=1 << keep_field)]
+    return [group for group, value in zip(groups, tested, strict=True) if _compare(PredicateOp(keep_op), value, keep_constant)]
+
+
 def group_table_sum_rows(
     rows: Iterable[tuple[int, int, int, int]], *, field_mask: int, group_shift: int, group_bits: int
 ) -> list[GroupedFieldSumAggregate]:
