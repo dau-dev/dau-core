@@ -6,6 +6,7 @@ import pytest
 
 from dau_core.operators import (
     DEDUP_KEY_SPACE_MAX,
+    GROUP_KEEP_COUNT,
     KEYED_STATE_MAX_KEYS,
     SCRATCHPAD_MAX_WORDS,
     TOP_K_MAX,
@@ -18,6 +19,7 @@ from dau_core.operators import (
     GroupAggregate,
     GroupedFieldSumAggregate,
     JoinSource,
+    KeptGroupCapacityError,
     KeyedStateErrorCode,
     KeyedStateOp,
     MapConfig,
@@ -47,6 +49,7 @@ from dau_core.operators import (
     gather_records,
     grouped_aggregate_rows,
     grouped_field_sum_rows,
+    kept_grouped_field_sum_rows,
     keyed_state_scan,
     map_row_fields,
     map_rows,
@@ -593,6 +596,26 @@ def test_grouped_field_sum_reappearing_key_opens_a_new_group() -> None:
     result = grouped_field_sum_rows([(5, 10, 0, 0), (6, 20, 0, 0), (5, 30, 0, 0)], field_mask=0b0010)
     assert [group.key for group in result] == [5, 6, 5]
     assert [group.sums for group in result] == [(10,), (20,), (30,)]
+
+
+def test_kept_grouped_field_sum_emits_only_groups_passing_the_test() -> None:
+    rows = [(1, 10, 5, 0), (1, 10, 5, 0), (2, 1, 9, 0), (3, 30, 0, 0), (1, 2, 0, 0)]
+    every = grouped_field_sum_rows(rows, field_mask=0b0010)
+    assert kept_grouped_field_sum_rows(rows, field_mask=0b0010) == every
+    kept = kept_grouped_field_sum_rows(rows, field_mask=0b0010, keep_field=1, keep_op=PredicateOp.GE, keep_constant=20)
+    assert [(group.key, group.sums, group.count) for group in kept] == [(1, (20,), 2), (3, (30,), 1)]
+    # the tested field need not be one the record carries
+    kept = kept_grouped_field_sum_rows(rows, field_mask=0b0010, keep_field=2, keep_op=PredicateOp.GT, keep_constant=8)
+    assert [(group.key, group.sums) for group in kept] == [(1, (20,)), (2, (1,))]
+    kept = kept_grouped_field_sum_rows(rows, field_mask=0b0010, keep_field=GROUP_KEEP_COUNT, keep_op=PredicateOp.EQ, keep_constant=1)
+    assert [group.key for group in kept] == [2, 3, 1]
+    with pytest.raises(ValueError, match="keep_field"):
+        kept_grouped_field_sum_rows(rows, field_mask=0b0010, keep_field=5, keep_op=PredicateOp.GT)
+    with pytest.raises(ValueError, match="keep_op"):
+        kept_grouped_field_sum_rows(rows, field_mask=0b0010, keep_op=7)
+    assert len(kept_grouped_field_sum_rows(rows, field_mask=0b0010, max_groups=4)) == 4
+    with pytest.raises(KeptGroupCapacityError, match="at most 3"):
+        kept_grouped_field_sum_rows(rows, field_mask=0b0010, max_groups=3)
 
 
 def test_grouped_field_sum_int64_accumulation_and_masks() -> None:

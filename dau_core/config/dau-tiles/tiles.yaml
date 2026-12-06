@@ -295,6 +295,35 @@ group-sum:
       inputs: {value: {mask: cfg_field_mask}, group: {source: row-key}}
   result: one record per group with the key, a sum for each masked field and the row count; the host divides a mean
 
+group-sum-where:
+  _target_: dau_core.tiles.TileDefinition
+  name: group-sum-where
+  kind: grouped-aggregate
+  description: Per-group sums and counts over a table staged in group-key order, returning only the groups whose sum
+    compares true against a constant.
+  literals: [bound]
+  expressions:
+    - frame: frame.group_by("group").agg(pl.col("value").sum()).filter(pl.col("value") == pl.col("bound"))
+      config: {cfg_keep_op: EQ}
+    - frame: frame.group_by("group").agg(pl.col("value").sum()).filter(pl.col("value") != pl.col("bound"))
+      config: {cfg_keep_op: NE}
+    - frame: frame.group_by("group").agg(pl.col("value").sum()).filter(pl.col("value") < pl.col("bound"))
+      config: {cfg_keep_op: LT}
+    - frame: frame.group_by("group").agg(pl.col("value").sum()).filter(pl.col("value") <= pl.col("bound"))
+      config: {cfg_keep_op: LE}
+    - frame: frame.group_by("group").agg(pl.col("value").sum()).filter(pl.col("value") > pl.col("bound"))
+      config: {cfg_keep_op: GT}
+    - frame: frame.group_by("group").agg(pl.col("value").sum()).filter(pl.col("value") >= pl.col("bound"))
+      config: {cfg_keep_op: GE}
+  cores:
+    - core: wide-grouped-field-sum-aggregation
+      inputs:
+        value: {mask: cfg_field_mask}
+        group: {source: row-key}
+        bound: cfg_keep_constant
+      derived: {cfg_keep_field: the field whose sum is tested}
+  result: one record per group that passes with the key, a sum for each masked field and the row count
+
 group-sum-hashed:
   _target_: dau_core.tiles.TileDefinition
   name: group-sum-hashed

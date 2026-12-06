@@ -80,7 +80,7 @@ print(len(loaded_tiles()))
 ['row-map-alu', 'row-predicate-filter']
 {'row-map-alu': {'cfg_op': 'SUB'}, 'row-predicate-filter': {'cfg_constant0': 0, 'cfg_op0': 'LT'}}
 ('left', 'right')
-22
+23
 ```
 
 `contributed_tiles()` returns the tiles declared outside dau-core's own

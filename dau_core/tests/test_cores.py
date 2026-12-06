@@ -184,6 +184,7 @@ def test_every_selectable_operator_declares_its_ingest_rate() -> None:
         "wide-row-map-alu",
         "wide-field-sum-aggregation",
         "wide-group-table-sum",
+        "wide-grouped-field-sum-aggregation",
         "wide-streaming-top-k",
         "record-gearbox",
     }
@@ -455,6 +456,7 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "time-bucket-key",
         "wide-field-sum-aggregation",
         "wide-group-table-sum",
+        "wide-grouped-field-sum-aggregation",
         "wide-row-map-alu",
         "wide-row-predicate-filter",
         "wide-streaming-top-k",
