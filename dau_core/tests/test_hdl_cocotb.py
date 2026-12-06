@@ -822,14 +822,14 @@ def test_wide_group_table_sum_runs_real_cocotb_against_systemverilog(tmp_path: P
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-@pytest.mark.parametrize("slots", [1, 2, 4, 8])
-def test_wide_grouped_field_sum_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: Path, slots: int) -> None:
+@pytest.mark.parametrize(("slots", "max_groups"), [(1, 1024), (2, 1024), (4, 1024), (8, 1024), (4, 300)])
+def test_wide_grouped_field_sum_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: Path, slots: int, max_groups: int) -> None:
     _run_cocotb_verilator(
         sources=(DAU_HDL_INCLUDE_DIR / "dau_predicate_pkg.sv", DAU_HDL_INCLUDE_DIR / "dau_wide_grouped_field_sum_aggregation.sv"),
         hdl_toplevel="dau_wide_grouped_field_sum_aggregation",
         test_module=f"{_COCOTB_BENCH_PREFIX}.dau_wide_grouped_field_sum_aggregation_tb",
         tmp_path=tmp_path,
-        parameters={"SLOTS": slots},
+        parameters={"SLOTS": slots, "MAX_GROUPS": max_groups},
     )
 
 

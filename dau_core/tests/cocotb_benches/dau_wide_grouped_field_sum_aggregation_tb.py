@@ -205,6 +205,29 @@ async def backpressured_records_drain_stably(dut):
 
 
 @cocotb.test()
+async def one_group_past_the_cap_invalidates_the_batch(dut):
+    await _start(dut)
+    cap = int(dut.MAX_GROUPS.value)
+    slots = _slots(dut)
+    exact = [(key, 1, 0, 0) for key in range(cap)]
+    # the group past the cap closes mid-batch, with beats still to drain,
+    # and as the batch's last group
+    for rows in (exact + [(cap, 1, 0, 0)] * 2 + [(cap + 1, 1, 0, 0)] * (5 * slots), exact + [(cap, 1, 0, 0)]):
+        _configure(dut, field_mask=0b0010)
+        dut.output_ready.value = 1
+        # the error waits for the batch's last beat, so the beats go first
+        await _send_beats(dut, _beats(rows, slots))
+        await _expect_status(dut, error=True, code=3)
+        dut.output_ready.value = 0
+    # a test that keeps fewer is not held to the rows' group count
+    keep = (0, PredicateOp.LT, 5)
+    over = exact + [(cap, 1, 0, 0)] * 3
+    assert await _run(dut, over, field_mask=0b0010, keep=keep) == _golden_words(over, field_mask=0b0010, keep=keep)
+    # exactly the cap is an answer
+    assert await _run(dut, exact, field_mask=0b0010) == _golden_words(exact, field_mask=0b0010)
+
+
+@cocotb.test()
 async def a_bad_configuration_drains_and_reports_config_error(dut):
     await _start(dut)
     rows = [(1, 2, 3, 4)] * (3 * _slots(dut))

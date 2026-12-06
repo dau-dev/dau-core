@@ -31,6 +31,12 @@
 // rows are all pads) emits no record and closes out successfully.
 // group_count reports the records emitted by the last completed batch.
 //
+// A batch emits at most MAX_GROUPS records, which is what lets a host size
+// the memory the records are written to before the job runs. A group that
+// passes the test after MAX_GROUPS others invalidates the batch: the rest of
+// it is drained and ERR_CAPACITY reported, and the records already emitted
+// must be discarded.
+//
 // The configuration latches at the first beat. A zero mask, a
 // cfg_keep_field above 4 or a cfg_keep_op of 7 is an unconfigured core: the
 // batch is drained and ERR_CONFIG reported.
@@ -47,6 +53,7 @@
 // and the kept ones are then taken out in slot order.
 module dau_wide_grouped_field_sum_aggregation #(
     parameter int SLOTS = 4,  // quad rows per beat: 1, 2, 4, or 8
+    parameter int MAX_GROUPS = 1024,  // the most records one batch may emit
     // The ELEMENT TYPE of one field, as encoded by types.svh. A slot stays a
     // 128-bit row (the wide lane's transport unit, and what the PAD is a
     // value of), and field i is its i-th FIELD_BITS lane. The sums are INT64
@@ -77,6 +84,7 @@ module dau_wide_grouped_field_sum_aggregation #(
     import dau_predicate_pkg::*;
 
     localparam logic [7:0] ERR_CONFIG = 8'd1;
+    localparam logic [7:0] ERR_CAPACITY = 8'd3;
 
     localparam int ROW_BITS = 128;  // one slot, the wide lane's transport unit
     localparam int FIELDS   = 4;
@@ -90,6 +98,9 @@ module dau_wide_grouped_field_sum_aggregation #(
 
     if (!(SLOTS == 1 || SLOTS == 2 || SLOTS == 4 || SLOTS == 8)) begin : g_bad_slots
         $error("SLOTS must be 1, 2, 4, or 8");
+    end
+    if (MAX_GROUPS < 1) begin : g_bad_max_groups
+        $error("MAX_GROUPS must be at least 1");
     end
     // the record bounds the element from above: a sum word is 64 bits
     if (FIELD_BITS < 8 || FIELD_BITS > 32 || (ROW_BITS % FIELD_BITS) != 0) begin : g_field_width_check
@@ -110,7 +121,7 @@ module dau_wide_grouped_field_sum_aggregation #(
         STATE_EMIT,     // stream the waiting record
         STATE_FINAL,    // the batch has ended: close the last group
         STATE_CLOSE,    // the last word has left: raise the close-out
-        STATE_DISCARD,  // bad config: consume the batch to input_last
+        STATE_DISCARD,  // the batch is invalid: consume it to input_last
         STATE_STATUS    // hold the close-out until accepted
     } state_t;
 
@@ -187,6 +198,8 @@ module dau_wide_grouped_field_sum_aggregation #(
     logic                         emit_last;
     logic                         final_taken;
     logic [63:0]                  kept_groups;
+    logic                         full;
+    logic [7:0]                   discard_code;
 
     logic input_fire;
     logic output_fire;
@@ -203,6 +216,7 @@ module dau_wide_grouped_field_sum_aggregation #(
     assign input_ready = ((advance && !closing) || state == STATE_DISCARD) && !status_valid;
     assign first_beat = !batch_open;
     assign bad_config = (cfg_field_mask == 4'd0) || (cfg_keep_field > KEEP_COUNT) || (cfg_keep_op == 3'd7);
+    assign full = kept_groups == 64'(MAX_GROUPS);
 
     // stage 2: the row before each row, and whether the key changed
     logic [SLOTS-1:0]             in_row;
@@ -442,6 +456,7 @@ module dau_wide_grouped_field_sum_aggregation #(
                             if (input_last) begin
                                 raise_error(ERR_CONFIG);
                             end else begin
+                                discard_code <= ERR_CONFIG;
                                 state <= STATE_DISCARD;
                             end
                         end else begin
@@ -449,7 +464,16 @@ module dau_wide_grouped_field_sum_aggregation #(
                         end
                     end
                     if (s5_pending != '0) begin
-                        if (held_valid) begin
+                        if (full) begin
+                            // one group too many: no beat is taken while a
+                            // kept group waits, so the batch's end is known
+                            if (closing) begin
+                                raise_error(ERR_CAPACITY);
+                            end else begin
+                                discard_code <= ERR_CAPACITY;
+                                state <= STATE_DISCARD;
+                            end
+                        end else if (held_valid) begin
                             // the waiting record is not the last: send it on
                             start_emit(1'b0, STATE_RUN);
                         end else begin
@@ -484,7 +508,9 @@ module dau_wide_grouped_field_sum_aggregation #(
                     end
                 end
                 STATE_FINAL: begin
-                    if (final_keep) begin
+                    if (final_keep && full) begin
+                        raise_error(ERR_CAPACITY);
+                    end else if (final_keep) begin
                         if (held_valid) begin
                             start_emit(1'b0, STATE_FINAL);
                         end else begin
@@ -510,7 +536,7 @@ module dau_wide_grouped_field_sum_aggregation #(
                 end
                 STATE_DISCARD: begin
                     if (input_fire && input_last) begin
-                        raise_error(ERR_CONFIG);
+                        raise_error(discard_code);
                     end
                 end
                 STATE_STATUS: begin
@@ -591,6 +617,7 @@ module dau_wide_grouped_field_sum_aggregation #(
             active_keep_field <= 3'd0;
             active_keep_op <= 3'd0;
             active_keep_constant <= 64'sd0;
+            discard_code <= ERR_CONFIG;
             group_key <= '0;
             output_data <= 64'd0;
             group_count <= 64'd0;

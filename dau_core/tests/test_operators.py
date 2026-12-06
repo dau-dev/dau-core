@@ -19,6 +19,7 @@ from dau_core.operators import (
     GroupAggregate,
     GroupedFieldSumAggregate,
     JoinSource,
+    KeptGroupCapacityError,
     KeyedStateErrorCode,
     KeyedStateOp,
     MapConfig,
@@ -612,6 +613,9 @@ def test_kept_grouped_field_sum_emits_only_groups_passing_the_test() -> None:
         kept_grouped_field_sum_rows(rows, field_mask=0b0010, keep_field=5, keep_op=PredicateOp.GT)
     with pytest.raises(ValueError, match="keep_op"):
         kept_grouped_field_sum_rows(rows, field_mask=0b0010, keep_op=7)
+    assert len(kept_grouped_field_sum_rows(rows, field_mask=0b0010, max_groups=4)) == 4
+    with pytest.raises(KeptGroupCapacityError, match="at most 3"):
+        kept_grouped_field_sum_rows(rows, field_mask=0b0010, max_groups=3)
 
 
 def test_grouped_field_sum_int64_accumulation_and_masks() -> None:
