@@ -719,6 +719,19 @@ def test_wide_row_predicate_filter_runs_real_cocotb_against_systemverilog(tmp_pa
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 @pytest.mark.parametrize("slots", [1, 2, 4, 8])
+@pytest.mark.parametrize("pipeline_depth", [1, 3])
+def test_wide_row_predicate_select_runs_real_cocotb_against_systemverilog(tmp_path: Path, slots: int, pipeline_depth: int) -> None:
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_predicate_pkg.sv", DAU_HDL_INCLUDE_DIR / "dau_wide_row_predicate_select.sv"),
+        hdl_toplevel="dau_wide_row_predicate_select",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_wide_row_predicate_select_tb",
+        tmp_path=tmp_path,
+        parameters={"SLOTS": slots, "PIPELINE_DEPTH": pipeline_depth},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize("slots", [1, 2, 4, 8])
 @pytest.mark.parametrize("pipeline_depth", [1, 2, 3, 4])
 def test_wide_row_map_alu_runs_real_cocotb_against_systemverilog(tmp_path: Path, slots: int, pipeline_depth: int) -> None:
     _run_cocotb_verilator(

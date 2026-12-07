@@ -59,6 +59,7 @@ from dau_core.operators import (
     merge_sorted_row_runs,
     pack_splitters,
     scratchpad_scan,
+    select_rows_by_predicate,
     sessionize_scan,
     sort_rows_in_runs,
     streaming_top_k,
@@ -596,6 +597,14 @@ def test_grouped_field_sum_reappearing_key_opens_a_new_group() -> None:
     result = grouped_field_sum_rows([(5, 10, 0, 0), (6, 20, 0, 0), (5, 30, 0, 0)], field_mask=0b0010)
     assert [group.key for group in result] == [5, 6, 5]
     assert [group.sums for group in result] == [(10,), (20,), (30,)]
+
+
+def test_select_rows_by_predicate_rewrites_one_field_of_every_row() -> None:
+    late = RowPredicateConfig(term0=RowPredicateTerm(field=RowField.AUX0, op=PredicateOp.LT, constant=0))
+    rows = [(1, 2, -5, 4), (1, 2, 5, 4), (9, 9, 0, 9)]
+    assert select_rows_by_predicate(rows, late, dst=RowField.AUX0, true_value=1, false_value=0) == [(1, 2, 1, 4), (1, 2, 0, 4), (9, 9, 0, 9)]
+    # any field may be the destination, and the values wrap to int32
+    assert select_rows_by_predicate(rows, late, dst=RowField.KEY, true_value=-7, false_value=1 << 32) == [(-7, 2, -5, 4), (0, 2, 5, 4), (0, 9, 0, 9)]
 
 
 def test_kept_grouped_field_sum_emits_only_groups_passing_the_test() -> None:
