@@ -4775,85 +4775,85 @@ wide-grouped-field-sum-aggregation:
   - predicate-pkg
   golden: dau_core.operators:kept_grouped_field_sum_rows
   bench: dau_core.tests.cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb
-  # Measured 2026-12-05 via dau-build task=tasks/build/synthesize-cores, at
+  # Measured 2026-12-07 via dau-build task=tasks/build/synthesize-cores, at
   # the slots a 128, 256 and 512-bit read feed and the packed front give. The
-  # prefix sum over the slots is what grows: eight slots cost 2.3 times four.
-  measured_from: 1:74f82f060f7f1df358ad2d84b6a7ef3097c4c7df004ced8cadebe2dd3f8ae4cc
+  # prefix sum over the slots is what grows: eight slots cost 2.1 times four.
+  measured_from: 1:31d3c5caa67767ae5c18b6e66bfecc46645390197bf704c6b67afaa417347517
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 1, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 2088
-      ff: 2172
+      lut: 2163
+      ff: 2175
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.111
+      wns_ns: 0.944
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 2, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 2720
-      ff: 2961
+      lut: 2788
+      ff: 2963
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 0.497
+      wns_ns: 0.516
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 4, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 4979
-      ff: 4572
+      lut: 5038
+      ff: 4577
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.274
+      wns_ns: 1.269
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 4786
-      ff: 4572
+      lut: 4845
+      ff: 4577
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.607
+      wns_ns: 2.602
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 10524
-      ff: 7897
+      lut: 10398
+      ff: 7885
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.785
+      wns_ns: 1.464
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 10524
-      ff: 7897
+      lut: 10200
+      ff: 7885
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.118
-    # MAX_GROUPS 16,384, measured 2026-12-06: the cap is one comparison, and
-    # the numbers are those of 1,024
+      wns_ns: 2.793
+    # MAX_GROUPS 16,384: the cap is one comparison, and the numbers are
+    # those of 1,024
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
-      lut: 10524
-      ff: 7897
+      lut: 10398
+      ff: 7885
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.785
+      wns_ns: 1.464
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
-      lut: 10524
-      ff: 7897
+      lut: 10200
+      ff: 7885
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.118
+      wns_ns: 2.793
   count_port: group_count
   contract_kind: wide-row-stream
   record_words: 2

@@ -10,6 +10,7 @@ from __future__ import annotations
 import random
 
 import cocotb
+from cocotb.utils import get_sim_time
 
 from dau_core.operators import GROUP_KEEP_COUNT, PredicateOp, kept_grouped_field_sum_rows
 from dau_core.tests.cocotb_benches.dau_field_sum_aggregation_tb import _collect_output, _expect_status, _start
@@ -202,6 +203,20 @@ async def backpressured_records_drain_stably(dut):
     for keep in ((0, 0, 0), (1, PredicateOp.GT, 20)):
         expected = _golden_words(rows, field_mask=0b1110, keep=keep)
         assert await _run(dut, rows, field_mask=0b1110, keep=keep, ready_pattern=(1, 0, 0, 1, 0)) == expected
+
+
+@cocotb.test()
+async def a_sum_the_mask_leaves_out_costs_no_cycle(dut):
+    await _start(dut)
+    groups = 100
+    rows = [(key, 1, 2, 3) for key in range(groups)]
+    cycles = {}
+    for mask in (0b0010, 0b1111):
+        started = get_sim_time("ns")
+        assert await _run(dut, rows, field_mask=mask) == _golden_words(rows, field_mask=mask)
+        cycles[mask] = (get_sim_time("ns") - started) / 10
+    # three words fewer a record
+    assert cycles[0b1111] - cycles[0b0010] >= 3 * (groups - 1), cycles
 
 
 @cocotb.test()

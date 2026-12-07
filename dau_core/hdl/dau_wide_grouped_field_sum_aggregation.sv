@@ -21,7 +21,7 @@
 // group. dau_core.operators.kept_grouped_field_sum_rows is the golden.
 //
 // A beat costs one cycle, and each kept group costs the cycles its record
-// takes to leave, during which no beat is accepted. Where few groups pass
+// takes to leave (a cycle a word), during which no beat is accepted. Where few groups pass
 // the core sustains SLOTS rows per cycle; where every group passes the rate
 // is the record stream's.
 //
@@ -490,14 +490,12 @@ module dau_wide_grouped_field_sum_aggregation #(
                             output_valid <= 1'b1;
                             output_data <= 64'(held_key);
                             output_last <= 1'b0;
-                            emit_word <= 3'd1;
+                            emit_word <= word_after(3'd0);
                         end else if (emit_word < 3'd5) begin
-                            if (active_mask[emit_word[1:0] - 2'd1]) begin
-                                output_valid <= 1'b1;
-                                output_data <= unsigned'(held_sum[emit_word[1:0] - 2'd1]);
-                                output_last <= 1'b0;
-                            end
-                            emit_word <= emit_word + 3'd1;
+                            output_valid <= 1'b1;
+                            output_data <= unsigned'(held_sum[emit_word[1:0] - 2'd1]);
+                            output_last <= 1'b0;
+                            emit_word <= word_after(emit_word);
                         end else begin
                             output_valid <= 1'b1;
                             output_data <= held_rows;
@@ -548,6 +546,15 @@ module dau_wide_grouped_field_sum_aggregation #(
             endcase
         end
     end
+
+    // the next word of the record after `word`: the next field sum the mask
+    // selects, or the count. A sum the mask leaves out costs no cycle
+    function automatic logic [2:0] word_after(input logic [2:0] word);
+        word_after = 3'd5;
+        for (int field = FIELDS - 1; field >= 0; field--) begin
+            if (active_mask[field] && 3'(field + 1) > word) word_after = 3'(field + 1);
+        end
+    endfunction
 
     task automatic hold(
         input logic signed [FIELD_BITS-1:0] key,
