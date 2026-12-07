@@ -4058,6 +4058,25 @@ stream-broadcast:
       dsp: 0
       timing: met
       wns_ns: 5.855
+    # the eight-slot fan-out beat
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {DATA_WIDTH: 1024}
+      lut: 5
+      ff: 2
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.855
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 1024}
+      lut: 5
+      ff: 2
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 7.188
 
 axi-random-probe:
   _target_: dau_core.cores.CoreDefinition
@@ -4731,6 +4750,25 @@ wide-group-table-sum:
       params: {SLOTS: 4, GROUP_BITS: 6}
       lut: 5655
       ff: 1745
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.556
+    # eight slots, measured 2026-12-07: a bank a slot, so twice four
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, GROUP_BITS: 6}
+      lut: 11109
+      ff: 2937
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.223
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, GROUP_BITS: 6}
+      lut: 11109
+      ff: 2937
       bram36: 0.0
       dsp: 0
       timing: met
