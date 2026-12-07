@@ -4834,6 +4834,26 @@ wide-grouped-field-sum-aggregation:
       dsp: 0
       timing: met
       wns_ns: 3.118
+    # MAX_GROUPS 16,384, measured 2026-12-06: the cap is one comparison, and
+    # the numbers are those of 1,024
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
+      lut: 10524
+      ff: 7897
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.785
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
+      lut: 10524
+      ff: 7897
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.118
   count_port: group_count
   contract_kind: wide-row-stream
   record_words: 2
