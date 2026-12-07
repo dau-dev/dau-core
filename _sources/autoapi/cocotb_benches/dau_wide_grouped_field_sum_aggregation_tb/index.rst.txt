@@ -35,6 +35,7 @@ Functions
    cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.an_all_pad_batch_emits_no_record
    cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.a_batch_starts_with_no_group_open
    cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.backpressured_records_drain_stably
+   cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.a_sum_the_mask_leaves_out_costs_no_cycle
    cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.one_group_past_the_cap_invalidates_the_batch
    cocotb_benches.dau_wide_grouped_field_sum_aggregation_tb.a_bad_configuration_drains_and_reports_config_error
 
@@ -101,6 +102,10 @@ Module Contents
 
 
 .. py:function:: backpressured_records_drain_stably(dut)
+   :async:
+
+
+.. py:function:: a_sum_the_mask_leaves_out_costs_no_cycle(dut)
    :async:
 
 
