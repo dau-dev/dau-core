@@ -86,6 +86,7 @@ Functions
    test_operators.test_grouped_field_sum_groups_consecutive_equal_keys
    test_operators.test_grouped_field_sum_record_words_carry_key_sums_count
    test_operators.test_grouped_field_sum_reappearing_key_opens_a_new_group
+   test_operators.test_select_rows_by_predicate_rewrites_one_field_of_every_row
    test_operators.test_kept_grouped_field_sum_emits_only_groups_passing_the_test
    test_operators.test_grouped_field_sum_int64_accumulation_and_masks
    test_operators.test_grouped_field_sum_empty_and_mask_validation
@@ -314,6 +315,8 @@ Module Contents
 .. py:function:: test_grouped_field_sum_record_words_carry_key_sums_count() -> None
 
 .. py:function:: test_grouped_field_sum_reappearing_key_opens_a_new_group() -> None
+
+.. py:function:: test_select_rows_by_predicate_rewrites_one_field_of_every_row() -> None
 
 .. py:function:: test_kept_grouped_field_sum_emits_only_groups_passing_the_test() -> None
 

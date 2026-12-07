@@ -676,6 +676,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_wide_row_predicate_select_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_wide_row_predicate_select_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_wide_streaming_top_k_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_streaming_top_k_tb</span>
     </a>
@@ -1085,6 +1090,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.operators.filter_rows_by_predicate">filter_rows_by_predicate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.operators.select_rows_by_predicate">select_rows_by_predicate()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.operators.RowMapConfig">RowMapConfig</a>
@@ -2120,148 +2128,151 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.filter_rows_by_predicate" title="dau_core.operators.filter_rows_by_predicate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filter_rows_by_predicate</span></code></a>(rows, config) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the row predicate filter core: whole</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._quad" title="dau_core.operators._quad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_quad</span></code></a>(values) → tuple[int, int, int, int]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.select_rows_by_predicate" title="dau_core.operators.select_rows_by_predicate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_rows_by_predicate</span></code></a>(rows, config, *, dst, ...) → list[tuple[int, int, int, int]]</p></td>
+<td><p>Golden semantics for the wide predicate select core: every row comes</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._quad" title="dau_core.operators._quad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_quad</span></code></a>(values) → tuple[int, int, int, int]</p></td>
 <td><p>Four ints as the quad-row tuple, from any four-element iterable.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.map_row_fields" title="dau_core.operators.map_row_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">map_row_fields</span></code></a>(rows, config) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.map_row_fields" title="dau_core.operators.map_row_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">map_row_fields</span></code></a>(rows, config) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the row map/ALU core: the configured destination</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.fixed_point_sqrt" title="dau_core.operators.fixed_point_sqrt"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fixed_point_sqrt</span></code></a>(value, *[, fractional_bits]) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.fixed_point_sqrt" title="dau_core.operators.fixed_point_sqrt"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fixed_point_sqrt</span></code></a>(value, *[, fractional_bits]) → int</p></td>
 <td><p>Square root of a Q``(32-f)``.``f`` fixed-point value, EXACTLY.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.sqrt_row_fields" title="dau_core.operators.sqrt_row_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sqrt_row_fields</span></code></a>(rows, config) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.sqrt_row_fields" title="dau_core.operators.sqrt_row_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sqrt_row_fields</span></code></a>(rows, config) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the fixed-point sqrt core: the destination field</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.format_datetime" title="dau_core.operators.format_datetime"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_datetime</span></code></a>(epoch_seconds) → str</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.format_datetime" title="dau_core.operators.format_datetime"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_datetime</span></code></a>(epoch_seconds) → str</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">epoch_seconds</span></code> rendered as <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS</span></code>, in UTC.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.format_datetime_rows" title="dau_core.operators.format_datetime_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_datetime_rows</span></code></a>(rows) → list[str]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.format_datetime_rows" title="dau_core.operators.format_datetime_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_datetime_rows</span></code></a>(rows) → list[str]</p></td>
 <td><p>Golden semantics for the datetime formatter core: one int64 epoch-second</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.fixed_point_divide" title="dau_core.operators.fixed_point_divide"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fixed_point_divide</span></code></a>(numerator, denominator, *[, ...]) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.fixed_point_divide" title="dau_core.operators.fixed_point_divide"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fixed_point_divide</span></code></a>(numerator, denominator, *[, ...]) → int</p></td>
 <td><p>Quotient of two Q``(32-f)``.``f`` fixed-point values, EXACTLY.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.divide_row_fields" title="dau_core.operators.divide_row_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">divide_row_fields</span></code></a>(rows, config) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.divide_row_fields" title="dau_core.operators.divide_row_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">divide_row_fields</span></code></a>(rows, config) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the fixed-point divide core: the destination field</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.unpack_rows" title="dau_core.operators.unpack_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unpack_rows</span></code></a>(rows[, field_specs, bypass]) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.unpack_rows" title="dau_core.operators.unpack_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unpack_rows</span></code></a>(rows[, field_specs, bypass]) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the row-unpack front-end feed core.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._signed_int64" title="dau_core.operators._signed_int64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_signed_int64</span></code></a>(word) → int</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._signed_int64" title="dau_core.operators._signed_int64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_signed_int64</span></code></a>(word) → int</p></td>
 <td><p>Two's-complement read of one unsigned stream word.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.field_sum_rows" title="dau_core.operators.field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">field_sum_rows</span></code></a>(rows, *, field_mask) → FieldSumAggregate</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.field_sum_rows" title="dau_core.operators.field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">field_sum_rows</span></code></a>(rows, *, field_mask) → FieldSumAggregate</p></td>
 <td><p>Golden semantics for the batch field-sum aggregation core: one pass</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.grouped_field_sum_rows" title="dau_core.operators.grouped_field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_sum_rows</span></code></a>(rows, *, field_mask) → list[GroupedFieldSumAggregate]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.grouped_field_sum_rows" title="dau_core.operators.grouped_field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_sum_rows</span></code></a>(rows, *, field_mask) → list[GroupedFieldSumAggregate]</p></td>
 <td><p>Golden semantics for the ordered grouped field-sum aggregation core</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.kept_grouped_field_sum_rows" title="dau_core.operators.kept_grouped_field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kept_grouped_field_sum_rows</span></code></a>(rows, *, field_mask[, ...]) → list[GroupedFieldSumAggregate]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.kept_grouped_field_sum_rows" title="dau_core.operators.kept_grouped_field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kept_grouped_field_sum_rows</span></code></a>(rows, *, field_mask[, ...]) → list[GroupedFieldSumAggregate]</p></td>
 <td><p>Golden semantics for the wide ordered grouped field-sum core: the</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.group_table_sum_rows" title="dau_core.operators.group_table_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_table_sum_rows</span></code></a>(rows, *, field_mask, group_shift, ...) → list[GroupedFieldSumAggregate]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.group_table_sum_rows" title="dau_core.operators.group_table_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_table_sum_rows</span></code></a>(rows, *, field_mask, group_shift, ...) → list[GroupedFieldSumAggregate]</p></td>
 <td><p>Golden semantics for the wide group-table sum core: each row's group is</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.filter_rows_by_membership" title="dau_core.operators.filter_rows_by_membership"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filter_rows_by_membership</span></code></a>(rows, build_set, *, mode) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.filter_rows_by_membership" title="dau_core.operators.filter_rows_by_membership"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filter_rows_by_membership</span></code></a>(rows, build_set, *, mode) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the key-set membership filter core (probe phase):</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.count_distinct_rows" title="dau_core.operators.count_distinct_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">count_distinct_rows</span></code></a>(rows, *, key_space[, seen]) → DistinctCount</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.count_distinct_rows" title="dau_core.operators.count_distinct_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">count_distinct_rows</span></code></a>(rows, *, key_space[, seen]) → DistinctCount</p></td>
 <td><p>Golden semantics for the streaming insert-on-probe dedup core: one pass</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.keyed_asof_join_rows" title="dau_core.operators.keyed_asof_join_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keyed_asof_join_rows</span></code></a>(records, *[, tolerance]) → list[tuple[int, int, int, int, int, int]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.keyed_asof_join_rows" title="dau_core.operators.keyed_asof_join_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keyed_asof_join_rows</span></code></a>(records, *[, tolerance]) → list[tuple[int, int, int, int, int, int]]</p></td>
 <td><p>Golden semantics for the generic keyed backward as-of join core: one</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.broadcast_hash_join_rows" title="dau_core.operators.broadcast_hash_join_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">broadcast_hash_join_rows</span></code></a>(build_rows, probe_rows, *, ...) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.broadcast_hash_join_rows" title="dau_core.operators.broadcast_hash_join_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">broadcast_hash_join_rows</span></code></a>(build_rows, probe_rows, *, ...) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the broadcast hash join core (the join tier's</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.filter_bar_rows_by_key" title="dau_core.operators.filter_bar_rows_by_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filter_bar_rows_by_key</span></code></a>(rows, *, key_mask, key_match) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.filter_bar_rows_by_key" title="dau_core.operators.filter_bar_rows_by_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filter_bar_rows_by_key</span></code></a>(rows, *, key_mask, key_match) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the pair-row key partition filter: whole</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.range_partition_bar_rows" title="dau_core.operators.range_partition_bar_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">range_partition_bar_rows</span></code></a>(rows, *, splitters) → list[list[tuple[int, int, int, int]]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.range_partition_bar_rows" title="dau_core.operators.range_partition_bar_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">range_partition_bar_rows</span></code></a>(rows, *, splitters) → list[list[tuple[int, int, int, int]]]</p></td>
 <td><p>Golden semantics for the range partitioner: route each</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.gearbox_records" title="dau_core.operators.gearbox_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gearbox_records</span></code></a>(words, *, record_words, record_count) → list[tuple[int, ...]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.gearbox_records" title="dau_core.operators.gearbox_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gearbox_records</span></code></a>(words, *, record_words, record_count) → list[tuple[int, ...]]</p></td>
 <td><p>Golden semantics for the record gearbox: a pure REFRAMING.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._dispatch_dest" title="dau_core.operators._dispatch_dest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_dispatch_dest</span></code></a>(key_u32, *, num_partitions, mode) → int | None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._dispatch_dest" title="dau_core.operators._dispatch_dest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_dispatch_dest</span></code></a>(key_u32, *, num_partitions, mode) → int | None</p></td>
 <td><p>The partition a key routes to, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the router drops the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._check_dispatch_partitions" title="dau_core.operators._check_dispatch_partitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_check_dispatch_partitions</span></code></a>(num_partitions, mode) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._check_dispatch_partitions" title="dau_core.operators._check_dispatch_partitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_check_dispatch_partitions</span></code></a>(num_partitions, mode) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.mask_dispatch_records" title="dau_core.operators.mask_dispatch_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask_dispatch_records</span></code></a>(records, *, num_partitions[, mode]) → list[list[tuple[int, ...]]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.mask_dispatch_records" title="dau_core.operators.mask_dispatch_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask_dispatch_records</span></code></a>(records, *, num_partitions[, mode]) → list[list[tuple[int, ...]]]</p></td>
 <td><p>Golden semantics for the key-mask dispatcher over N-WORD records.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.mask_dispatch_rows" title="dau_core.operators.mask_dispatch_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask_dispatch_rows</span></code></a>(rows, *, num_partitions[, mode]) → list[list[tuple[int, int, int, int]]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.mask_dispatch_rows" title="dau_core.operators.mask_dispatch_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask_dispatch_rows</span></code></a>(rows, *, num_partitions[, mode]) → list[list[tuple[int, int, int, int]]]</p></td>
 <td><p>Golden semantics for the key-mask dispatcher: route each</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.stride_distribute_rows" title="dau_core.operators.stride_distribute_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stride_distribute_rows</span></code></a>(rows, *, rows_per_beat, ...) → tuple[list[tuple[int, int, int, int]], ...]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.stride_distribute_rows" title="dau_core.operators.stride_distribute_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stride_distribute_rows</span></code></a>(rows, *, rows_per_beat, ...) → tuple[list[tuple[int, int, int, int]], ...]</p></td>
 <td><p>Route packed rows by static slot position and per-slot round robin.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.pack_splitters" title="dau_core.operators.pack_splitters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pack_splitters</span></code></a>(values) → str</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.pack_splitters" title="dau_core.operators.pack_splitters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pack_splitters</span></code></a>(values) → str</p></td>
 <td><p>Pack range-partitioner splitter constants into the <code class="docutils literal notranslate"><span class="pre">cfg_splitters</span></code> SV</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.sort_bar_rows_by_key" title="dau_core.operators.sort_bar_rows_by_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort_bar_rows_by_key</span></code></a>(rows) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.sort_bar_rows_by_key" title="dau_core.operators.sort_bar_rows_by_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort_bar_rows_by_key</span></code></a>(rows) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the batch bitonic sorter: rows ascending by the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.sort_rows_in_runs" title="dau_core.operators.sort_rows_in_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort_rows_in_runs</span></code></a>(rows, *, capacity) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.sort_rows_in_runs" title="dau_core.operators.sort_rows_in_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort_rows_in_runs</span></code></a>(rows, *, capacity) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the streaming merge sorter: the rows, in arrival</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.merge_sorted_row_runs" title="dau_core.operators.merge_sorted_row_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge_sorted_row_runs</span></code></a>(runs) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.merge_sorted_row_runs" title="dau_core.operators.merge_sorted_row_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge_sorted_row_runs</span></code></a>(runs) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the run merge tree: every row of <code class="docutils literal notranslate"><span class="pre">runs</span></code>, each</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.streaming_top_k" title="dau_core.operators.streaming_top_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">streaming_top_k</span></code></a>(rows, *, k) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.streaming_top_k" title="dau_core.operators.streaming_top_k"><code class="xref py py-obj docutils literal notranslate"><span class="pre">streaming_top_k</span></code></a>(rows, *, k) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the streaming top-k heap core: in one pass keep the</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.time_bucket_key_rows" title="dau_core.operators.time_bucket_key_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_bucket_key_rows</span></code></a>(rows, *, bucket_shift, bucket_bits) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.time_bucket_key_rows" title="dau_core.operators.time_bucket_key_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_bucket_key_rows</span></code></a>(rows, *, bucket_shift, bucket_bits) → list[tuple[int, int, int, int]]</p></td>
 <td><p>Golden semantics for the generic time-bucket key core: rewrite each row's</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.gather_records" title="dau_core.operators.gather_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gather_records</span></code></a>(words, *, in_words, out_words, selectors) → list[int]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.gather_records" title="dau_core.operators.gather_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gather_records</span></code></a>(words, *, in_words, out_words, selectors) → list[int]</p></td>
 <td><p>Gather 32-bit halves from fixed-width records into new records.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.grouped_field_aggregate_rows" title="dau_core.operators.grouped_field_aggregate_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_aggregate_rows</span></code></a>(rows) → list[GroupedFieldAggregate]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.grouped_field_aggregate_rows" title="dau_core.operators.grouped_field_aggregate_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_aggregate_rows</span></code></a>(rows) → list[GroupedFieldAggregate]</p></td>
 <td><p>Golden semantics for the generic multi-field grouped aggregator (ordered</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.bars_from_field_aggregate" title="dau_core.operators.bars_from_field_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bars_from_field_aggregate</span></code></a>(groups) → list[BarAggregate]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.bars_from_field_aggregate" title="dau_core.operators.bars_from_field_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bars_from_field_aggregate</span></code></a>(groups) → list[BarAggregate]</p></td>
 <td><p>OHLCV bars as a field/stat SELECTION over the generic multi-field</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.bar_aggregate_rows" title="dau_core.operators.bar_aggregate_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bar_aggregate_rows</span></code></a>(rows) → list[BarAggregate]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.bar_aggregate_rows" title="dau_core.operators.bar_aggregate_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bar_aggregate_rows</span></code></a>(rows) → list[BarAggregate]</p></td>
 <td><p>Golden semantics for the fused bar-aggregation core (ordered</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.grouped_aggregate_rows" title="dau_core.operators.grouped_aggregate_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_aggregate_rows</span></code></a>(rows) → list[GroupAggregate]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.grouped_aggregate_rows" title="dau_core.operators.grouped_aggregate_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_aggregate_rows</span></code></a>(rows) → list[GroupAggregate]</p></td>
 <td><p>Golden semantics for the ordered grouped-aggregation core</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._integer_range" title="dau_core.operators._integer_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_integer_range</span></code></a>(bits, *, signed) → tuple[int, int]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._integer_range" title="dau_core.operators._integer_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_integer_range</span></code></a>(bits, *, signed) → tuple[int, int]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.aggregate_values" title="dau_core.operators.aggregate_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">aggregate_values</span></code></a>(opcode, values, logical_type) → int | float</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.aggregate_values" title="dau_core.operators.aggregate_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">aggregate_values</span></code></a>(opcode, values, logical_type) → int | float</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.synthetic_values" title="dau_core.operators.synthetic_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">synthetic_values</span></code></a>(name, logical_type) → list[int | float | bool]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.synthetic_values" title="dau_core.operators.synthetic_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">synthetic_values</span></code></a>(name, logical_type) → list[int | float | bool]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._sum_values" title="dau_core.operators._sum_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_sum_values</span></code></a>(values, logical_type) → int | float</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._sum_values" title="dau_core.operators._sum_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_sum_values</span></code></a>(values, logical_type) → int | float</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._bounds_fixture" title="dau_core.operators._bounds_fixture"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bounds_fixture</span></code></a>(logical_type) → list[int | float | bool]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._bounds_fixture" title="dau_core.operators._bounds_fixture"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bounds_fixture</span></code></a>(logical_type) → list[int | float | bool]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators._is_nan" title="dau_core.operators._is_nan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_is_nan</span></code></a>(value) → bool</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators._is_nan" title="dau_core.operators._is_nan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_is_nan</span></code></a>(value) → bool</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.keyed_state_scan" title="dau_core.operators.keyed_state_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keyed_state_scan</span></code></a>(rows, *, op, capacity[, initial]) → tuple[list[tuple[int, int]], KeyedStateErrorCode]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.keyed_state_scan" title="dau_core.operators.keyed_state_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keyed_state_scan</span></code></a>(rows, *, op, capacity[, initial]) → tuple[list[tuple[int, int]], KeyedStateErrorCode]</p></td>
 <td><p>Golden semantics for the keyed state core: a per-key accumulator updated</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.scratchpad_scan" title="dau_core.operators.scratchpad_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scratchpad_scan</span></code></a>(rows, *, granted_words) → tuple[list[tuple[int, int]], ScratchpadErrorCode]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.scratchpad_scan" title="dau_core.operators.scratchpad_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scratchpad_scan</span></code></a>(rows, *, granted_words) → tuple[list[tuple[int, int]], ScratchpadErrorCode]</p></td>
 <td><p>Golden semantics for the scratchpad core: the deliberately trivial</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.sessionize_scan" title="dau_core.operators.sessionize_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sessionize_scan</span></code></a>(rows, *, gap, capacity) → tuple[list[tuple[int, int, int, int]], SessionErrorCode]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.sessionize_scan" title="dau_core.operators.sessionize_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sessionize_scan</span></code></a>(rows, *, gap, capacity) → tuple[list[tuple[int, int, int, int]], SessionErrorCode]</p></td>
 <td><p>Golden semantics for the session-gap core: the Nexmark-Q11 shape over</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.hash_grouped_field_sum_rows" title="dau_core.operators.hash_grouped_field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hash_grouped_field_sum_rows</span></code></a>(rows, *, field_mask, capacity) → tuple[list[HashGroupedAggregate], HashGroupedErrorCode]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.hash_grouped_field_sum_rows" title="dau_core.operators.hash_grouped_field_sum_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hash_grouped_field_sum_rows</span></code></a>(rows, *, field_mask, capacity) → tuple[list[HashGroupedAggregate], HashGroupedErrorCode]</p></td>
 <td><p>Golden semantics for the HASH-mode grouped field-sum aggregation core:</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.operators.merge_hash_grouped" title="dau_core.operators.merge_hash_grouped"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge_hash_grouped</span></code></a>(partials) → list[HashGroupedAggregate]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.operators.merge_hash_grouped" title="dau_core.operators.merge_hash_grouped"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge_hash_grouped</span></code></a>(partials) → list[HashGroupedAggregate]</p></td>
 <td><p>Merge per-batch hash-grouped partials into one key-ascending result —</p></td>
 </tr>
 </tbody>
@@ -2685,6 +2696,15 @@ This is useful if you want to do some validation that requires the entire model 
 <dd><p>Golden semantics for the row predicate filter core: whole
 (key, value, aux0, aux1) rows pass when the compound predicate over the
 selected fields matches (signed 32-bit compares), order preserved.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.operators.select_rows_by_predicate">
+<span class="sig-prename descclassname"><span class="pre">dau_core.operators.</span></span><span class="sig-name descname"><span class="pre">select_rows_by_predicate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_core.operators.RowPredicateConfig" title="dau_core.operators.RowPredicateConfig"><span class="pre">RowPredicateConfig</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_core.operators.RowField" title="dau_core.operators.RowField"><span class="pre">RowField</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">true_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">false_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/operators.html#select_rows_by_predicate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.operators.select_rows_by_predicate" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the wide predicate select core: every row comes
+back, in order, with field <code class="docutils literal notranslate"><span class="pre">dst</span></code> rewritten to <code class="docutils literal notranslate"><span class="pre">true_value</span></code> where the
+compound predicate matches the row as it arrived and to <code class="docutils literal notranslate"><span class="pre">false_value</span></code>
+where it does not (both wrapped to signed 32 bits).</p>
 </dd></dl>
 
 <dl class="py class">
@@ -4836,6 +4856,9 @@ test that keeps it honest. Every partial must carry the same
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.operators.filter_rows_by_predicate">filter_rows_by_predicate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.operators.select_rows_by_predicate">select_rows_by_predicate()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.operators.RowMapConfig">RowMapConfig</a>

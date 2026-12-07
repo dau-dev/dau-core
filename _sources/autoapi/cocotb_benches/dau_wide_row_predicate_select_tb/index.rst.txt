@@ -1,0 +1,84 @@
+cocotb_benches.dau_wide_row_predicate_select_tb
+===============================================
+
+.. py:module:: cocotb_benches.dau_wide_row_predicate_select_tb
+
+.. autoapi-nested-parse::
+
+   Wide-lane predicate select: every non-pad row has one field rewritten
+   with one of two constants by the three-term predicate, golden-equal to
+   ``select_rows_by_predicate``; pads pass untouched.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_wide_row_predicate_select_tb._LATE
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_wide_row_predicate_select_tb._drive
+   cocotb_benches.dau_wide_row_predicate_select_tb._start
+   cocotb_benches.dau_wide_row_predicate_select_tb._expected_beats
+   cocotb_benches.dau_wide_row_predicate_select_tb._run
+   cocotb_benches.dau_wide_row_predicate_select_tb.sustained_ingest_meets_registry_floor
+   cocotb_benches.dau_wide_row_predicate_select_tb.every_row_is_rewritten_by_the_predicate_under_backpressure
+   cocotb_benches.dau_wide_row_predicate_select_tb.the_destination_may_be_a_field_the_predicate_tests
+   cocotb_benches.dau_wide_row_predicate_select_tb.the_two_values_are_any_signed_constants
+   cocotb_benches.dau_wide_row_predicate_select_tb.pads_pass_untouched_and_are_not_evaluated
+   cocotb_benches.dau_wide_row_predicate_select_tb.back_to_back_batches_relatch_config
+   cocotb_benches.dau_wide_row_predicate_select_tb.invalid_config_drains_and_reports_error
+
+
+Module Contents
+---------------
+
+.. py:data:: _LATE
+
+.. py:function:: _drive(dut, config: dau_core.operators.RowPredicateConfig, *, dst: dau_core.operators.RowField, true_value: int, false_value: int) -> None
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _expected_beats(input_beats, slots: int, config: dau_core.operators.RowPredicateConfig, **select) -> list[int]
+
+.. py:function:: _run(dut, input_beats, config: dau_core.operators.RowPredicateConfig, *, ready_pattern=(1, ), **select) -> list[int]
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
+.. py:function:: every_row_is_rewritten_by_the_predicate_under_backpressure(dut)
+   :async:
+
+
+.. py:function:: the_destination_may_be_a_field_the_predicate_tests(dut)
+   :async:
+
+
+.. py:function:: the_two_values_are_any_signed_constants(dut)
+   :async:
+
+
+.. py:function:: pads_pass_untouched_and_are_not_evaluated(dut)
+   :async:
+
+
+.. py:function:: back_to_back_batches_relatch_config(dut)
+   :async:
+
+
+.. py:function:: invalid_config_drains_and_reports_error(dut)
+   :async:
+
+

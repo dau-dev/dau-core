@@ -110,6 +110,7 @@ Functions
    dau_core.operators.filter_rows
    dau_core.operators.map_rows
    dau_core.operators.filter_rows_by_predicate
+   dau_core.operators.select_rows_by_predicate
    dau_core.operators._quad
    dau_core.operators.map_row_fields
    dau_core.operators.fixed_point_sqrt
@@ -579,6 +580,14 @@ Module Contents
    Golden semantics for the row predicate filter core: whole
    (key, value, aux0, aux1) rows pass when the compound predicate over the
    selected fields matches (signed 32-bit compares), order preserved.
+
+
+.. py:function:: select_rows_by_predicate(rows: collections.abc.Iterable[tuple[int, int, int, int]], config: RowPredicateConfig, *, dst: RowField, true_value: int, false_value: int) -> list[tuple[int, int, int, int]]
+
+   Golden semantics for the wide predicate select core: every row comes
+   back, in order, with field ``dst`` rewritten to ``true_value`` where the
+   compound predicate matches the row as it arrived and to ``false_value``
+   where it does not (both wrapped to signed 32 bits).
 
 
 .. py:class:: RowMapConfig(/, **data: Any)
