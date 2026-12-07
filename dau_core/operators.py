@@ -250,6 +250,22 @@ def filter_rows_by_predicate(rows: Iterable[tuple[int, int, int, int]], config: 
     return [tuple(row) for row in rows if config.matches(tuple(row))]
 
 
+def select_rows_by_predicate(
+    rows: Iterable[tuple[int, int, int, int]], config: RowPredicateConfig, *, dst: RowField, true_value: int, false_value: int
+) -> list[tuple[int, int, int, int]]:
+    """Golden semantics for the wide predicate select core: every row comes
+    back, in order, with field ``dst`` rewritten to ``true_value`` where the
+    compound predicate matches the row as it arrived and to ``false_value``
+    where it does not (both wrapped to signed 32 bits)."""
+    config = config.check()
+    chosen = {True: _wrap_int32(true_value), False: _wrap_int32(false_value)}
+    selected: list[tuple[int, int, int, int]] = []
+    for row in rows:
+        key, value, aux0, aux1 = (chosen[config.matches(row)] if field == dst else row[field] for field in RowField)
+        selected.append((key, value, aux0, aux1))
+    return selected
+
+
 class RowMapConfig(CheckedModel):
     """Per-row field ALU configuration: ``dst = src_a <op> src_b`` over the
     four row fields (MULSHR/SHL also use ``shift``; SHL ignores ``src_b``).

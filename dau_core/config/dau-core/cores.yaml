@@ -4453,6 +4453,108 @@ wide-row-predicate-filter:
       # and widening this list is a measurement task, not an RTL one
       choices: [int32]
 
+wide-row-predicate-select:
+  _target_: dau_core.cores.CoreDefinition
+  config_operators:
+    cfg_op0: dau_core.operators:PredicateOp
+    cfg_op1: dau_core.operators:PredicateOp
+    cfg_op2: dau_core.operators:PredicateOp
+    cfg_combine01: dau_core.operators:PredicateCombine
+    cfg_combine2: dau_core.operators:PredicateCombine
+  name: wide-row-predicate-select
+  kind: operator
+  module: dau_wide_row_predicate_select
+  source: dau_wide_row_predicate_select.sv
+  description: 'Wide-lane predicate select: SLOTS whole quad rows per beat, one beat per cycle; every non-pad row has the
+    field cfg_dst_field rewritten to cfg_true_value where it passes the three-term predicate of
+    wide-row-predicate-filter and to cfg_false_value where it fails. No row is dropped; pads pass through untouched.
+    With 1 and 0 the field is the predicate as a number a later stage can sum or multiply by.'
+  depends:
+  - predicate-pkg
+  golden: dau_core.operators:select_rows_by_predicate
+  bench: dau_core.tests.cocotb_benches.dau_wide_row_predicate_select_tb
+  # Measured 2026-12-06 via dau-build task=tasks/build/synthesize-cores at
+  # PIPELINE_DEPTH 3.
+  measured_from: 1:32fc3087dabdabf1a7d2241cd8f42591d1b3423d6cd6ccdd1fcdcc8fa9d061f8
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 1, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 773
+      ff: 581
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.751
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 2, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 1447
+      ff: 971
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.91
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 3280
+      ff: 1744
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.859
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 3280
+      ff: 1744
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.192
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 6516
+      ff: 3296
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.865
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 6516
+      ff: 3296
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.198
+  contract_kind: wide-row-stream
+  record_words: 2
+  supports_pipeline_depth: true
+  ingest:
+    rows: 1
+    per_cycles: 1
+    scales_with_param: SLOTS
+  parameters:
+    SLOTS:
+      default: 4
+      choices: [1, 2, 4, 8]
+    PIPELINE_DEPTH:
+      default: 3
+      minimum: 1
+      maximum: 8
+    FIELD_WIDTH:
+      # the ELEMENT TYPE of the row's lanes, as on wide-row-predicate-filter
+      element_type: true
+      default: int32
+      minimum: 8
+      maximum: 64
+      # only int32 is MEASURED; the RTL elaborates the whole declared range
+      choices: [int32]
+
 wide-row-map-alu:
   _target_: dau_core.cores.CoreDefinition
   config_operators:
@@ -4726,6 +4828,26 @@ wide-grouped-field-sum-aggregation:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
+      lut: 10524
+      ff: 7897
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.118
+    # MAX_GROUPS 16,384, measured 2026-12-06: the cap is one comparison, and
+    # the numbers are those of 1,024
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
+      lut: 10524
+      ff: 7897
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.785
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
       lut: 10524
       ff: 7897
       bram36: 0.0

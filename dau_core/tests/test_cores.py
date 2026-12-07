@@ -181,6 +181,7 @@ def test_every_selectable_operator_declares_its_ingest_rate() -> None:
         "streaming-merge-sorter",
         "stride-distributor",
         "wide-row-predicate-filter",
+        "wide-row-predicate-select",
         "wide-row-map-alu",
         "wide-field-sum-aggregation",
         "wide-group-table-sum",
@@ -271,7 +272,7 @@ def test_parameterized_record_words_resolve_from_defaults_and_overrides() -> Non
 
 def test_only_combinational_per_beat_cores_support_pipeline_depth() -> None:
     supported = {definition.name for definition in cores_of_kind(CoreKind.OPERATOR) if definition.supports_pipeline_depth}
-    assert supported == {"wide-row-map-alu", "wide-row-predicate-filter"}
+    assert supported == {"wide-row-map-alu", "wide-row-predicate-filter", "wide-row-predicate-select"}
 
 
 def test_sources_for_closes_dependencies_in_order() -> None:
@@ -459,6 +460,7 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "wide-grouped-field-sum-aggregation",
         "wide-row-map-alu",
         "wide-row-predicate-filter",
+        "wide-row-predicate-select",
         "wide-streaming-top-k",
     }
 )
@@ -668,6 +670,7 @@ def test_silent_on_success_operator_set_is_pinned() -> None:
         "int32-record-gather",
         "time-bucket-key",
         "wide-row-predicate-filter",
+        "wide-row-predicate-select",
         "wide-row-map-alu",
         "record-gearbox",
         "streaming-merge-sorter",
