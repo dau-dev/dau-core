@@ -3980,6 +3980,17 @@ sort-engine:
       dsp: 0
       timing: met
       wns_ns: 1.735
+    # runs of 16,384 merged 32 at a time: the same three passes up to 16.7
+    # million rows as 4,096 / 64 for half the logic, in block RAM instead
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 16384, FAN_IN: 32}
+      lut: 42616
+      ff: 35796
+      bram36: 220.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.652
   parameters:
     DATA_WIDTH:
       default: 512
