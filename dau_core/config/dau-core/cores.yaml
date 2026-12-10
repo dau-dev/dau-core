@@ -2787,7 +2787,13 @@ row-unpack:
   #
   # Every point here now comes from one run of today's sanctioned task, on the
   # same RTL. BRAM and DSP are zero throughout and unchanged.
-  measured_from: 1:73aa0f54ac79d857d822d9cf43dea614ebcb20d1fa1c695a44da7da549e45897
+  #
+  # RE-MEASURED 2026-12-10, every point, through the same task, after the
+  # wide output stopped reading the input word outside a bypass batch. Nine
+  # points reproduce to the LUT; OUT_WIDTH 128 is one LUT larger on both
+  # parts (1496 -> 1497). These runs leave cfg_bypass a port, so they keep
+  # the bypass path; a design that ties it off loses the path.
+  measured_from: 1:a12297f875e2d02e17aefce1944b191d13d7dc198074d83eb8bf581987ea0f40
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
@@ -2810,7 +2816,7 @@ row-unpack:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {OUT_WIDTH: 128, FIELD_WIDTH: int32}
-      lut: 1496
+      lut: 1497
       ff: 260
       bram36: 0.0
       dsp: 0
@@ -2819,7 +2825,7 @@ row-unpack:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {OUT_WIDTH: 128, FIELD_WIDTH: int32}
-      lut: 1496
+      lut: 1497
       ff: 260
       bram36: 0.0
       dsp: 0

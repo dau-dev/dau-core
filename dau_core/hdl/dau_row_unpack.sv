@@ -284,7 +284,10 @@ module dau_row_unpack #(
             : eff_bypass                          ? (!emit_busy && (output_ready || (!bypass_phase && !bypass_short_last)))
                                                   : emit_free;
         assign output_valid = emit_busy || (bypass_pass && input_valid && (bypass_phase || bypass_short_last));
-        assign output_data = emit_busy ? emit_beat
+        // outside a bypass batch the beat comes from the held rows alone, so
+        // with cfg_bypass tied off the input word has no combinational path
+        // to the output and on into the lanes
+        assign output_data = !bypass_pass ? emit_beat
             : bypass_phase                ? {input_data, bypass_w0}
                                           : {{IN_WIDTH{1'b1}}, input_data};
         assign output_last = emit_busy ? emit_last : (bypass_pass && input_last && (bypass_phase || bypass_short_last));
