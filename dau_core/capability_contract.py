@@ -34,7 +34,7 @@ from .registers import CURRENT_REGISTER_MAP_VERSION, RegisterMapVersion
 from .registry import core
 from .stream import LogicalType, OperationCode
 
-CAPABILITY_CONTRACT_SCHEMA = 3
+CAPABILITY_CONTRACT_SCHEMA = 4
 
 # the keys ``CapabilityContract.to_mapping`` writes beside the model's own
 # fields: the envelope and the derived register words
@@ -167,6 +167,10 @@ class CapabilityContract(CheckedModel):
     # fact about the bitstream, carried in its manifest; never a caller's
     # declaration.
     reconfigurable: bool = False
+    # the front unpack, when the design reads packed rows: its config is the
+    # field layout the staged rows must have (a register on a reconfigurable
+    # design) and its params the beat it widens to
+    front_unpack: CoreCapability | None = None
     # the sort engine of a sort design, which has no lanes: its params say
     # the rows of a run after the first pass (CAPACITY), the runs merged at a
     # time (FAN_IN) and the beat it reads and writes (DATA_WIDTH)
@@ -243,6 +247,7 @@ class CapabilityContract(CheckedModel):
             "lanes": [lane.to_mapping() for lane in self.lanes],
             "partitioner": self.partitioner.to_mapping() if self.partitioner is not None else None,
             "reconfigurable": self.reconfigurable,
+            "front_unpack": self.front_unpack.to_mapping() if self.front_unpack is not None else None,
             "sort_engine": self.sort_engine.to_mapping() if self.sort_engine is not None else None,
         }
 
@@ -257,12 +262,14 @@ class CapabilityContract(CheckedModel):
         major, _, minor = str(mapping["register_map_version"]).partition(".")
         partitioner = mapping["partitioner"]
         sort_engine = mapping["sort_engine"]
+        front_unpack = mapping["front_unpack"]
         return cls(
             name=mapping["name"],
             lanes=tuple(LaneCapability.from_mapping(lane) for lane in mapping["lanes"]),
             partitioner=CoreCapability.from_mapping(partitioner) if partitioner is not None else None,
             register_map_version=RegisterMapVersion(int(major), int(minor)),
             reconfigurable=mapping["reconfigurable"],
+            front_unpack=CoreCapability.from_mapping(front_unpack) if front_unpack is not None else None,
             sort_engine=CoreCapability.from_mapping(sort_engine) if sort_engine is not None else None,
         )
 
@@ -290,15 +297,15 @@ def capability_contract(spec: ScanCompositionSpec) -> CapabilityContract:
     """Derive the capability contract from the composition that generates
     the shell top — same spec, same registry, one source of truth.
 
-    ``reconfigurable`` stays false: the generated walker binds every config
-    port to the literal the composition names, so no composed design has
-    runtime config registers yet. When the generator can bind them to
-    registers, the composition will say so and this is where the contract
-    reads it."""
+    ``reconfigurable`` is the composition's: its config ports are registers
+    (:func:`dau_core.composition.config_registers`) and the ``config`` each
+    core capability lists is what they reset to."""
     spec = spec.check()
     return CapabilityContract(
         name=spec.name,
         lanes=tuple(LaneCapability(cores=tuple(core_capability(core_spec) for core_spec in lane.cores)) for lane in spec.lanes),
         partitioner=core_capability(spec.partitioner) if spec.partitioner is not None else None,
+        reconfigurable=spec.reconfigurable,
+        front_unpack=core_capability(spec.front_unpack) if spec.front_unpack is not None else None,
         sort_engine=core_capability(spec.sort_engine) if spec.sort_engine is not None else None,
     )

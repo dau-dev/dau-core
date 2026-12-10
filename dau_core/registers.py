@@ -156,6 +156,19 @@ class HandleTableRegisterOffset(IntEnum):
     JOB_HANDLE_GENERATION = 0x00F0
 
 
+# THE RECONFIGURATION APERTURE, decoded only by a composed scan shell whose
+# spec is ``reconfigurable`` (dau_core.composition). LANE_ENABLE holds one
+# bit per lane and resets to every lane on; a lane whose bit is clear takes
+# no rows, starts no writer and reports no error for the next job. The
+# config registers start at CONFIG_REGISTER_BASE, one word per config port
+# (two for a port wider than 32 bits), at the offsets
+# ``dau_core.composition.config_registers`` assigns; each resets to the
+# value the spec binds. They end below the debug words at 0x0FC0.
+LANE_ENABLE_REGISTER = 0x0088
+CONFIG_REGISTER_BASE = 0x0400
+CONFIG_REGISTER_END = 0x0FC0
+
+
 class HandleTableControlFlag(IntFlag):
     """The WRITE bits of ``HandleTableRegisterOffset.CONTROL``: which of the
     staged entry's two commits the write performs. Both are one-cycle pulses,

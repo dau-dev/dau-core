@@ -291,3 +291,25 @@ def test_a_sort_design_contract_carries_its_engine() -> None:
     assert CapabilityContract.from_mapping(mapping) == contract
     # a scan design spells the member too, as null
     assert capability_contract(bar_noc_spec()).to_mapping()["sort_engine"] is None
+
+
+def test_a_reconfigurable_composition_says_so_in_its_contract() -> None:
+    from dau_core.tests.test_composition import _packed_two_query_spec
+
+    fixed = capability_contract(_packed_two_query_spec())
+    assert fixed.reconfigurable is False
+    contract = capability_contract(_packed_two_query_spec(reconfigurable=True))
+    assert contract.reconfigurable is True
+    assert CapabilityContract.from_mapping(contract.to_mapping()) == contract
+
+
+def test_a_contract_carries_the_front_unpack() -> None:
+    from dau_core.tests.test_composition import _packed_two_query_spec
+
+    contract = capability_contract(_packed_two_query_spec())
+    assert contract.front_unpack is not None
+    assert contract.front_unpack.core == "row-unpack"
+    assert dict(contract.front_unpack.config)["cfg_field1_offset"] == "6'd16"
+    assert dict(contract.front_unpack.params)["OUT_WIDTH"] == 1024
+    assert CapabilityContract.from_mapping(contract.to_mapping()).front_unpack == contract.front_unpack
+    assert capability_contract(bar_noc_spec()).front_unpack is None
