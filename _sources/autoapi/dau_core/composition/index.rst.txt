@@ -469,13 +469,12 @@ Module Contents
 .. py:class:: ConfigRegister
 
    One config port of a reconfigurable design as a host sees it: the
-   core it belongs to (``lane`` is None for the front unpack, ``core`` the
-   position in the lane's cores), the window offset of its low word, its
-   width and the value it resets to.
+   core it belongs to (its lane and its position in the lane's cores), the
+   window offset of its low word, its width and the value it resets to.
 
 
    .. py:attribute:: lane
-      :type:  int | None
+      :type:  int
 
 
    .. py:attribute:: core
@@ -513,11 +512,10 @@ Module Contents
 .. py:function:: config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]
 
    The config registers of a reconfigurable composition, in window
-   order: the front unpack's ports, then each lane's cores in stream order,
-   a core's ports by name. Port order is by name because the canonical
-   spec sorts its keys, so a spec read back from a manifest assigns the
-   offsets the build assigned. Empty for a composition that is not
-   reconfigurable.
+   order: each lane's cores in stream order, a core's ports by name. Port
+   order is by name because the canonical spec sorts its keys, so a spec
+   read back from a manifest assigns the offsets the build assigned. Empty
+   for a composition that is not reconfigurable.
 
 
 .. py:class:: StageRate

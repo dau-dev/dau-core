@@ -1651,12 +1651,11 @@ takes when it is bound to a constant.</p>
 <dt class="sig sig-object py" id="dau_core.composition.ConfigRegister">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.composition.</span></span><span class="sig-name descname"><span class="pre">ConfigRegister</span></span><a class="headerlink" href="#dau_core.composition.ConfigRegister" title="Link to this definition">¶</a></dt>
 <dd><p>One config port of a reconfigurable design as a host sees it: the
-core it belongs to (<code class="docutils literal notranslate"><span class="pre">lane</span></code> is None for the front unpack, <code class="docutils literal notranslate"><span class="pre">core</span></code> the
-position in the lane’s cores), the window offset of its low word, its
-width and the value it resets to.</p>
+core it belongs to (its lane and its position in the lane’s cores), the
+window offset of its low word, its width and the value it resets to.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_core.composition.ConfigRegister.lane">
-<span class="sig-name descname"><span class="pre">lane</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.composition.ConfigRegister.lane" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">lane</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.composition.ConfigRegister.lane" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -1702,11 +1701,10 @@ offset, 32-bit word), low word first.</p>
 <dt class="sig sig-object py" id="dau_core.composition.config_registers">
 <span class="sig-prename descclassname"><span class="pre">dau_core.composition.</span></span><span class="sig-name descname"><span class="pre">config_registers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_core.composition.ScanCompositionSpec" title="dau_core.composition.ScanCompositionSpec"><span class="pre">ScanCompositionSpec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.composition.ConfigRegister" title="dau_core.composition.ConfigRegister"><span class="pre">ConfigRegister</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_core.composition.config_registers" title="Link to this definition">¶</a></dt>
 <dd><p>The config registers of a reconfigurable composition, in window
-order: the front unpack’s ports, then each lane’s cores in stream order,
-a core’s ports by name. Port order is by name because the canonical
-spec sorts its keys, so a spec read back from a manifest assigns the
-offsets the build assigned. Empty for a composition that is not
-reconfigurable.</p>
+order: each lane’s cores in stream order, a core’s ports by name. Port
+order is by name because the canonical spec sorts its keys, so a spec
+read back from a manifest assigns the offsets the build assigned. Empty
+for a composition that is not reconfigurable.</p>
 </dd></dl>
 
 <dl class="py class">

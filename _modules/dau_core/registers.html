@@ -1478,7 +1478,7 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># bit per lane and resets to every lane on; a lane whose bit is clear takes</span>
 <span class="c1"># no rows, starts no writer and reports no error for the next job. The</span>
 <span class="c1"># config registers start at CONFIG_REGISTER_BASE, one word per config port</span>
-<span class="c1"># (two for a port wider than 32 bits), at the offsets</span>
+<span class="c1"># of a lane core (two for a port wider than 32 bits), at the offsets</span>
 <span class="c1"># ``dau_core.composition.config_registers`` assigns; each resets to the</span>
 <span class="c1"># value the spec binds. They end below the debug words at 0x0FC0.</span>
 <span class="n">LANE_ENABLE_REGISTER</span> <span class="o">=</span> <span class="mh">0x0088</span>
