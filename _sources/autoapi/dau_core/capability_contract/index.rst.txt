@@ -61,7 +61,7 @@ Module Contents
 ---------------
 
 .. py:data:: CAPABILITY_CONTRACT_SCHEMA
-   :value: 3
+   :value: 4
 
 
 .. py:data:: _CONTRACT_WIRE_KEYS
@@ -259,6 +259,12 @@ Module Contents
 
 
 
+   .. py:attribute:: front_unpack
+      :type:  CoreCapability | None
+      :value: None
+
+
+
    .. py:attribute:: sort_engine
       :type:  CoreCapability | None
       :value: None
@@ -329,10 +335,8 @@ Module Contents
    Derive the capability contract from the composition that generates
    the shell top — same spec, same registry, one source of truth.
 
-   ``reconfigurable`` stays false: the generated walker binds every config
-   port to the literal the composition names, so no composed design has
-   runtime config registers yet. When the generator can bind them to
-   registers, the composition will say so and this is where the contract
-   reads it.
+   ``reconfigurable`` is the composition's: its config ports are registers
+   (:func:`dau_core.composition.config_registers`) and the ``config`` each
+   core capability lists is what they reset to.
 
 

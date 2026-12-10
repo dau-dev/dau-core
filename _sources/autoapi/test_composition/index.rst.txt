@@ -107,6 +107,13 @@ Functions
    test_composition.test_sort_passes_count_the_run_pass_and_each_merge
    test_composition.test_a_sort_composition_refuses_what_its_top_cannot_place
    test_composition.test_a_sort_composition_has_no_ingest_rate
+   test_composition._packed_two_query_spec
+   test_composition.test_a_fixed_spec_has_no_config_registers
+   test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port
+   test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form
+   test_composition.test_reconfigurable_changes_the_design_identity
+   test_composition.test_a_reconfigurable_spec_refuses_what_takes_no_config_register
+   test_composition.test_sized_literal_reads_width_and_value
 
 
 Module Contents
@@ -507,4 +514,22 @@ Module Contents
    Its job time is passes over the table, so the rate model refuses it
    and a planner asks ``sort_passes``.
 
+
+.. py:function:: _packed_two_query_spec(**fields) -> dau_core.composition.ScanCompositionSpec
+
+   A filtered sum lane and a kept-groups lane behind one packed front,
+   eight rows a beat: two queries' lanes in one design.
+
+
+.. py:function:: test_a_fixed_spec_has_no_config_registers() -> None
+
+.. py:function:: test_a_reconfigurable_spec_has_a_register_for_each_config_port() -> None
+
+.. py:function:: test_config_register_offsets_are_the_same_read_back_from_the_canonical_form() -> None
+
+.. py:function:: test_reconfigurable_changes_the_design_identity() -> None
+
+.. py:function:: test_a_reconfigurable_spec_refuses_what_takes_no_config_register() -> None
+
+.. py:function:: test_sized_literal_reads_width_and_value() -> None
 

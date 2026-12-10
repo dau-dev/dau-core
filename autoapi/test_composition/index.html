@@ -1154,6 +1154,27 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_composition.test_a_sort_composition_has_no_ingest_rate">test_a_sort_composition_has_no_ingest_rate()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition._packed_two_query_spec">_packed_two_query_spec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_fixed_spec_has_no_config_registers">test_a_fixed_spec_has_no_config_registers()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port">test_a_reconfigurable_spec_has_a_register_for_each_config_port()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form">test_config_register_offsets_are_the_same_read_back_from_the_canonical_form()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_reconfigurable_changes_the_design_identity">test_reconfigurable_changes_the_design_identity()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_reconfigurable_spec_refuses_what_takes_no_config_register">test_a_reconfigurable_spec_refuses_what_takes_no_config_register()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_sized_literal_reads_width_and_value">test_sized_literal_reads_width_and_value()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -1455,6 +1476,27 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_composition.test_a_sort_composition_has_no_ingest_rate" title="test_composition.test_a_sort_composition_has_no_ingest_rate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_sort_composition_has_no_ingest_rate</span></code></a>() → None</p></td>
 <td><p>Its job time is passes over the table, so the rate model refuses it</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_composition._packed_two_query_spec" title="test_composition._packed_two_query_spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_packed_two_query_spec</span></code></a>(**fields) → dau_core.composition.ScanCompositionSpec</p></td>
+<td><p>A filtered sum lane and a kept-groups lane behind one packed front,</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_composition.test_a_fixed_spec_has_no_config_registers" title="test_composition.test_a_fixed_spec_has_no_config_registers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_fixed_spec_has_no_config_registers</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port" title="test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_reconfigurable_spec_has_a_register_for_each_config_port</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form" title="test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_config_register_offsets_are_the_same_read_back_from_the_canonical_form</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_composition.test_reconfigurable_changes_the_design_identity" title="test_composition.test_reconfigurable_changes_the_design_identity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_reconfigurable_changes_the_design_identity</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_composition.test_a_reconfigurable_spec_refuses_what_takes_no_config_register" title="test_composition.test_a_reconfigurable_spec_refuses_what_takes_no_config_register"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_reconfigurable_spec_refuses_what_takes_no_config_register</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_composition.test_sized_literal_reads_width_and_value" title="test_composition.test_sized_literal_reads_width_and_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sized_literal_reads_width_and_value</span></code></a>() → None</p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -2050,6 +2092,43 @@ identity block, and it prices as the engine’s measured point.</p>
 and a planner asks <code class="docutils literal notranslate"><span class="pre">sort_passes</span></code>.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition._packed_two_query_spec">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">_packed_two_query_spec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fields</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../dau_core/composition/index.html#dau_core.composition.ScanCompositionSpec" title="dau_core.composition.ScanCompositionSpec"><span class="pre">dau_core.composition.ScanCompositionSpec</span></a></span></span><a class="headerlink" href="#test_composition._packed_two_query_spec" title="Link to this definition">¶</a></dt>
+<dd><p>A filtered sum lane and a kept-groups lane behind one packed front,
+eight rows a beat: two queries’ lanes in one design.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition.test_a_fixed_spec_has_no_config_registers">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_a_fixed_spec_has_no_config_registers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_a_fixed_spec_has_no_config_registers" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_a_reconfigurable_spec_has_a_register_for_each_config_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_config_register_offsets_are_the_same_read_back_from_the_canonical_form</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition.test_reconfigurable_changes_the_design_identity">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_reconfigurable_changes_the_design_identity</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_reconfigurable_changes_the_design_identity" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition.test_a_reconfigurable_spec_refuses_what_takes_no_config_register">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_a_reconfigurable_spec_refuses_what_takes_no_config_register</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_a_reconfigurable_spec_refuses_what_takes_no_config_register" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition.test_sized_literal_reads_width_and_value">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_sized_literal_reads_width_and_value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_sized_literal_reads_width_and_value" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </section>
 </section>
 
@@ -2367,6 +2446,27 @@ and a planner asks <code class="docutils literal notranslate"><span class="pre">
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_composition.test_a_sort_composition_has_no_ingest_rate">test_a_sort_composition_has_no_ingest_rate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition._packed_two_query_spec">_packed_two_query_spec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_fixed_spec_has_no_config_registers">test_a_fixed_spec_has_no_config_registers()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port">test_a_reconfigurable_spec_has_a_register_for_each_config_port()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form">test_config_register_offsets_are_the_same_read_back_from_the_canonical_form()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_reconfigurable_changes_the_design_identity">test_reconfigurable_changes_the_design_identity()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_reconfigurable_spec_refuses_what_takes_no_config_register">test_a_reconfigurable_spec_refuses_what_takes_no_config_register()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_sized_literal_reads_width_and_value">test_sized_literal_reads_width_and_value()</a>
   </li>
 </ul>
 

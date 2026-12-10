@@ -981,6 +981,9 @@
     <a href="#dau_core.capability_contract.CapabilityContract.reconfigurable">CapabilityContract.reconfigurable</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.capability_contract.CapabilityContract.front_unpack">CapabilityContract.front_unpack</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.capability_contract.CapabilityContract.sort_engine">CapabilityContract.sort_engine</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1108,7 +1111,7 @@ protocol level), never in <code class="docutils literal notranslate"><span class
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_core.capability_contract.CAPABILITY_CONTRACT_SCHEMA">
-<span class="sig-prename descclassname"><span class="pre">dau_core.capability_contract.</span></span><span class="sig-name descname"><span class="pre">CAPABILITY_CONTRACT_SCHEMA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#dau_core.capability_contract.CAPABILITY_CONTRACT_SCHEMA" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_core.capability_contract.</span></span><span class="sig-name descname"><span class="pre">CAPABILITY_CONTRACT_SCHEMA</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></em><a class="headerlink" href="#dau_core.capability_contract.CAPABILITY_CONTRACT_SCHEMA" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -1299,6 +1302,11 @@ validated to form a valid model.</p>
 <dd></dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.capability_contract.CapabilityContract.front_unpack">
+<span class="sig-name descname"><span class="pre">front_unpack</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.capability_contract.CapabilityContract.front_unpack" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="dau_core.capability_contract.CapabilityContract.sort_engine">
 <span class="sig-name descname"><span class="pre">sort_engine</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.capability_contract.CoreCapability" title="dau_core.capability_contract.CoreCapability"><span class="pre">CoreCapability</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.capability_contract.CapabilityContract.sort_engine" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1368,11 +1376,9 @@ cores that contribute a design unit collapse into one counted unit.</p>
 <span class="sig-prename descclassname"><span class="pre">dau_core.capability_contract.</span></span><span class="sig-name descname"><span class="pre">capability_contract</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../composition/index.html#dau_core.composition.ScanCompositionSpec" title="dau_core.composition.ScanCompositionSpec"><span class="pre">dau_core.composition.ScanCompositionSpec</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.capability_contract.CapabilityContract" title="dau_core.capability_contract.CapabilityContract"><span class="pre">CapabilityContract</span></a></span></span><a class="reference internal" href="../../../_modules/dau_core/capability_contract.html#capability_contract"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.capability_contract.capability_contract" title="Link to this definition">¶</a></dt>
 <dd><p>Derive the capability contract from the composition that generates
 the shell top — same spec, same registry, one source of truth.</p>
-<p><code class="docutils literal notranslate"><span class="pre">reconfigurable</span></code> stays false: the generated walker binds every config
-port to the literal the composition names, so no composed design has
-runtime config registers yet. When the generator can bind them to
-registers, the composition will say so and this is where the contract
-reads it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">reconfigurable</span></code> is the composition’s: its config ports are registers
+(<a class="reference internal" href="../composition/index.html#dau_core.composition.config_registers" title="dau_core.composition.config_registers"><code class="xref py py-func docutils literal notranslate"><span class="pre">dau_core.composition.config_registers()</span></code></a>) and the <code class="docutils literal notranslate"><span class="pre">config</span></code> each
+core capability lists is what they reset to.</p>
 </dd></dl>
 
 </section>
@@ -1518,6 +1524,9 @@ reads it.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.capability_contract.CapabilityContract.reconfigurable">CapabilityContract.reconfigurable</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.capability_contract.CapabilityContract.front_unpack">CapabilityContract.front_unpack</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.capability_contract.CapabilityContract.sort_engine">CapabilityContract.sort_engine</a>

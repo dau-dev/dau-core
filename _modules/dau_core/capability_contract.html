@@ -1321,7 +1321,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">core</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.stream</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogicalType</span><span class="p">,</span> <span class="n">OperationCode</span>
 
-<span class="n">CAPABILITY_CONTRACT_SCHEMA</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">CAPABILITY_CONTRACT_SCHEMA</span> <span class="o">=</span> <span class="mi">4</span>
 
 <span class="c1"># the keys ``CapabilityContract.to_mapping`` writes beside the model's own</span>
 <span class="c1"># fields: the envelope and the derived register words</span>
@@ -1480,6 +1480,10 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># fact about the bitstream, carried in its manifest; never a caller's</span>
     <span class="c1"># declaration.</span>
     <span class="n">reconfigurable</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="c1"># the front unpack, when the design reads packed rows: its config is the</span>
+    <span class="c1"># field layout the staged rows must have (a register on a reconfigurable</span>
+    <span class="c1"># design) and its params the beat it widens to</span>
+    <span class="n">front_unpack</span><span class="p">:</span> <span class="n">CoreCapability</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1"># the sort engine of a sort design, which has no lanes: its params say</span>
     <span class="c1"># the rows of a run after the first pass (CAPACITY), the runs merged at a</span>
     <span class="c1"># time (FAN_IN) and the beat it reads and writes (DATA_WIDTH)</span>
@@ -1561,6 +1565,7 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"lanes"</span><span class="p">:</span> <span class="p">[</span><span class="n">lane</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span><span class="p">],</span>
             <span class="s2">"partitioner"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">partitioner</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">partitioner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="s2">"reconfigurable"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">reconfigurable</span><span class="p">,</span>
+            <span class="s2">"front_unpack"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">front_unpack</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">front_unpack</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="s2">"sort_engine"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sort_engine</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sort_engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">}</span></div>
 
@@ -1578,12 +1583,14 @@ window.runMermaid = runMermaid;</script>
         <span class="n">major</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">minor</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"register_map_version"</span><span class="p">])</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
         <span class="n">partitioner</span> <span class="o">=</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"partitioner"</span><span class="p">]</span>
         <span class="n">sort_engine</span> <span class="o">=</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"sort_engine"</span><span class="p">]</span>
+        <span class="n">front_unpack</span> <span class="o">=</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"front_unpack"</span><span class="p">]</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
             <span class="n">name</span><span class="o">=</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
             <span class="n">lanes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">LaneCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">lane</span><span class="p">)</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"lanes"</span><span class="p">]),</span>
             <span class="n">partitioner</span><span class="o">=</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">partitioner</span><span class="p">)</span> <span class="k">if</span> <span class="n">partitioner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">register_map_version</span><span class="o">=</span><span class="n">RegisterMapVersion</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">major</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">minor</span><span class="p">)),</span>
             <span class="n">reconfigurable</span><span class="o">=</span><span class="n">mapping</span><span class="p">[</span><span class="s2">"reconfigurable"</span><span class="p">],</span>
+            <span class="n">front_unpack</span><span class="o">=</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">front_unpack</span><span class="p">)</span> <span class="k">if</span> <span class="n">front_unpack</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">sort_engine</span><span class="o">=</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">sort_engine</span><span class="p">)</span> <span class="k">if</span> <span class="n">sort_engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span></div>
 </div>
@@ -1618,16 +1625,16 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Derive the capability contract from the composition that generates</span>
 <span class="sd">    the shell top — same spec, same registry, one source of truth.</span>
 
-<span class="sd">    ``reconfigurable`` stays false: the generated walker binds every config</span>
-<span class="sd">    port to the literal the composition names, so no composed design has</span>
-<span class="sd">    runtime config registers yet. When the generator can bind them to</span>
-<span class="sd">    registers, the composition will say so and this is where the contract</span>
-<span class="sd">    reads it."""</span>
+<span class="sd">    ``reconfigurable`` is the composition's: its config ports are registers</span>
+<span class="sd">    (:func:`dau_core.composition.config_registers`) and the ``config`` each</span>
+<span class="sd">    core capability lists is what they reset to."""</span>
     <span class="n">spec</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">CapabilityContract</span><span class="p">(</span>
         <span class="n">name</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
         <span class="n">lanes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">LaneCapability</span><span class="p">(</span><span class="n">cores</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">core_capability</span><span class="p">(</span><span class="n">core_spec</span><span class="p">)</span> <span class="k">for</span> <span class="n">core_spec</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">cores</span><span class="p">))</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">lanes</span><span class="p">),</span>
         <span class="n">partitioner</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">partitioner</span><span class="p">)</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">partitioner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">reconfigurable</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">reconfigurable</span><span class="p">,</span>
+        <span class="n">front_unpack</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">front_unpack</span><span class="p">)</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">front_unpack</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">sort_engine</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">sort_engine</span><span class="p">)</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">sort_engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span></div>
 

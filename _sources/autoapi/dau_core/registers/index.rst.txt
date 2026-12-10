@@ -10,6 +10,9 @@ Attributes
 .. autoapisummary::
 
    dau_core.registers.DAU_MAGIC_WORD
+   dau_core.registers.LANE_ENABLE_REGISTER
+   dau_core.registers.CONFIG_REGISTER_BASE
+   dau_core.registers.CONFIG_REGISTER_END
    dau_core.registers.NOC_LANE_BASE
    dau_core.registers.NOC_LANE_STRIDE
    dau_core.registers._RESET_SCOPE_MASK
@@ -405,6 +408,18 @@ Module Contents
    .. py:attribute:: JOB_HANDLE_GENERATION
       :value: 240
 
+
+
+.. py:data:: LANE_ENABLE_REGISTER
+   :value: 136
+
+
+.. py:data:: CONFIG_REGISTER_BASE
+   :value: 1024
+
+
+.. py:data:: CONFIG_REGISTER_END
+   :value: 4032
 
 
 .. py:class:: HandleTableControlFlag

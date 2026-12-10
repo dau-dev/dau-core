@@ -1095,6 +1095,15 @@
     <a href="#dau_core.registers.HandleTableRegisterOffset.JOB_HANDLE_GENERATION">HandleTableRegisterOffset.JOB_HANDLE_GENERATION</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.LANE_ENABLE_REGISTER">LANE_ENABLE_REGISTER</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.CONFIG_REGISTER_BASE">CONFIG_REGISTER_BASE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.CONFIG_REGISTER_END">CONFIG_REGISTER_END</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registers.HandleTableControlFlag">HandleTableControlFlag</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1429,28 +1438,37 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.DAU_MAGIC_WORD" title="dau_core.registers.DAU_MAGIC_WORD"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DAU_MAGIC_WORD</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.NOC_LANE_BASE" title="dau_core.registers.NOC_LANE_BASE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOC_LANE_BASE</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.LANE_ENABLE_REGISTER" title="dau_core.registers.LANE_ENABLE_REGISTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LANE_ENABLE_REGISTER</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.NOC_LANE_STRIDE" title="dau_core.registers.NOC_LANE_STRIDE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOC_LANE_STRIDE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.CONFIG_REGISTER_BASE" title="dau_core.registers.CONFIG_REGISTER_BASE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CONFIG_REGISTER_BASE</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._RESET_SCOPE_MASK" title="dau_core.registers._RESET_SCOPE_MASK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_RESET_SCOPE_MASK</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.CONFIG_REGISTER_END" title="dau_core.registers.CONFIG_REGISTER_END"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CONFIG_REGISTER_END</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._JOB_CONTROL_MASK" title="dau_core.registers._JOB_CONTROL_MASK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_JOB_CONTROL_MASK</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.NOC_LANE_BASE" title="dau_core.registers.NOC_LANE_BASE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOC_LANE_BASE</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.DEFAULT_STREAM_JOB_REGISTER_CONTRACT" title="dau_core.registers.DEFAULT_STREAM_JOB_REGISTER_CONTRACT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_STREAM_JOB_REGISTER_CONTRACT</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.NOC_LANE_STRIDE" title="dau_core.registers.NOC_LANE_STRIDE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOC_LANE_STRIDE</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.CURRENT_REGISTER_MAP_VERSION" title="dau_core.registers.CURRENT_REGISTER_MAP_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CURRENT_REGISTER_MAP_VERSION</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers._RESET_SCOPE_MASK" title="dau_core.registers._RESET_SCOPE_MASK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_RESET_SCOPE_MASK</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.CAPABILITY_WORDS_REGISTER_MAP_VERSION" title="dau_core.registers.CAPABILITY_WORDS_REGISTER_MAP_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CAPABILITY_WORDS_REGISTER_MAP_VERSION</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers._JOB_CONTROL_MASK" title="dau_core.registers._JOB_CONTROL_MASK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_JOB_CONTROL_MASK</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.JOB_CAPACITY_REGISTER_MAP_VERSION" title="dau_core.registers.JOB_CAPACITY_REGISTER_MAP_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JOB_CAPACITY_REGISTER_MAP_VERSION</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.DEFAULT_STREAM_JOB_REGISTER_CONTRACT" title="dau_core.registers.DEFAULT_STREAM_JOB_REGISTER_CONTRACT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_STREAM_JOB_REGISTER_CONTRACT</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.CURRENT_REGISTER_MAP_VERSION" title="dau_core.registers.CURRENT_REGISTER_MAP_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CURRENT_REGISTER_MAP_VERSION</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registers.CAPABILITY_WORDS_REGISTER_MAP_VERSION" title="dau_core.registers.CAPABILITY_WORDS_REGISTER_MAP_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CAPABILITY_WORDS_REGISTER_MAP_VERSION</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registers.JOB_CAPACITY_REGISTER_MAP_VERSION" title="dau_core.registers.JOB_CAPACITY_REGISTER_MAP_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JOB_CAPACITY_REGISTER_MAP_VERSION</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1910,6 +1928,21 @@
 <dd></dd></dl>
 
 </dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_core.registers.LANE_ENABLE_REGISTER">
+<span class="sig-prename descclassname"><span class="pre">dau_core.registers.</span></span><span class="sig-name descname"><span class="pre">LANE_ENABLE_REGISTER</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">136</span></em><a class="headerlink" href="#dau_core.registers.LANE_ENABLE_REGISTER" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_core.registers.CONFIG_REGISTER_BASE">
+<span class="sig-prename descclassname"><span class="pre">dau_core.registers.</span></span><span class="sig-name descname"><span class="pre">CONFIG_REGISTER_BASE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1024</span></em><a class="headerlink" href="#dau_core.registers.CONFIG_REGISTER_BASE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_core.registers.CONFIG_REGISTER_END">
+<span class="sig-prename descclassname"><span class="pre">dau_core.registers.</span></span><span class="sig-name descname"><span class="pre">CONFIG_REGISTER_END</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4032</span></em><a class="headerlink" href="#dau_core.registers.CONFIG_REGISTER_END" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_core.registers.HandleTableControlFlag">
@@ -2725,6 +2758,15 @@ reports for its three handles like any other job.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.registers.HandleTableRegisterOffset.JOB_HANDLE_GENERATION">HandleTableRegisterOffset.JOB_HANDLE_GENERATION</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.LANE_ENABLE_REGISTER">LANE_ENABLE_REGISTER</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.CONFIG_REGISTER_BASE">CONFIG_REGISTER_BASE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registers.CONFIG_REGISTER_END">CONFIG_REGISTER_END</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registers.HandleTableControlFlag">HandleTableControlFlag</a>

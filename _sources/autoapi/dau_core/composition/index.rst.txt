@@ -30,6 +30,8 @@ Attributes
    dau_core.composition._SCAN_SHELL_ROLES
    dau_core.composition.LOAD_PHASE_BINDING
    dau_core.composition.SORT_JOB_HANDLES
+   dau_core.composition._SIZED_LITERAL
+   dau_core.composition._LITERAL_BASE
    dau_core.composition.SPEC_CANONICAL_VERSION
 
 
@@ -49,6 +51,7 @@ Classes
    dau_core.composition.CoreSpec
    dau_core.composition.LaneSpec
    dau_core.composition.ScanCompositionSpec
+   dau_core.composition.ConfigRegister
    dau_core.composition.StageRate
    dau_core.composition.ThroughputBreakdown
 
@@ -65,6 +68,8 @@ Functions
    dau_core.composition.lane_result_bytes
    dau_core.composition.stream_shape_mismatches
    dau_core.composition.throughput_rows_per_cycle
+   dau_core.composition.sized_literal
+   dau_core.composition.config_registers
    dau_core.composition.throughput_breakdown
    dau_core.composition.sort_passes
    dau_core.composition.estimated_resources
@@ -321,11 +326,20 @@ Module Contents
 
 
 
+   .. py:attribute:: reconfigurable
+      :type:  bool
+      :value: False
+
+
+
    .. py:method:: model_post_init(context) -> None
 
       Override this method to perform additional initialization after `__init__` and `model_construct`.
       This is useful if you want to do some validation that requires the entire model to be initialized.
 
+
+
+   .. py:method:: _validate_reconfigurable() -> None
 
 
    .. py:method:: _validate_sort_engine(engine: CoreSpec) -> None
@@ -441,6 +455,71 @@ Module Contents
    the composition never guesses it — that is the planner's to supply.
 
 
+.. py:data:: _SIZED_LITERAL
+
+.. py:data:: _LITERAL_BASE
+
+.. py:function:: sized_literal(text: str) -> tuple[int, int]
+
+   The width in bits and the value of a sized, unsigned SystemVerilog
+   literal (``32'd8766``, ``4'b0010``, ``8'hFF``), the form a config port
+   takes when it is bound to a constant.
+
+
+.. py:class:: ConfigRegister
+
+   One config port of a reconfigurable design as a host sees it: the
+   core it belongs to (``lane`` is None for the front unpack, ``core`` the
+   position in the lane's cores), the window offset of its low word, its
+   width and the value it resets to.
+
+
+   .. py:attribute:: lane
+      :type:  int | None
+
+
+   .. py:attribute:: core
+      :type:  int
+
+
+   .. py:attribute:: port
+      :type:  str
+
+
+   .. py:attribute:: offset
+      :type:  int
+
+
+   .. py:attribute:: width
+      :type:  int
+
+
+   .. py:attribute:: reset
+      :type:  int
+
+
+   .. py:property:: words
+      :type: int
+
+
+
+   .. py:method:: writes(value: int) -> tuple[tuple[int, int], ...]
+
+      The register writes that set this port to ``value``: (window
+      offset, 32-bit word), low word first.
+
+
+
+.. py:function:: config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]
+
+   The config registers of a reconfigurable composition, in window
+   order: the front unpack's ports, then each lane's cores in stream order,
+   a core's ports by name. Port order is by name because the canonical
+   spec sorts its keys, so a spec read back from a manifest assigns the
+   offsets the build assigned. Empty for a composition that is not
+   reconfigurable.
+
+
 .. py:class:: StageRate
 
    One stage of the composed rate model: its declared ingest floor in
@@ -517,7 +596,7 @@ Module Contents
 
 
 .. py:data:: SPEC_CANONICAL_VERSION
-   :value: '10'
+   :value: '11'
 
 
 .. py:function:: canonical_spec_json(spec: ScanCompositionSpec) -> str
