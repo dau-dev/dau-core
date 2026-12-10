@@ -168,8 +168,8 @@ class CapabilityContract(CheckedModel):
     # declaration.
     reconfigurable: bool = False
     # the front unpack, when the design reads packed rows: its config is the
-    # field layout the staged rows must have (a register on a reconfigurable
-    # design) and its params the beat it widens to
+    # field layout the staged rows must have and its params the beat it
+    # widens to
     front_unpack: CoreCapability | None = None
     # the sort engine of a sort design, which has no lanes: its params say
     # the rows of a run after the first pass (CAPACITY), the runs merged at a

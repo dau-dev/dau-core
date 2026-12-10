@@ -276,13 +276,16 @@ class ScanCompositionSpec(CheckedModel):
     # ``data_width`` is the engine's beat and ``handle_table_capacity`` holds
     # the three handles a job names.
     sort_engine: CoreSpec | None = None
-    # RUNTIME CONFIGURATION: the config ports of the front unpack and of
-    # every lane core are registers a host writes between jobs
-    # (:func:`config_registers`), each reset to the value this spec binds,
-    # and one more register enables the lanes a job uses
-    # (``registers.LANE_ENABLE_REGISTER``). Left at reset the design is the
-    # one the spec names. It is hardware the design carries, so a
-    # reconfigurable design and a fixed one are different bitstreams.
+    # RUNTIME CONFIGURATION: the config ports of every lane core are
+    # registers a host writes between jobs (:func:`config_registers`), each
+    # reset to the value this spec binds, and one more register enables the
+    # lanes a job uses (``registers.LANE_ENABLE_REGISTER``). Left at reset
+    # the design is the one the spec names. The front unpack keeps the
+    # layout it is built with: as registers its field offsets and widths
+    # turn fixed wiring into shifters on the path from the reader to every
+    # lane, which missed 150 MHz on a K325T by 1.7 ns (2026-12-10). It is
+    # hardware the design carries, so a reconfigurable design and a fixed
+    # one are different bitstreams.
     reconfigurable: bool = False
 
     def model_post_init(self, context) -> None:
@@ -555,9 +558,7 @@ class ScanCompositionSpec(CheckedModel):
             ("a shared partitioner", self.partitioner),
         ):
             if placed is not None:
-                raise CompositionError(
-                    f"a reconfigurable composition cannot place {what}: only the front unpack and lane cores take config registers"
-                )
+                raise CompositionError(f"a reconfigurable composition cannot place {what}: only lane cores take config registers")
         config_registers(self)
 
     def _validate_sort_engine(self, engine: CoreSpec) -> None:
@@ -826,11 +827,10 @@ def sized_literal(text: str) -> tuple[int, int]:
 @dataclass(frozen=True)
 class ConfigRegister:
     """One config port of a reconfigurable design as a host sees it: the
-    core it belongs to (``lane`` is None for the front unpack, ``core`` the
-    position in the lane's cores), the window offset of its low word, its
-    width and the value it resets to."""
+    core it belongs to (its lane and its position in the lane's cores), the
+    window offset of its low word, its width and the value it resets to."""
 
-    lane: int | None
+    lane: int
     core: int
     port: str
     offset: int
@@ -851,18 +851,13 @@ class ConfigRegister:
 
 def config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]:
     """The config registers of a reconfigurable composition, in window
-    order: the front unpack's ports, then each lane's cores in stream order,
-    a core's ports by name. Port order is by name because the canonical
-    spec sorts its keys, so a spec read back from a manifest assigns the
-    offsets the build assigned. Empty for a composition that is not
-    reconfigurable."""
+    order: each lane's cores in stream order, a core's ports by name. Port
+    order is by name because the canonical spec sorts its keys, so a spec
+    read back from a manifest assigns the offsets the build assigned. Empty
+    for a composition that is not reconfigurable."""
     if not spec.reconfigurable:
         return ()
-    cores: list[tuple[int | None, int, CoreSpec]] = []
-    if spec.front_unpack is not None:
-        cores.append((None, 0, spec.front_unpack))
-    for lane_index, lane in enumerate(spec.lanes):
-        cores.extend((lane_index, position, core_spec) for position, core_spec in enumerate(lane.cores))
+    cores = [(lane_index, position, core_spec) for lane_index, lane in enumerate(spec.lanes) for position, core_spec in enumerate(lane.cores)]
     registers: list[ConfigRegister] = []
     offset = CONFIG_REGISTER_BASE
     for lane_index, position, core_spec in cores:
