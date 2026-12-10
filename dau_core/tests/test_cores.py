@@ -394,7 +394,7 @@ def test_the_width_named_cores_are_exactly_the_declared_ones() -> None:
 # DEPARTURES ARE NOT: a rename or a removal must bump SPEC_CANONICAL_VERSION
 # in the SAME change, so recorded texts can be refused by version rather than
 # by whatever the registry says about the first departed name a reader meets.
-CANONICAL_PALETTE_VERSION = "10"
+CANONICAL_PALETTE_VERSION = "11"
 CANONICAL_PALETTE: frozenset[str] = frozenset(
     {
         "arrow-lite-stream-aggregation",

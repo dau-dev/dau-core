@@ -1013,7 +1013,9 @@ def test_spec_hash_pinned_fixture() -> None:
     #
     # canonical version 10: the spec gained sort_engine, which every text
     # now spells (as null here), so the digest moved again.
-    assert spec_hash(spec) == "10:08ea36f01dbb9808d86ae2aac252a1978a5feb4f47f55be0cd75d320540f89c4"
+    #
+    # canonical version 11: the spec gained reconfigurable (false here).
+    assert spec_hash(spec) == "11:c23f20a9812fc638ab391f749d559566f8338dc69e57155040c108aa3e136677"
 
 
 def test_spec_from_canonical_revalidates() -> None:
@@ -2009,3 +2011,107 @@ def test_a_sort_composition_has_no_ingest_rate() -> None:
 
     with pytest.raises(CompositionError, match="sort_passes"):
         throughput_rows_per_cycle(_sort_spec())
+
+
+def _packed_two_query_spec(**fields) -> ScanCompositionSpec:
+    """A filtered sum lane and a kept-groups lane behind one packed front,
+    eight rows a beat: two queries' lanes in one design."""
+    unpack = {f"cfg_field{i}_{name}": value for i in range(4) for name, value in (("offset", f"6'd{16 * i}"), ("width", "6'd16"), ("signed", "1'b0"))}
+    filter_config = {f"cfg_{name}{i}": value for i in range(3) for name, value in (("field", "2'd0"), ("op", "3'd0"), ("constant", "32'd0"))}
+    filter_config.update(cfg_op0="3'd6", cfg_constant0="32'd8766", cfg_combine01="2'd0", cfg_combine2="2'd0")
+    return ScanCompositionSpec(
+        name="two-queries",
+        data_width=512,
+        front_unpack=CoreSpec(core="row-unpack", config={**unpack, "cfg_bypass": "1'b0"}, params={"OUT_WIDTH": 1024}),
+        lanes=(
+            LaneSpec(
+                cores=(
+                    CoreSpec(core="wide-row-predicate-filter", config=filter_config, params={"SLOTS": 8}),
+                    CoreSpec(core="wide-field-sum-aggregation", config={"cfg_field_mask": "4'b0010"}, params={"SLOTS": 8}),
+                )
+            ),
+            LaneSpec(
+                cores=(
+                    CoreSpec(
+                        core="wide-grouped-field-sum-aggregation",
+                        config={"cfg_keep_op": "3'd5", "cfg_keep_constant": "64'd300", "cfg_keep_field": "3'd1", "cfg_field_mask": "4'b0010"},
+                        params={"MAX_GROUPS": 1024, "SLOTS": 8},
+                    ),
+                )
+            ),
+        ),
+        **fields,
+    )
+
+
+def test_a_fixed_spec_has_no_config_registers() -> None:
+    from dau_core.composition import config_registers
+
+    assert config_registers(_packed_two_query_spec()) == ()
+
+
+def test_a_reconfigurable_spec_has_a_register_for_each_config_port() -> None:
+    from dau_core.composition import config_registers
+    from dau_core.registers import CONFIG_REGISTER_BASE
+
+    spec = _packed_two_query_spec(reconfigurable=True)
+    registers = config_registers(spec)
+    # the front unpack's thirteen ports, the filter's eleven, the two sinks' one and four
+    assert len(registers) == 13 + 11 + 1 + 4
+    assert [(register.lane, register.core) for register in registers[:13]] == [(None, 0)] * 13
+    assert registers[0].offset == CONFIG_REGISTER_BASE
+    # ports go by name within a core, one word each
+    assert [register.port for register in registers[:3]] == ["cfg_bypass", "cfg_field0_offset", "cfg_field0_signed"]
+    constant = next(register for register in registers if register.port == "cfg_constant0")
+    assert (constant.lane, constant.core, constant.width, constant.reset) == (0, 0, 32, 8766)
+    # a 64-bit port takes two words, and the next register sits after both
+    keep = next(register for register in registers if register.port == "cfg_keep_constant")
+    assert (keep.lane, keep.core, keep.width, keep.reset, keep.words) == (1, 0, 64, 300, 2)
+    after = registers[registers.index(keep) + 1]
+    assert after.offset == keep.offset + 8
+    assert keep.writes((7 << 32) | 5) == ((keep.offset, 5), (keep.offset + 4, 7))
+    with pytest.raises(ValueError, match="does not fit"):
+        constant.writes(1 << 32)
+    offsets = [register.offset for register in registers]
+    assert offsets == sorted(set(offsets))
+
+
+def test_config_register_offsets_are_the_same_read_back_from_the_canonical_form() -> None:
+    from dau_core.composition import canonical_spec_json, config_registers, spec_from_canonical
+
+    # the kept-groups sink's ports are written out of name order above; the
+    # canonical form sorts them, and a host reads the spec from that form
+    spec = _packed_two_query_spec(reconfigurable=True)
+    assert config_registers(spec_from_canonical(canonical_spec_json(spec))) == config_registers(spec)
+
+
+def test_reconfigurable_changes_the_design_identity() -> None:
+    from dau_core.composition import spec_hash
+
+    assert spec_hash(_packed_two_query_spec(reconfigurable=True)) != spec_hash(_packed_two_query_spec())
+
+
+def test_a_reconfigurable_spec_refuses_what_takes_no_config_register() -> None:
+    fixed = _packed_two_query_spec()
+    symbolic = fixed.lanes[0].cores[0].model_copy(update={"config": {**fixed.lanes[0].cores[0].config, "cfg_constant0": "threshold"}})
+    with pytest.raises(CompositionError, match=r"port 'cfg_constant0' cannot be a config register: 'threshold' is not a sized unsigned literal"):
+        ScanCompositionSpec(
+            name="bad",
+            data_width=512,
+            front_unpack=fixed.front_unpack,
+            lanes=(LaneSpec(cores=(symbolic, fixed.lanes[0].cores[1])),),
+            reconfigurable=True,
+        )
+    with pytest.raises(CompositionError, match="cannot place a sort design"):
+        _sort_spec(reconfigurable=True)
+
+
+def test_sized_literal_reads_width_and_value() -> None:
+    from dau_core.composition import sized_literal
+
+    assert sized_literal("32'd8766") == (32, 8766)
+    assert sized_literal("4'b0010") == (4, 2)
+    assert sized_literal("8'hFF") == (8, 255)
+    for bad in ("8766", "2'd4", "32'sd5", "load_phase"):
+        with pytest.raises(CompositionError):
+            sized_literal(bad)
