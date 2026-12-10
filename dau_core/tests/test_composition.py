@@ -2056,12 +2056,17 @@ def test_a_reconfigurable_spec_has_a_register_for_each_config_port() -> None:
 
     spec = _packed_two_query_spec(reconfigurable=True)
     registers = config_registers(spec)
-    # the front unpack's thirteen ports, the filter's eleven, the two sinks' one and four
-    assert len(registers) == 13 + 11 + 1 + 4
-    assert [(register.lane, register.core) for register in registers[:13]] == [(None, 0)] * 13
+    # the filter's eleven ports and the two sinks' one and four; the front
+    # unpack's layout is not a register
+    assert len(registers) == 11 + 1 + 4
+    assert not any(register.port.startswith(("cfg_bypass", "cfg_field0_offset")) for register in registers)
     assert registers[0].offset == CONFIG_REGISTER_BASE
     # ports go by name within a core, one word each
-    assert [register.port for register in registers[:3]] == ["cfg_bypass", "cfg_field0_offset", "cfg_field0_signed"]
+    assert [(register.lane, register.core, register.port) for register in registers[:3]] == [
+        (0, 0, "cfg_combine01"),
+        (0, 0, "cfg_combine2"),
+        (0, 0, "cfg_constant0"),
+    ]
     constant = next(register for register in registers if register.port == "cfg_constant0")
     assert (constant.lane, constant.core, constant.width, constant.reset) == (0, 0, 32, 8766)
     # a 64-bit port takes two words, and the next register sits after both
