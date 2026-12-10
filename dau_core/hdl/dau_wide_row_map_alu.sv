@@ -5,9 +5,9 @@
 // (field i at bits [32*i +: 32]). The configured dau_map_alu_pkg transform
 // is applied independently to every non-pad row; the reserved ALL-ONES
 // 128-bit PAD passes through unchanged. A globally stalled pipeline preserves
-// elastic valid/ready flow, positions, and input_last: one multiply stage
-// ahead of PIPELINE_DEPTH carrier stages, so a beat retires PIPELINE_DEPTH+1
-// cycles after it is accepted, one beat per cycle throughout.
+// elastic valid/ready flow, positions, and input_last: an operand stage and
+// a multiply stage ahead of PIPELINE_DEPTH carrier stages, so a beat retires
+// PIPELINE_DEPTH+2 cycles after it is accepted, one beat per cycle throughout.
 //
 // Config latches on the first beat of each batch. Invalid config drains the
 // batch and reports ERR_CONFIG, matching the 64-bit row core. Whole-row
@@ -82,9 +82,9 @@ module dau_wide_row_map_alu
     // finishing it (shift, saturate) and re-muxing the destination field in
     // the same cycle put all of that between two pipeline registers, which
     // is what the whole core's critical path was. Registering the product
-    // splits it: operand select + multiply land here, finish + destination
-    // mux land in pipeline_data[0]. Costs one cycle of latency and no
-    // throughput -- the pipeline still retires one beat per cycle.
+    // splits it: the multiply lands here, finish + destination mux land in
+    // pipeline_data[0]. Costs one cycle of latency and no throughput -- the
+    // pipeline still retires one beat per cycle.
     logic [127:0]       mul_row     [0:SLOTS-1];
     logic signed [63:0] mul_product [0:SLOTS-1];
     logic [31:0]        mul_cheap   [0:SLOTS-1];
@@ -93,6 +93,22 @@ module dau_wide_row_map_alu
     logic [4:0]         mul_shift;
     logic               mul_valid;
     logic               mul_last;
+
+    // The operand stage. Choosing the two source fields is a mux on the
+    // config, and on the first beat of a batch the config comes from the
+    // ports. With the ports bound to literals that folds to wiring; with
+    // registers behind them it is logic in front of the multiplier, and it
+    // was the critical path of a reconfigurable design. Registering the
+    // chosen operands gives the multiplier a cycle to itself. One more cycle
+    // of latency, no throughput.
+    logic [127:0] opr_row [0:SLOTS-1];
+    logic [31:0]  opr_a   [0:SLOTS-1];
+    logic [31:0]  opr_b   [0:SLOTS-1];
+    logic [2:0]   opr_op;
+    logic [1:0]   opr_dst;
+    logic [4:0]   opr_shift;
+    logic         opr_valid;
+    logic         opr_last;
 
     // the beat being accepted, with this batch's config already resolved
     logic [127:0] beat_row [0:SLOTS-1];
@@ -191,15 +207,26 @@ module dau_wide_row_map_alu
                 pipeline_last[0] <= mul_last;
 
                 for (int s = 0; s < SLOTS; s++) begin
-                    mul_row[s] <= beat_row[s];
-                    mul_product[s] <= signed'(beat_a[s]) * signed'(beat_b[s]);
-                    mul_cheap[s] <= map_cheap_result(sel_op, beat_a[s], beat_b[s], sel_shift);
+                    mul_row[s] <= opr_row[s];
+                    mul_product[s] <= signed'(opr_a[s]) * signed'(opr_b[s]);
+                    mul_cheap[s] <= map_cheap_result(opr_op, opr_a[s], opr_b[s], opr_shift);
                 end
-                mul_op <= sel_op;
-                mul_dst <= sel_dst;
-                mul_shift <= sel_shift;
-                mul_valid <= accepted_map_beat;
-                mul_last <= input_last;
+                mul_op <= opr_op;
+                mul_dst <= opr_dst;
+                mul_shift <= opr_shift;
+                mul_valid <= opr_valid;
+                mul_last <= opr_last;
+
+                for (int s = 0; s < SLOTS; s++) begin
+                    opr_row[s] <= beat_row[s];
+                    opr_a[s] <= beat_a[s];
+                    opr_b[s] <= beat_b[s];
+                end
+                opr_op <= sel_op;
+                opr_dst <= sel_dst;
+                opr_shift <= sel_shift;
+                opr_valid <= accepted_map_beat;
+                opr_last <= input_last;
             end
 
             if (output_fire && output_last) begin
@@ -257,10 +284,12 @@ module dau_wide_row_map_alu
             batch_open <= 1'b0;
             batch_input_closed <= 1'b0;
             pipeline_valid <= '0;
-            // the multiply stage is part of the pipeline this invalidates.
-            // Every current call site also fires input_fire and so assigns
-            // mul_valid on the same edge, but that is a property of the call
-            // sites, not of the error path; clear it here so it stays true.
+            // the operand and multiply stages are part of the pipeline this
+            // invalidates. Every current call site also fires input_fire and
+            // so assigns opr_valid on the same edge, but that is a property
+            // of the call sites, not of the error path; clear both here so
+            // it stays true.
+            opr_valid <= 1'b0;
             mul_valid <= 1'b0;
             status_valid <= 1'b1;
             status_error <= 1'b1;
@@ -283,6 +312,16 @@ module dau_wide_row_map_alu
             pipeline_last <= '0;
             for (int stage = 0; stage < PIPELINE_DEPTH; stage++) begin
                 pipeline_data[stage] <= '0;
+            end
+            opr_valid <= 1'b0;
+            opr_last <= 1'b0;
+            opr_op <= 3'd0;
+            opr_dst <= 2'd0;
+            opr_shift <= 5'd0;
+            for (int s = 0; s < SLOTS; s++) begin
+                opr_row[s] <= '0;
+                opr_a[s] <= 32'd0;
+                opr_b[s] <= 32'd0;
             end
             mul_valid <= 1'b0;
             mul_last <= 1'b0;

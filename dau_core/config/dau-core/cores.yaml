@@ -4603,96 +4603,94 @@ wide-row-map-alu:
   # xc7a200t point was taken BEFORE the multiply was registered and describes
   # HDL that no longer exists, so it is deliberately absent rather than
   # carried forward -- that stale point is what hid a -1.383 ns violation.
-  measured_from: 1:e3dc08bbf7de87503a9a9134d756fa0b000692b2d70421b3d2b1e93a5021f86f
+  # RE-MEASURED 2026-12-10, every point, via
+  # dau-build task=tasks/build/synthesize-cores, after the operand stage
+  # was added: the chosen operands are registered, so the multiplier has a
+  # cycle to itself. Slack at SLOTS 8 and 150 MHz on the Kintex went from
+  # +0.638 ns to +2.559 ns for 1552 more FF and 158 more LUT.
+  measured_from: 1:e7928d00b632021a70f7458ced0a02821c7b28dd49ab9dfccab3df490aacf1e6
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 1, PIPELINE_DEPTH: 3}
-      lut: 752
-      ff: 617
+      lut: 677
+      ff: 821
       bram36: 0.0
       dsp: 4
       timing: met
-      wns_ns: 0.898
+      wns_ns: 2.940
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 1, PIPELINE_DEPTH: 3}
-      lut: 747
-      ff: 617
+      lut: 677
+      ff: 821
       bram36: 0.0
       dsp: 4
       timing: met
-      wns_ns: 2.046
+      wns_ns: 3.892
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 2, PIPELINE_DEPTH: 3}
-      lut: 1549
-      ff: 1195
+      lut: 1310
+      ff: 1591
       bram36: 0.0
       dsp: 8
       timing: met
-      wns_ns: 0.865
+      wns_ns: 2.940
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 2, PIPELINE_DEPTH: 3}
-      lut: 1518
-      ff: 1195
+      lut: 1310
+      ff: 1591
       bram36: 0.0
       dsp: 8
       timing: met
-      wns_ns: 2.005
+      wns_ns: 3.892
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3}
-      lut: 2761
-      ff: 2351
+      lut: 2840
+      ff: 3131
       bram36: 0.0
       dsp: 16
       timing: met
-      wns_ns: 0.348
-    # Re-measured 2026-08-18: recorded as 2763 LUT / +1.983 ns by #128 and
-    # reproducing at 2761 / +1.984 on unmodified main, so the record was
-    # already stale before this change touched anything. The Artix point at
-    # the same SLOTS was 2761 all along.
+      wns_ns: 2.940
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3}
-      lut: 2761
-      ff: 2351
+      lut: 2840
+      ff: 3131
       bram36: 0.0
       dsp: 16
       timing: met
-      wns_ns: 1.984
-    # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
+      wns_ns: 3.892
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5492
-      ff: 4667
+      lut: 5650
+      ff: 6219
       bram36: 0.0
       dsp: 32
       timing: met
-      wns_ns: 1.971
-    # Measured 2026-08-11 at 150 MHz via dau-build task=tasks/build/synthesize-cores.
+      wns_ns: 3.892
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5492
-      ff: 4667
+      lut: 5650
+      ff: 6219
       bram36: 0.0
       dsp: 32
       timing: met
-      wns_ns: 0.638
-    # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
+      wns_ns: 2.559
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5492
-      ff: 4667
+      lut: 5650
+      ff: 6219
       bram36: 0.0
       dsp: 32
       timing: met
-      wns_ns: 0.335
+      wns_ns: 2.940
   contract_kind: wide-row-stream
   record_words: 2
   supports_pipeline_depth: true
