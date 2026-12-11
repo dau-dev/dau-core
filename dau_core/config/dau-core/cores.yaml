@@ -1347,7 +1347,9 @@ wide-streaming-top-k:
   # Measured 2026-12-04 via dau-build task=tasks/build/synthesize-cores: K in
   # {8, 16, 32, 64, 128} at SLOTS=1 on xc7a200t (a 128-bit read feed) and at
   # SLOTS=4 on xc7k325t (a 512-bit one). LUT follows K as on streaming-top-k,
-  # and the slack leaves room for a faster clock.
+  # and the slack leaves room for a faster clock. Measured 2026-12-11 the
+  # same way: SLOTS=8 on xc7k325t (packed rows behind a 1024-bit unpack) at
+  # 8 ns and at 6.66667 ns.
   measured_from: 1:7455da8a2169992d63b319e71950d908345d74db9d4f99f195f0201d17e6af78
   resources:
     - part: xc7a200tfbg484-2
@@ -1440,6 +1442,96 @@ wide-streaming-top-k:
       dsp: 0
       timing: met
       wns_ns: 4.580
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 8, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 2814
+      ff: 2296
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.388
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 16, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 3979
+      ff: 3311
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.353
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 32, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 6401
+      ff: 5391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.335
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 64, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 15176
+      ff: 9531
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.850
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {K: 128, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 30870
+      ff: 17832
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.540
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {K: 8, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 2814
+      ff: 2296
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.055
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {K: 16, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 3979
+      ff: 3311
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.020
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {K: 32, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 6401
+      ff: 5391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.002
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {K: 64, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 15176
+      ff: 9531
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.517
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {K: 128, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 31319
+      ff: 17837
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.244
   count_port: top_count
   contract_kind: wide-row-stream
   record_words: 2
