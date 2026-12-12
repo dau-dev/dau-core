@@ -180,6 +180,8 @@ def test_every_selectable_operator_declares_its_ingest_rate() -> None:
         # its bench measures one row per cycle over descending keys
         "streaming-merge-sorter",
         "stride-distributor",
+        # every slot has a read port of its own: SLOTS lookups a cycle
+        "wide-key-membership-filter",
         "wide-row-predicate-filter",
         "wide-row-predicate-select",
         "wide-row-map-alu",
@@ -458,6 +460,7 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "wide-field-sum-aggregation",
         "wide-group-table-sum",
         "wide-grouped-field-sum-aggregation",
+        "wide-key-membership-filter",
         "wide-row-map-alu",
         "wide-row-predicate-filter",
         "wide-row-predicate-select",
@@ -669,6 +672,7 @@ def test_silent_on_success_operator_set_is_pinned() -> None:
         "row-unpack",
         "int32-record-gather",
         "time-bucket-key",
+        "wide-key-membership-filter",
         "wide-row-predicate-filter",
         "wide-row-predicate-select",
         "wide-row-map-alu",

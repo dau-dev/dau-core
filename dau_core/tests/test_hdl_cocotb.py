@@ -891,6 +891,18 @@ def test_key_membership_filter_runs_real_cocotb_against_systemverilog(tmp_path: 
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize("slots", [1, 2, 4, 8])
+def test_wide_key_membership_filter_runs_real_cocotb_against_systemverilog(tmp_path: Path, slots: int) -> None:
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_wide_key_membership_filter.sv",),
+        hdl_toplevel="dau_wide_key_membership_filter",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_wide_key_membership_filter_tb",
+        tmp_path=tmp_path,
+        parameters={"SLOTS": slots, "KEY_SPACE": 4096},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 def test_key_membership_filter_single_word_bitmap_runs_real_cocotb(tmp_path: Path) -> None:
     # KEY_SPACE=64 is the WORDS==1 corner: a single-word bitmap (AWIDTH forced
     # to 1, the LOAD phase closing out from S_ARM without entering S_LOAD)

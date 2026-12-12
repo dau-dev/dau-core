@@ -596,11 +596,17 @@ class ScanCompositionSpec(CheckedModel):
         reach every load core unmolested, so the shape is constrained: every
         lane's ``chain[0]`` is the load core (uniformly — a loadless lane
         would misread the image as rows), no partition filters, no shared
-        partitioner (the broadcast delivers the image to every lane), no
-        front unpacker (it would re-slice image words), and — for a BITMAP_64
-        load core — ``KEY_SPACE`` a multiple of 128 so the
+        partitioner (the broadcast delivers the image to every lane), and —
+        for a BITMAP_64 load core — ``KEY_SPACE`` a multiple of 128 so the
         ``KEY_SPACE/64``-word image lands on the 16-byte input length grid
-        (QUAD_ROWS images are 16-byte rows, always on the grid)."""
+        (QUAD_ROWS images are 16-byte rows, always on the grid; a wide load
+        core declares the multiple its own beat needs).
+
+        Two of those rules have a way through. A front unpacker would
+        re-slice the image words, so it must bind ``cfg_bypass`` to the same
+        symbol: the LOAD image then passes it as the quad rows it already
+        is. And a reconfigurable composition may hold loadless lanes: every
+        lane has an enable, and a LOAD job enables only the lane it loads."""
 
         def binds_load(core_spec: CoreSpec | None) -> bool:
             return core_spec is not None and core_spec.config.get("cfg_load") == LOAD_PHASE_BINDING
@@ -619,8 +625,17 @@ class ScanCompositionSpec(CheckedModel):
                     "(the LOAD image must reach it unmolested)"
                 )
 
+        def bypasses_load(core_spec: CoreSpec | None) -> bool:
+            return core_spec is not None and core_spec.config.get("cfg_bypass") == LOAD_PHASE_BINDING
+
         stray(self.partitioner, "partitioner")
-        stray(self.front_unpack, "front unpacker")
+        if self.front_unpack is not None:
+            # the unpacker's bypass select is the one front port the phase drives
+            bound = sorted(key for key, value in self.front_unpack.config.items() if value == LOAD_PHASE_BINDING and key != "cfg_bypass")
+            if bound:
+                raise CompositionError(
+                    f"front unpacker {self.front_unpack.core!r} binds {bound[0]!r} to the reserved {LOAD_PHASE_BINDING!r} symbol; only cfg_bypass may"
+                )
         stray(self.front_gearbox, "front gearbox")
         for lane in self.lanes:
             stray(lane.sink, "lane sink")
@@ -630,17 +645,22 @@ class ScanCompositionSpec(CheckedModel):
 
         load_lanes = [lane for lane in self.lanes if lane.chain and binds_load(lane.chain[0])]
         if not load_lanes:
+            front = self.front_unpack
+            if front is not None and bypasses_load(front):
+                raise CompositionError(f"front unpacker {front.core!r} binds cfg_bypass to {LOAD_PHASE_BINDING!r}, but no lane loads an image")
             return
-        if len(load_lanes) != len(self.lanes):
+        if len(load_lanes) != len(self.lanes) and not self.reconfigurable:
             raise CompositionError(
                 "a two-phase composition must carry the load core at chain[0] of EVERY lane: a loadless lane would misread the "
                 f"LOAD image as rows ({len(load_lanes)} of {len(self.lanes)} lanes bind cfg_load to {LOAD_PHASE_BINDING!r})"
             )
         if self.partitioner is not None:
             raise CompositionError("a two-phase composition cannot use a shared partitioner: the LOAD image must broadcast to every lane's load core")
-        if self.front_unpack is not None:
-            raise CompositionError("a two-phase composition cannot use a front unpacker: it would re-slice the LOAD image words")
-        for lane in self.lanes:
+        if self.front_unpack is not None and not bypasses_load(self.front_unpack):
+            raise CompositionError(
+                f"a two-phase composition's front unpacker must bind cfg_bypass to {LOAD_PHASE_BINDING!r}: unpacking would re-slice the LOAD image words"
+            )
+        for lane in load_lanes:
             if lane.partition is not None:
                 raise CompositionError(
                     f"a two-phase composition cannot use per-lane partition filters: {lane.partition.core!r} would filter the LOAD image"
@@ -868,8 +888,9 @@ def config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]:
         if unbound:
             raise CompositionError(f"front unpacker {spec.front_unpack.core!r} does not bind {unbound}, which a job sets on a reconfigurable design")
         cores.append((None, 0, spec.front_unpack, sorted(job_config)))
+    # a port bound to the load phase is driven by the LOAD_PHASE register
     cores.extend(
-        (lane_index, position, core_spec, sorted(core_spec.config))
+        (lane_index, position, core_spec, sorted(port for port, value in core_spec.config.items() if value != LOAD_PHASE_BINDING))
         for lane_index, lane in enumerate(spec.lanes)
         for position, core_spec in enumerate(lane.cores)
     )

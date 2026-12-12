@@ -141,6 +141,7 @@ in-set:
     - {frame: 'frame.join(other, left_on="key", right_on="other_key", how="anti")', config: {cfg_mode: ANTI}}
   cores:
     - core: key-membership-filter
+      wide: wide-key-membership-filter
       inputs:
         key: {source: row-key}
         values: {source: load-image}       # streamed in the LOAD phase as a bitmap

@@ -3395,6 +3395,202 @@ key-membership-filter:
       # only int32 is MEASURED; the RTL elaborates the whole declared range
       choices: [int32]
 
+wide-key-membership-filter:
+  _target_: dau_core.cores.CoreDefinition
+  config_operators:
+    cfg_kind: dau_core.operators:MembershipKind
+    cfg_mode: dau_core.operators:MembershipMode
+  name: wide-key-membership-filter
+  kind: operator
+  module: dau_wide_key_membership_filter
+  source: dau_wide_key_membership_filter.sv
+  description: 'Wide-lane key-set membership filter: the key-membership-filter widened to SLOTS whole quad rows per beat.
+    A build set is loaded into an exact direct-mapped bitmap in a LOAD batch (the same KEY_SPACE/64-word image the 64-bit
+    core loads, 2*SLOTS words a beat), then each row of a PROBE batch keeps or drops by whether its key is a member;
+    cfg_mode selects semi or anti. A dropped row is replaced by the PAD row, so positions are preserved, and PAD rows
+    pass without a lookup. A beat is SLOTS lookups in one cycle, so the bitmap is held in ceil(SLOTS/2) dual-port copies:
+    bram36 is that many times the 64-bit core''s, and no fewer than two a copy.'
+  golden: dau_core.operators:filter_rows_by_membership
+  bench: dau_core.tests.cocotb_benches.dau_wide_key_membership_filter_tb
+  # Measured 2026-12-12 via dau-build task=tasks/build/synthesize-cores, at
+  # the KEY_SPACE rungs of the 64-bit core. A copy of the bitmap is
+  # KEY_SPACE / 32768 RAMB36, as that core's bitmap is, and no fewer than
+  # two (a 64-bit word on each of two ports spans two), so bram36 =
+  # ceil(SLOTS/2) * max(2, KEY_SPACE / 32768): eight rows a beat over 2^21
+  # keys place 256 of the Kintex's 445. Every point meets its clock, the
+  # 6.66667 ns ones by 3 ns.
+  measured_from: 1:c9d420476a9fd55da283734aaadd0ed3cbfa2ee8b4180d8169d347b1ba607923
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 1129
+      ff: 2432
+      bram36: 4.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.131
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 1129
+      ff: 2432
+      bram36: 4.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.933
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 2141
+      ff: 4777
+      bram36: 8.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.603
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 2141
+      ff: 4777
+      bram36: 8.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.270
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 1136
+      ff: 2457
+      bram36: 8.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.131
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 1136
+      ff: 2457
+      bram36: 8.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.933
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 2134
+      ff: 4823
+      bram36: 16.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.352
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 2134
+      ff: 4823
+      bram36: 16.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.019
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 1138
+      ff: 2467
+      bram36: 32.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.131
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 1126
+      ff: 2467
+      bram36: 32.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.933
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 2136
+      ff: 4840
+      bram36: 64.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.603
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 2136
+      ff: 4840
+      bram36: 64.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.270
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 1275
+      ff: 2567
+      bram36: 128.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.124
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 1227
+      ff: 2567
+      bram36: 128.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.926
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 2325
+      ff: 5042
+      bram36: 256.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.603
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 8, KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 2325
+      ff: 5042
+      bram36: 256.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.270
+  count_port: selected_count
+  contract_kind: wide-row-stream
+  record_words: 2
+  ingest:
+    rows: 1
+    per_cycles: 1
+    scales_with_param: SLOTS
+  unit_kind: membership
+  load_image: bitmap-64
+  parameters:
+    SLOTS:
+      default: 4
+      choices: [1, 2, 4, 8]
+    KEY_SPACE:
+      default: 4096
+      # the image is whole beats at every SLOTS: 8 rows of 128 bits
+      multiple_of: 1024
+    KEY_WIDTH:
+      # the ELEMENT TYPE of the probe key lane; see key-membership-filter
+      element_type: true
+      default: int32
+      minimum: 8
+      maximum: 32
+      # only int32 is MEASURED; the RTL elaborates the whole declared range
+      choices: [int32]
+
 streaming-dedup:
   _target_: dau_core.cores.CoreDefinition
   name: streaming-dedup
