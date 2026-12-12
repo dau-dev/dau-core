@@ -871,6 +871,7 @@ _FRONT_UNPACK_CONFIG = {
     "cfg_field3_offset": "6'd0",
     "cfg_field3_width": "6'd1",
     "cfg_field3_signed": "1'b0",
+    "cfg_layout": "2'd0",
     "cfg_bypass": "1'b0",
 }
 
@@ -1015,7 +1016,10 @@ def test_spec_hash_pinned_fixture() -> None:
     # now spells (as null here), so the digest moved again.
     #
     # canonical version 11: the spec gained reconfigurable (false here).
-    assert spec_hash(spec) == "11:c23f20a9812fc638ab391f749d559566f8338dc69e57155040c108aa3e136677"
+    #
+    # canonical version 12: the front unpack holds built-in layouts. This
+    # spec has no front, so its text is the same under a new prefix.
+    assert spec_hash(spec) == "12:c23f20a9812fc638ab391f749d559566f8338dc69e57155040c108aa3e136677"
 
 
 def test_spec_from_canonical_revalidates() -> None:
@@ -2022,7 +2026,7 @@ def _packed_two_query_spec(**fields) -> ScanCompositionSpec:
     return ScanCompositionSpec(
         name="two-queries",
         data_width=512,
-        front_unpack=CoreSpec(core="row-unpack", config={**unpack, "cfg_bypass": "1'b0"}, params={"OUT_WIDTH": 1024}),
+        front_unpack=CoreSpec(core="row-unpack", config={**unpack, "cfg_layout": "2'd0", "cfg_bypass": "1'b0"}, params={"OUT_WIDTH": 1024}),
         lanes=(
             LaneSpec(
                 cores=(
@@ -2056,13 +2060,17 @@ def test_a_reconfigurable_spec_has_a_register_for_each_config_port() -> None:
 
     spec = _packed_two_query_spec(reconfigurable=True)
     registers = config_registers(spec)
-    # the filter's eleven ports and the two sinks' one and four; the front
-    # unpack's layout is not a register
-    assert len(registers) == 11 + 1 + 4
+    # the front unpack's layout choice, the filter's eleven ports and the two
+    # sinks' one and four; the layouts and the bypass mode are built in
+    assert len(registers) == 1 + 11 + 1 + 4
     assert not any(register.port.startswith(("cfg_bypass", "cfg_field0_offset")) for register in registers)
     assert registers[0].offset == CONFIG_REGISTER_BASE
-    # ports go by name within a core, one word each
-    assert [(register.lane, register.core, register.port) for register in registers[:3]] == [
+    # the front comes first, under no lane; ports go by name within a core,
+    # one word each
+    assert [(register.lane, register.core, register.port, register.width, register.reset) for register in registers[:1]] == [
+        (None, 0, "cfg_layout", 2, 0)
+    ]
+    assert [(register.lane, register.core, register.port) for register in registers[1:4]] == [
         (0, 0, "cfg_combine01"),
         (0, 0, "cfg_combine2"),
         (0, 0, "cfg_constant0"),
@@ -2109,6 +2117,12 @@ def test_a_reconfigurable_spec_refuses_what_takes_no_config_register() -> None:
         )
     with pytest.raises(CompositionError, match="cannot place a sort design"):
         _sort_spec(reconfigurable=True)
+    # the front's layout choice needs a value to reset to
+    front = fixed.front_unpack
+    assert front is not None
+    unbound = front.model_copy(update={"config": {port: value for port, value in front.config.items() if port != "cfg_layout"}})
+    with pytest.raises(CompositionError, match=r"does not bind \['cfg_layout'\], which a job sets"):
+        ScanCompositionSpec(name="bad", data_width=512, front_unpack=unbound, lanes=fixed.lanes, reconfigurable=True)
 
 
 def test_sized_literal_reads_width_and_value() -> None:

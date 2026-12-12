@@ -281,11 +281,13 @@ class ScanCompositionSpec(CheckedModel):
     # reset to the value this spec binds, and one more register enables the
     # lanes a job uses (``registers.LANE_ENABLE_REGISTER``). Left at reset
     # the design is the one the spec names. The front unpack keeps the
-    # layout it is built with: as registers its field offsets and widths
+    # layouts it is built with: as registers its field offsets and widths
     # turn fixed wiring into shifters on the path from the reader to every
-    # lane, which missed 150 MHz on a K325T by 1.7 ns (2026-12-10). It is
-    # hardware the design carries, so a reconfigurable design and a fixed
-    # one are different bitstreams.
+    # lane, which missed 150 MHz on a K325T by 1.7 ns (2026-12-10). A job
+    # sets only the ports the front core declares (``job_config``: which of
+    # its built-in layouts the job's table is packed in). It is hardware
+    # the design carries, so a reconfigurable design and a fixed one are
+    # different bitstreams.
     reconfigurable: bool = False
 
     def model_post_init(self, context) -> None:
@@ -827,10 +829,11 @@ def sized_literal(text: str) -> tuple[int, int]:
 @dataclass(frozen=True)
 class ConfigRegister:
     """One config port of a reconfigurable design as a host sees it: the
-    core it belongs to (its lane and its position in the lane's cores), the
-    window offset of its low word, its width and the value it resets to."""
+    core it belongs to (its lane and its position in the lane's cores, or
+    lane None for the front unpack), the window offset of its low word, its
+    width and the value it resets to."""
 
-    lane: int
+    lane: int | None
     core: int
     port: str
     offset: int
@@ -851,17 +854,29 @@ class ConfigRegister:
 
 def config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]:
     """The config registers of a reconfigurable composition, in window
-    order: each lane's cores in stream order, a core's ports by name. Port
+    order: the front unpack's job-set ports (``CoreDefinition.job_config``),
+    then each lane's cores in stream order, a core's ports by name. Port
     order is by name because the canonical spec sorts its keys, so a spec
     read back from a manifest assigns the offsets the build assigned. Empty
     for a composition that is not reconfigurable."""
     if not spec.reconfigurable:
         return ()
-    cores = [(lane_index, position, core_spec) for lane_index, lane in enumerate(spec.lanes) for position, core_spec in enumerate(lane.cores)]
+    cores: list[tuple[int | None, int, CoreSpec, Sequence[str]]] = []
+    if spec.front_unpack is not None:
+        job_config = spec.front_unpack.definition().job_config
+        unbound = sorted(set(job_config) - set(spec.front_unpack.config))
+        if unbound:
+            raise CompositionError(f"front unpacker {spec.front_unpack.core!r} does not bind {unbound}, which a job sets on a reconfigurable design")
+        cores.append((None, 0, spec.front_unpack, sorted(job_config)))
+    cores.extend(
+        (lane_index, position, core_spec, sorted(core_spec.config))
+        for lane_index, lane in enumerate(spec.lanes)
+        for position, core_spec in enumerate(lane.cores)
+    )
     registers: list[ConfigRegister] = []
     offset = CONFIG_REGISTER_BASE
-    for lane_index, position, core_spec in cores:
-        for port in sorted(core_spec.config):
+    for lane_index, position, core_spec, ports in cores:
+        for port in ports:
             try:
                 width, reset = sized_literal(core_spec.config[port])
             except CompositionError as error:
@@ -1120,6 +1135,9 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 # text written under the old rule means what a reader of the new rule would
 # think, and the cheap side of the asymmetry is a cold cache entry.
 #
+#   12: the front unpack holds built-in layouts and binds cfg_layout, which
+#       is a register on a reconfigurable design; a version-11 text of a
+#       packed design names hardware without either (2026-12-12)
 #   11: reconfigurable joined the canonical form (config registers and the
 #       lane enable are hardware the design carries, 2026-12-09)
 #   10: sort_engine joined the canonical form (a sort design is a spec
@@ -1130,7 +1148,7 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 #      can name a core this registry cannot resolve (2026-08-24)
 #   6: handle_table_capacity joined the canonical form (a table is hardware,
 #      so it is design identity, 2026-08-14)
-SPEC_CANONICAL_VERSION = "11"
+SPEC_CANONICAL_VERSION = "12"
 
 
 def canonical_spec_json(spec: ScanCompositionSpec) -> str:
