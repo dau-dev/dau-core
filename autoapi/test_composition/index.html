@@ -671,6 +671,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_wide_key_membership_filter_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_wide_key_membership_filter_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_wide_row_map_alu_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_row_map_alu_tb</span>
     </a>
@@ -1163,6 +1168,12 @@
     <a href="#test_composition._packed_two_query_spec">_packed_two_query_spec()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition._packed_membership_spec">_packed_membership_spec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front">test_a_packed_design_loads_an_image_through_a_bypassing_front()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_composition.test_a_fixed_spec_has_no_config_registers">test_a_fixed_spec_has_no_config_registers()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1484,6 +1495,12 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_composition._packed_two_query_spec" title="test_composition._packed_two_query_spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_packed_two_query_spec</span></code></a>(**fields) → dau_core.composition.ScanCompositionSpec</p></td>
 <td><p>A filtered sum lane and a kept-groups lane behind one packed front,</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_composition._packed_membership_spec" title="test_composition._packed_membership_spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_packed_membership_spec</span></code></a>(*[, bypass, key_space, loadless]) → dau_core.composition.ScanCompositionSpec</p></td>
+<td><p>The packed two-query design with a third lane that keeps the rows</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front" title="test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_packed_design_loads_an_image_through_a_bypassing_front</span></code></a>() → None</p></td>
+<td><p>A LOAD image is quad rows already, so the front unpacker passes it in</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_composition.test_a_fixed_spec_has_no_config_registers" title="test_composition.test_a_fixed_spec_has_no_config_registers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_fixed_spec_has_no_config_registers</span></code></a>() → None</p></td>
 <td><p></p></td>
@@ -2105,6 +2122,22 @@ eight rows a beat: two queries’ lanes in one design.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="test_composition._packed_membership_spec">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">_packed_membership_spec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bypass</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'load_phase'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_space</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4096</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loadless</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fields</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../dau_core/composition/index.html#dau_core.composition.ScanCompositionSpec" title="dau_core.composition.ScanCompositionSpec"><span class="pre">dau_core.composition.ScanCompositionSpec</span></a></span></span><a class="headerlink" href="#test_composition._packed_membership_spec" title="Link to this definition">¶</a></dt>
+<dd><p>The packed two-query design with a third lane that keeps the rows
+whose key is in a loaded set. The front passes the LOAD image in
+bypass; <code class="docutils literal notranslate"><span class="pre">loadless</span></code> keeps the two lanes that load nothing.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front">
+<span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_a_packed_design_loads_an_image_through_a_bypassing_front</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front" title="Link to this definition">¶</a></dt>
+<dd><p>A LOAD image is quad rows already, so the front unpacker passes it in
+bypass, and on a reconfigurable design a LOAD job enables only the lane
+it loads: the lanes beside it need no load core.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="test_composition.test_a_fixed_spec_has_no_config_registers">
 <span class="sig-prename descclassname"><span class="pre">test_composition.</span></span><span class="sig-name descname"><span class="pre">test_a_fixed_spec_has_no_config_registers</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_composition.test_a_fixed_spec_has_no_config_registers" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -2454,6 +2487,12 @@ eight rows a beat: two queries’ lanes in one design.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_composition._packed_two_query_spec">_packed_two_query_spec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition._packed_membership_spec">_packed_membership_spec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front">test_a_packed_design_loads_an_image_through_a_bypassing_front()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_composition.test_a_fixed_spec_has_no_config_registers">test_a_fixed_spec_has_no_config_registers()</a>

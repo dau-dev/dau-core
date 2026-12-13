@@ -671,6 +671,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_wide_key_membership_filter_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_wide_key_membership_filter_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_wide_row_map_alu_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_row_map_alu_tb</span>
     </a>
@@ -1538,11 +1543,16 @@ core’s build image; a PROBE job streams rows). The LOAD image must
 reach every load core unmolested, so the shape is constrained: every
 lane’s <code class="docutils literal notranslate"><span class="pre">chain[0]</span></code> is the load core (uniformly — a loadless lane
 would misread the image as rows), no partition filters, no shared
-partitioner (the broadcast delivers the image to every lane), no
-front unpacker (it would re-slice image words), and — for a BITMAP_64
-load core — <code class="docutils literal notranslate"><span class="pre">KEY_SPACE</span></code> a multiple of 128 so the
+partitioner (the broadcast delivers the image to every lane), and —
+for a BITMAP_64 load core — <code class="docutils literal notranslate"><span class="pre">KEY_SPACE</span></code> a multiple of 128 so the
 <code class="docutils literal notranslate"><span class="pre">KEY_SPACE/64</span></code>-word image lands on the 16-byte input length grid
-(QUAD_ROWS images are 16-byte rows, always on the grid).</p>
+(QUAD_ROWS images are 16-byte rows, always on the grid; a wide load
+core declares the multiple its own beat needs).</p>
+<p>Two of those rules have a way through. A front unpacker would
+re-slice the image words, so it must bind <code class="docutils literal notranslate"><span class="pre">cfg_bypass</span></code> to the same
+symbol: the LOAD image then passes it as the quad rows it already
+is. And a reconfigurable composition may hold loadless lanes: every
+lane has an enable, and a LOAD job enables only the lane it loads.</p>
 </dd></dl>
 
 <dl class="py method">

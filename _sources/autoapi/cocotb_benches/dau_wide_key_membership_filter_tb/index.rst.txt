@@ -1,0 +1,111 @@
+cocotb_benches.dau_wide_key_membership_filter_tb
+================================================
+
+.. py:module:: cocotb_benches.dau_wide_key_membership_filter_tb
+
+.. autoapi-nested-parse::
+
+   Wide-lane key membership filter: a LOAD batch writes the build set's
+   image, and PROBE batches are golden-equal to ``filter_rows_by_membership``.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_wide_key_membership_filter_tb.KEY_SPACE
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_wide_key_membership_filter_tb.probe_before_any_load_reads_an_empty_set
+   cocotb_benches.dau_wide_key_membership_filter_tb.sustained_ingest_meets_registry_floor
+   cocotb_benches.dau_wide_key_membership_filter_tb.random_ragged_rows_match_golden_under_backpressure
+   cocotb_benches.dau_wide_key_membership_filter_tb.keys_outside_the_key_space_are_non_members
+   cocotb_benches.dau_wide_key_membership_filter_tb.pads_pass_untouched_and_are_not_looked_up
+   cocotb_benches.dau_wide_key_membership_filter_tb.a_second_load_replaces_the_set
+   cocotb_benches.dau_wide_key_membership_filter_tb.an_image_of_the_wrong_length_reports_a_load_error
+   cocotb_benches.dau_wide_key_membership_filter_tb.an_unbuilt_kind_drains_and_reports_a_config_error
+   cocotb_benches.dau_wide_key_membership_filter_tb._random_row
+   cocotb_benches.dau_wide_key_membership_filter_tb._image_beats
+   cocotb_benches.dau_wide_key_membership_filter_tb._drive_config
+   cocotb_benches.dau_wide_key_membership_filter_tb._start
+   cocotb_benches.dau_wide_key_membership_filter_tb._load
+   cocotb_benches.dau_wide_key_membership_filter_tb._probe
+
+
+Module Contents
+---------------
+
+.. py:data:: KEY_SPACE
+   :value: 4096
+
+
+.. py:function:: probe_before_any_load_reads_an_empty_set(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
+.. py:function:: random_ragged_rows_match_golden_under_backpressure(dut)
+   :async:
+
+
+.. py:function:: keys_outside_the_key_space_are_non_members(dut)
+   :async:
+
+
+.. py:function:: pads_pass_untouched_and_are_not_looked_up(dut)
+   :async:
+
+
+.. py:function:: a_second_load_replaces_the_set(dut)
+   :async:
+
+
+.. py:function:: an_image_of_the_wrong_length_reports_a_load_error(dut)
+   :async:
+
+
+.. py:function:: an_unbuilt_kind_drains_and_reports_a_config_error(dut)
+   :async:
+
+
+.. py:function:: _random_row(rng: random.Random) -> tuple[int, int, int, int]
+
+   A row whose key is in the key space three times in four.
+
+
+.. py:function:: _image_beats(build: dau_core.operators.MembershipBuildSet, slots: int) -> list[int]
+
+   The LOAD image as beats: 2*slots little-endian words a beat.
+
+
+.. py:function:: _drive_config(dut, *, load: bool, mode: dau_core.operators.MembershipMode) -> None
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _load(dut, build: dau_core.operators.MembershipBuildSet) -> None
+   :async:
+
+
+   Stream the image and take the success close-out; nothing is forwarded.
+
+
+.. py:function:: _probe(dut, rows, build: dau_core.operators.MembershipBuildSet, mode: dau_core.operators.MembershipMode, *, ready_pattern=(1, ))
+   :async:
+
+
+   One probe batch: every output beat is its input beat with the rows
+   the mode drops replaced by pads.
+
+

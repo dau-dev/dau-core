@@ -20,6 +20,7 @@ Functions
    cocotb_benches.dau_row_unpack_wide_tb.wide_sustains_one_row_per_cycle
    cocotb_benches.dau_row_unpack_wide_tb.wide_backpressure_holds_stable
    cocotb_benches.dau_row_unpack_wide_tb.wide_bypass_gearboxes_two_words_into_one_beat
+   cocotb_benches.dau_row_unpack_wide_tb.wide_bypass_beat_leaves_from_the_output_register
    cocotb_benches.dau_row_unpack_wide_tb.wide_bypass_backpressure_holds_stable
    cocotb_benches.dau_row_unpack_wide_tb.wide_bypass_torn_row_reports_stream_error
    cocotb_benches.dau_row_unpack_wide_tb.wide_bad_config_drains_then_config_error
@@ -85,6 +86,10 @@ Module Contents
 
 
 .. py:function:: wide_bypass_gearboxes_two_words_into_one_beat(dut)
+   :async:
+
+
+.. py:function:: wide_bypass_beat_leaves_from_the_output_register(dut)
    :async:
 
 

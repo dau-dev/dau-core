@@ -108,6 +108,8 @@ Functions
    test_composition.test_a_sort_composition_refuses_what_its_top_cannot_place
    test_composition.test_a_sort_composition_has_no_ingest_rate
    test_composition._packed_two_query_spec
+   test_composition._packed_membership_spec
+   test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front
    test_composition.test_a_fixed_spec_has_no_config_registers
    test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port
    test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form
@@ -519,6 +521,20 @@ Module Contents
 
    A filtered sum lane and a kept-groups lane behind one packed front,
    eight rows a beat: two queries' lanes in one design.
+
+
+.. py:function:: _packed_membership_spec(*, bypass: str = 'load_phase', key_space: int = 4096, loadless: bool = True, **fields) -> dau_core.composition.ScanCompositionSpec
+
+   The packed two-query design with a third lane that keeps the rows
+   whose key is in a loaded set. The front passes the LOAD image in
+   bypass; ``loadless`` keeps the two lanes that load nothing.
+
+
+.. py:function:: test_a_packed_design_loads_an_image_through_a_bypassing_front() -> None
+
+   A LOAD image is quad rows already, so the front unpacker passes it in
+   bypass, and on a reconfigurable design a LOAD job enables only the lane
+   it loads: the lanes beside it need no load core.
 
 
 .. py:function:: test_a_fixed_spec_has_no_config_registers() -> None

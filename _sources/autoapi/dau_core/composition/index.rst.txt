@@ -359,11 +359,17 @@ Module Contents
       reach every load core unmolested, so the shape is constrained: every
       lane's ``chain[0]`` is the load core (uniformly — a loadless lane
       would misread the image as rows), no partition filters, no shared
-      partitioner (the broadcast delivers the image to every lane), no
-      front unpacker (it would re-slice image words), and — for a BITMAP_64
-      load core — ``KEY_SPACE`` a multiple of 128 so the
+      partitioner (the broadcast delivers the image to every lane), and —
+      for a BITMAP_64 load core — ``KEY_SPACE`` a multiple of 128 so the
       ``KEY_SPACE/64``-word image lands on the 16-byte input length grid
-      (QUAD_ROWS images are 16-byte rows, always on the grid).
+      (QUAD_ROWS images are 16-byte rows, always on the grid; a wide load
+      core declares the multiple its own beat needs).
+
+      Two of those rules have a way through. A front unpacker would
+      re-slice the image words, so it must bind ``cfg_bypass`` to the same
+      symbol: the LOAD image then passes it as the quad rows it already
+      is. And a reconfigurable composition may hold loadless lanes: every
+      lane has an enable, and a LOAD job enables only the lane it loads.
 
 
 
