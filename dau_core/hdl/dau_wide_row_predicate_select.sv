@@ -17,9 +17,11 @@
 // which a later stage can sum, multiply by or test.
 //
 // A globally stalled PIPELINE_DEPTH-stage pipeline preserves elastic
-// valid/ready flow; input_last travels with its beat. Config latches on the
-// first beat of each batch; invalid config drains the batch and reports
-// ERR_CONFIG. Whole-row beats cannot tear, so there is no ERR_STREAM path.
+// valid/ready flow; input_last travels with its beat. With two or more
+// stages the first one registers the beat as it arrives and the row is
+// rewritten on the way into the second, as in dau_wide_row_predicate_filter.
+// Config latches on the first beat of each batch; invalid config drains the
+// batch and reports ERR_CONFIG. Whole-row beats cannot tear, so there is no ERR_STREAM path.
 // This composed-pipeline stage is silent on success.
 module dau_wide_row_predicate_select
     import dau_predicate_pkg::*;
@@ -137,6 +139,8 @@ module dau_wide_row_predicate_select
     logic [PIPELINE_DEPTH-1:0] pipeline_last;
     logic [SLOTS*128-1:0] pipeline_data [0:PIPELINE_DEPTH-1];
     logic [SLOTS*128-1:0] computed_data;
+    logic [SLOTS*128-1:0] compute_in;
+    logic compute_with_cfg;
 
     assign advance = !output_valid || output_ready;
     assign input_fire = input_valid && input_ready;
@@ -197,27 +201,37 @@ module dau_wide_row_predicate_select
         end
     endfunction
 
+    // A batch's first beat is accepted only once the batch before it has left
+    // the pipeline, so the latched configuration is the batch's by stage 0.
+    if (PIPELINE_DEPTH == 1) begin : g_compute_at_input
+        assign compute_in = input_data;
+        assign compute_with_cfg = first_beat;
+    end else begin : g_compute_after_input_register
+        assign compute_in = pipeline_data[0];
+        assign compute_with_cfg = 1'b0;
+    end
+
     always_comb begin
-        computed_data = input_data;
+        computed_data = compute_in;
         for (int s = 0; s < SLOTS; s++) begin
-            if (input_data[128*s +: 128] != PAD_ROW) begin
-                computed_data[128*s + (first_beat ? cfg_dst_field : active_dst_field) * FIELD_BITS +: FIELD_BITS] =
+            if (compute_in[128*s +: 128] != PAD_ROW) begin
+                computed_data[128*s + (compute_with_cfg ? cfg_dst_field : active_dst_field) * FIELD_BITS +: FIELD_BITS] =
                     configured_row_matches(
-                        input_data[128*s +: 128],
-                        first_beat ? cfg_field0 : active_field0,
-                        first_beat ? cfg_op0 : active_op0,
-                        first_beat ? cfg_constant0 : active_constant0,
-                        first_beat ? cfg_combine01 : active_combine01,
-                        first_beat ? cfg_field1 : active_field1,
-                        first_beat ? cfg_op1 : active_op1,
-                        first_beat ? cfg_constant1 : active_constant1,
-                        first_beat ? cfg_combine2 : active_combine2,
-                        first_beat ? cfg_field2 : active_field2,
-                        first_beat ? cfg_op2 : active_op2,
-                        first_beat ? cfg_constant2 : active_constant2
+                        compute_in[128*s +: 128],
+                        compute_with_cfg ? cfg_field0 : active_field0,
+                        compute_with_cfg ? cfg_op0 : active_op0,
+                        compute_with_cfg ? cfg_constant0 : active_constant0,
+                        compute_with_cfg ? cfg_combine01 : active_combine01,
+                        compute_with_cfg ? cfg_field1 : active_field1,
+                        compute_with_cfg ? cfg_op1 : active_op1,
+                        compute_with_cfg ? cfg_constant1 : active_constant1,
+                        compute_with_cfg ? cfg_combine2 : active_combine2,
+                        compute_with_cfg ? cfg_field2 : active_field2,
+                        compute_with_cfg ? cfg_op2 : active_op2,
+                        compute_with_cfg ? cfg_constant2 : active_constant2
                     )
-                    ? (first_beat ? cfg_true_value : active_true_value)
-                    : (first_beat ? cfg_false_value : active_false_value);
+                    ? (compute_with_cfg ? cfg_true_value : active_true_value)
+                    : (compute_with_cfg ? cfg_false_value : active_false_value);
             end
         end
     end
@@ -229,11 +243,11 @@ module dau_wide_row_predicate_select
             if (advance) begin
                 for (int stage = PIPELINE_DEPTH - 1; stage > 0; stage--) begin
                     pipeline_valid[stage] <= pipeline_valid[stage-1];
-                    pipeline_data[stage] <= pipeline_data[stage-1];
+                    pipeline_data[stage] <= (stage == 1) ? computed_data : pipeline_data[stage-1];
                     pipeline_last[stage] <= pipeline_last[stage-1];
                 end
                 pipeline_valid[0] <= accepted_filter_beat;
-                pipeline_data[0] <= computed_data;
+                pipeline_data[0] <= (PIPELINE_DEPTH == 1) ? computed_data : input_data;
                 pipeline_last[0] <= input_last;
             end
 

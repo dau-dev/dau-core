@@ -30,8 +30,9 @@
 // A beat is SLOTS lookups in one cycle. A block RAM has two ports, so the
 // bitmap is held in ceil(SLOTS/2) copies, each read by two slots; a LOAD
 // writes every copy through its first port, one word a cycle. The probe is
-// a five-stage pipeline stalled as a whole: the read address, the RAM, the
-// RAM's output register, the keep bit, the output beat.
+// a six-stage pipeline stalled as a whole: the read address, the address
+// at each copy, the RAM, the RAM's output register, the keep bit, the
+// output beat.
 module dau_wide_key_membership_filter #(
     parameter int SLOTS = 4,          // quad rows per beat: 1, 2, 4, or 8
     // dictionary-id space (bitmap width in bits); a positive multiple of
@@ -129,6 +130,14 @@ module dau_wide_key_membership_filter #(
     logic [AWIDTH-1:0]     addr0 [0:SLOTS-1];
     logic [5:0]            bit0 [0:SLOTS-1];
     logic [SLOTS-1:0]      in_range0;
+    // the address at each copy (registered inside g_copy) and the beat
+    // beside it: a large bitmap spans tens of block RAMs, and one register
+    // cannot reach all of them in a cycle
+    logic                  valid_at_copy;
+    logic                  last_at_copy;
+    logic [SLOTS*128-1:0]  data_at_copy;
+    logic [5:0]            bit_at_copy [0:SLOTS-1];
+    logic [SLOTS-1:0]      in_range_at_copy;
     // stage 1: the RAM read
     logic                  valid1;
     logic                  last1;
@@ -181,6 +190,9 @@ module dau_wide_key_membership_filter #(
     // 2c+1. Zero-initialised, so a probe before any load reads an empty set.
     for (genvar c = 0; c < COPIES; c++) begin : g_copy
         (* ram_style = "block" *) logic [63:0] mem [0:WORDS-1];
+        // capped fan-out lets synthesis replicate each address register
+        // beside the block RAMs it drives
+        (* max_fanout = 16 *) logic [AWIDTH-1:0] probe_addr_a;
         logic [AWIDTH-1:0] addr_a;
         logic [63:0]       read_a;
 
@@ -188,7 +200,13 @@ module dau_wide_key_membership_filter #(
             for (int i = 0; i < WORDS; i++) mem[i] = 64'd0;
         end
 
-        assign addr_a = (state == S_LOAD_WRITE) ? load_addr : addr0[2*c];
+        assign addr_a = (state == S_LOAD_WRITE) ? load_addr : probe_addr_a;
+
+        always_ff @(posedge clk) begin
+            if (advance) begin
+                probe_addr_a <= addr0[2*c];
+            end
+        end
 
         always_ff @(posedge clk) begin
             if (load_we) begin
@@ -200,10 +218,12 @@ module dau_wide_key_membership_filter #(
         assign word1[2*c] = read_a;
 
         if (2*c + 1 < SLOTS) begin : g_port_b
+            (* max_fanout = 16 *) logic [AWIDTH-1:0] probe_addr_b;
             logic [63:0] read_b;
             always_ff @(posedge clk) begin
                 if (advance) begin
-                    read_b <= mem[addr0[2*c+1]];
+                    probe_addr_b <= addr0[2*c+1];
+                    read_b <= mem[probe_addr_b];
                 end
             end
             assign word1[2*c+1] = read_b;
@@ -252,10 +272,15 @@ module dau_wide_key_membership_filter #(
             data0 <= input_data;
             last0 <= input_last;
 
-            data1 <= data0;
-            last1 <= last0;
-            bit1 <= bit0;
-            in_range1 <= in_range0;
+            data_at_copy <= data0;
+            last_at_copy <= last0;
+            bit_at_copy <= bit0;
+            in_range_at_copy <= in_range0;
+
+            data1 <= data_at_copy;
+            last1 <= last_at_copy;
+            bit1 <= bit_at_copy;
+            in_range1 <= in_range_at_copy;
 
             data2 <= data1;
             last2 <= last1;
@@ -279,7 +304,8 @@ module dau_wide_key_membership_filter #(
         end else begin
             if (advance) begin
                 valid0 <= accepted_probe_beat;
-                valid1 <= valid0;
+                valid_at_copy <= valid0;
+                valid1 <= valid_at_copy;
                 valid2 <= valid1;
                 valid3 <= valid2;
                 output_valid <= valid3;
@@ -392,6 +418,7 @@ module dau_wide_key_membership_filter #(
             load_addr <= '0;
             load_overflow <= 1'b0;
             valid0 <= 1'b0;
+            valid_at_copy <= 1'b0;
             valid1 <= 1'b0;
             valid2 <= 1'b0;
             valid3 <= 1'b0;

@@ -346,12 +346,18 @@ module dau_wide_grouped_field_sum_aggregation #(
         end
     end
 
-    // the group left open when the batch ends
+    // the group left open when the batch ends. Its test is registered: the
+    // open group's totals last change at stage 4, and STATE_FINAL begins only
+    // after stage 4 has emptied, so the registered result is the final
+    // group's. Evaluated in the cycle it is used, the select of the tested
+    // total, the 64-bit compare and the enables of every register a kept or
+    // refused final group writes made one path.
+    logic final_passes;
     logic final_keep;
-    always_comb begin
-        final_keep = group_open && !final_taken
-            && keeps((active_keep_field == KEEP_COUNT) ? signed'(group_rows) : group_sum[active_keep_field[1:0]]);
+    always_ff @(posedge clk) begin
+        final_passes <= keeps((active_keep_field == KEEP_COUNT) ? signed'(group_rows) : group_sum[active_keep_field[1:0]]);
     end
+    assign final_keep = group_open && !final_taken && final_passes;
 
     always_ff @(posedge clk) begin
         if (rst) begin

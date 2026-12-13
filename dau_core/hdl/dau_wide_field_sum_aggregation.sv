@@ -101,8 +101,9 @@ module dau_wide_field_sum_aggregation #(
     assign output_fire = output_valid && output_ready;
     // While the final beat of a batch is in the pipeline the next batch's
     // first beat must not be accepted, or it would latch its mask over a
-    // batch that has not finished accumulating. One bubble per batch.
-    assign input_ready = (state == STATE_ACCUM && !(pend_valid && pend_last)) || (state == STATE_DISCARD);
+    // batch that has not finished accumulating. Two bubbles per batch.
+    assign input_ready = (state == STATE_ACCUM && !(in_valid && in_last) && !(pend_valid && pend_last))
+        || (state == STATE_DISCARD);
 
     assign first_beat = !batch_open;
     assign eff_mask = first_beat ? cfg_field_mask : active_mask;
@@ -135,6 +136,15 @@ module dau_wide_field_sum_aggregation #(
     logic signed [BEAT_SUM_W-1:0] beat_sum [FIELDS];
     logic [ROWS_W-1:0] beat_rows;
 
+    // The beat as it arrived, one cycle later. The tree reads this register,
+    // so the route from the core upstream ends at a flop and the tree's carry
+    // chains start at one: in a full design that route and the tree did not
+    // fit one 150 MHz cycle between them.
+    logic                    in_valid;
+    logic                    in_first;
+    logic                    in_last;
+    logic [SLOTS*128-1:0]    in_data;
+
     // RETIME (2026-08-11): the reduction tree and the 64-bit accumulate used
     // to share one cycle, and at SLOTS=8 the composed 150 MHz path ran the
     // map ALU through slot extraction, three levels of 35-bit adds and a
@@ -155,10 +165,10 @@ module dau_wide_field_sum_aggregation #(
             end
         end
         for (int s = 0; s < SLOTS; s++) begin
-            slot_live[s] = (input_data[ROW_BITS*s +: ROW_BITS] != PAD_ROW);
+            slot_live[s] = (in_data[ROW_BITS*s +: ROW_BITS] != PAD_ROW);
             for (int f = 0; f < FIELDS; f++) begin
                 if (slot_live[s]) begin
-                    slot_term[f][s] = BEAT_SUM_W'(signed'(input_data[ROW_BITS*s + FIELD_BITS*f +: FIELD_BITS]));
+                    slot_term[f][s] = BEAT_SUM_W'(signed'(in_data[ROW_BITS*s + FIELD_BITS*f +: FIELD_BITS]));
                 end
             end
         end
@@ -219,7 +229,20 @@ module dau_wide_field_sum_aggregation #(
                             state <= STATE_EMIT;
                         end
                     end
-                    // STAGE 1: latch the mask, hand the reduction to the pipe
+                    // STAGE 1: the registered beat goes through the tree. It
+                    // comes before stage 0 for the same reason stage 2 comes
+                    // before it: stage 0's set of in_valid must win.
+                    if (in_valid) begin
+                        pend_valid <= 1'b1;
+                        pend_first <= in_first;
+                        pend_last <= in_last;
+                        for (int f = 0; f < FIELDS; f++) begin
+                            pend_sum[f] <= beat_sum[f];
+                        end
+                        pend_rows <= beat_rows;
+                        in_valid <= 1'b0;
+                    end
+                    // STAGE 0: latch the mask and register the beat
                     if (input_fire) begin
                         if (first_beat && (cfg_field_mask == 4'd0)) begin
                             if (input_last) begin
@@ -229,20 +252,16 @@ module dau_wide_field_sum_aggregation #(
                                 state <= STATE_DISCARD;
                             end
                         end else begin
-                            // STAGE 1: latch the batch mask and hand the
-                            // reduction to the pipeline register. No adding
-                            // here -- that is the whole point of the retime.
+                            // No adding here: the beat goes into the input
+                            // register, and the tree reads it next cycle.
                             if (first_beat) begin
                                 batch_open <= 1'b1;
                                 active_mask <= cfg_field_mask;
                             end
-                            pend_valid <= 1'b1;
-                            pend_first <= first_beat;
-                            pend_last <= input_last;
-                            for (int f = 0; f < FIELDS; f++) begin
-                                pend_sum[f] <= beat_sum[f];
-                            end
-                            pend_rows <= beat_rows;
+                            in_valid <= 1'b1;
+                            in_first <= first_beat;
+                            in_last <= input_last;
+                            in_data <= input_data;
                         end
                     end
                 end
@@ -311,6 +330,10 @@ module dau_wide_field_sum_aggregation #(
 
     task automatic clear_pending;
         begin
+            in_valid <= 1'b0;
+            in_first <= 1'b0;
+            in_last <= 1'b0;
+            in_data <= '0;
             pend_valid <= 1'b0;
             pend_first <= 1'b0;
             pend_last <= 1'b0;
