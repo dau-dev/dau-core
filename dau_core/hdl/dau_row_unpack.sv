@@ -40,8 +40,9 @@
 // BYPASS mode (cfg_bypass, batch-latched at the first row like the layout
 // choice): when set, the input is already the 16-byte quad row —
 // TWO 64-bit words per row, batch-last on the row's second word — and the core
-// forwards each word to the output byte-identically with ZERO added latency
-// (a true input->output wire, not widen-then-renarrow), so the bypass baseline
+// forwards each word to the output byte-identically, at 64 bits out with ZERO
+// added latency (a true input->output wire, not widen-then-renarrow) and at a
+// wider output through the output register, so the bypass baseline
 // measures the operators-only path with the host packing removed. The field
 // descriptors are unused in bypass (not required, not checked). This lets ONE
 // bitstream benchmark packed (cfg_bypass=0) vs unpacked (cfg_bypass=1) rows on
@@ -69,8 +70,8 @@
 // packed word in / one quad row out PER CYCLE — the shared-front emit cap
 // (2 cycles/quad at 64) that silicon showed gates the packed feed is lifted
 // without touching the lane operators. In 128-bit bypass the two-word quad
-// input is gearboxed into one output beat (w0 latched, the row emitted on its
-// w1 cycle — still zero added row latency); torn-row and batch-latch semantics
+// input is gearboxed into one output beat (w0 latched, the row loaded into the
+// output register on its w1 cycle); torn-row and batch-latch semantics
 // are unchanged. Any other OUT_WIDTH fails elaboration.
 //
 // 256, 512 and 1024 carry SLOTS = OUT_WIDTH/128 whole quad rows per beat,
@@ -250,11 +251,14 @@ module dau_row_unpack #(
     assign emit_free = (emit_state == EMIT_IDLE) || (emit_final && output_fire);
     assign emit_busy = emit_state != EMIT_IDLE;
 
-    // BYPASS passthrough is a true input->output wire (zero added latency),
-    // engaged only in a bypass batch and only while the unpack emit engine is
-    // idle so a prior unpack batch's in-flight tail is never overtaken across a
-    // mode change
+    // the 64-bit BYPASS passthrough is a true input->output wire (zero added
+    // latency), engaged only in a bypass batch and only while the unpack emit
+    // engine is idle so a prior unpack batch's in-flight tail is never
+    // overtaken across a mode change. A wide output goes through the emit
+    // engine instead (g_out_wide).
     assign bypass_pass = eff_bypass && (state == S_RUN) && !emit_busy;
+    // WIDE: the output beat a completing bypass word makes
+    logic [128*SLOTS-1:0] bypass_beat;
 
     // UNPACK (S_RUN): loading the emit engine needs it free (or freeing) that
     // cycle. BYPASS (S_RUN): a passthrough word waits on the downstream, but a
@@ -267,11 +271,15 @@ module dau_row_unpack #(
         // 128-bit quad stream: the emit engine holds one whole row per beat.
         // BYPASS gearboxes the two-word quad input: a w0 (phase 0) is latched
         // without touching the sink (a torn w0 — input_last at phase 0 — is
-        // likewise accepted-and-dropped, never forwarded); the row emits
-        // combinationally on its w1 cycle as {w1, w0}, so bypass still adds
-        // zero row latency. bypass_w0 needs no reset: phase discipline
-        // guarantees a row's w0 is latched before its w1 cycle reads it, and
-        // the output is only valid at phase 1.
+        // likewise accepted-and-dropped, never forwarded); the beat {w1, w0}
+        // is loaded into the emit engine on its w1 cycle and leaves from the
+        // held rows one cycle later, as an unpacked beat does. The output is
+        // registered in both modes: a design that drives cfg_bypass from a
+        // register (the LOAD phase of a two-phase job) would otherwise have
+        // a path from the reader's FIFO through this core into every lane's
+        // first stage (1.2 ns short of 150 MHz on a K325T). bypass_w0 needs
+        // no reset: phase discipline guarantees a row's w0 is latched before
+        // its w1 cycle reads it.
         // 2*IN_WIDTH == OUT_WIDTH at every SLOTS, so the bypass gearbox holds
         // exactly the first half of an output beat
         logic [IN_WIDTH-1:0] bypass_w0;
@@ -292,20 +300,21 @@ module dau_row_unpack #(
         // FINAL BEAT -- a batch with an odd number of quad rows ends exactly
         // there -- and it is emitted with the unfilled upper half as PAD.
         // Treating it as torn would reject well-formed streams.
-        wire bypass_short_last = (SLOTS > 1) && bypass_pass && input_valid && input_last && !bypass_phase;
+        wire bypass_short_last = (SLOTS > 1) && input_last && !bypass_phase;
+        // a bypass word waits for the emit engine as an unpacked row does: a
+        // word that completes a beat loads it, and no word of a bypass batch
+        // is taken while a prior batch's beat is still held
         assign input_ready = (state == S_DISCARD) ? 1'b1
             : (state != S_RUN)                    ? 1'b0
-            : eff_bypass                          ? (!emit_busy && (output_ready || (!bypass_phase && !bypass_short_last)))
                                                   : emit_free;
-        assign output_valid = emit_busy || (bypass_pass && input_valid && (bypass_phase || bypass_short_last));
-        // outside a bypass batch the beat comes from the held rows alone, so
-        // with cfg_bypass tied off the input word has no combinational path
-        // to the output and on into the lanes
-        assign output_data = !bypass_pass ? emit_beat
-            : bypass_phase                ? {input_data, bypass_w0}
-                                          : {{IN_WIDTH{1'b1}}, input_data};
-        assign output_last = emit_busy ? emit_last : (bypass_pass && input_last && (bypass_phase || bypass_short_last));
+        assign bypass_beat = bypass_short_last ? {{IN_WIDTH{1'b1}}, input_data} : {input_data, bypass_w0};
+        // the beat comes from the held rows alone in both modes, so the input
+        // word has no combinational path to the output and on into the lanes
+        assign output_valid = emit_busy;
+        assign output_data = emit_beat;
+        assign output_last = emit_last;
     end else begin : g_out_narrow
+        assign bypass_beat = '0;
         // the emit engine owns the output whenever it holds a beat; otherwise a
         // bypass batch drives the output straight from the input word (zero
         // added latency), suppressing only a torn w0. A torn bypass row is
@@ -471,11 +480,20 @@ module dau_row_unpack #(
                             active_layout <= cfg_layout;
                         end
                         if (eff_bypass) begin
-                            // BYPASS: the accepted 64-bit word is forwarded
-                            // byte-identically on the output THIS cycle
-                            // (input_fire == output_fire); nothing loads the
-                            // emit engine. Two words per row, batch-last on the
-                            // row's w1. Field descriptors are unused.
+                            // BYPASS: at 64 bits out the accepted word is
+                            // forwarded byte-identically on the output THIS
+                            // cycle (input_fire == output_fire) and nothing
+                            // loads the emit engine; a wide output loads the
+                            // engine with each completed beat. Two words per
+                            // row, batch-last on the row's w1. Field
+                            // descriptors are unused.
+                            if (WIDE && (bypass_phase || (input_last && (SLOTS > 1)))) begin
+                                for (int s = 0; s < SLOTS; s++) begin
+                                    emit_row[s] <= bypass_beat[128*s +: 128];
+                                end
+                                emit_last <= input_last;
+                                emit_state <= EMIT_W0;
+                            end
                             if (input_last && (bypass_phase || (SLOTS > 1))) begin
                                 // last on a w1, or -- at SLOTS > 1, where an
                                 // input beat is whole quad rows -- a short

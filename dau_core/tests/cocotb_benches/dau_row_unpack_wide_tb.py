@@ -200,6 +200,32 @@ async def wide_bypass_gearboxes_two_words_into_one_beat(dut):
 
 
 @cocotb.test()
+async def wide_bypass_beat_leaves_from_the_output_register(dut):
+    # the gearboxed beat is not driven from the input word: on the cycle its
+    # w1 is accepted the output is still idle, whatever the input holds, and
+    # the beat is valid the cycle after
+    await _start(dut)
+    dut.cfg_bypass.value = 1
+    dut.output_ready.value = 1
+    w0, w1 = _bypass_words([(7, 8, 9, 10)])
+    for word, last in ((w0, 0), (w1, 1)):
+        dut.input_data.value = word
+        dut.input_last.value = last
+        dut.input_valid.value = 1
+        await ReadOnly()
+        assert int(dut.input_ready.value) == 1
+        assert int(dut.output_valid.value) == 0, "the input word drives the output"
+        await RisingEdge(dut.clk)
+    dut.input_valid.value = 0
+    dut.input_data.value = 0
+    await ReadOnly()
+    assert int(dut.output_valid.value) == 1 and int(dut.output_last.value) == 1
+    assert [_decode_beat(int(dut.output_data.value))] == unpack_rows([(7, 8, 9, 10)], bypass=True)
+    await RisingEdge(dut.clk)
+    await _assert_quiescent(dut)
+
+
+@cocotb.test()
 async def wide_bypass_backpressure_holds_stable(dut):
     await _start(dut)
     dut.cfg_bypass.value = 1
