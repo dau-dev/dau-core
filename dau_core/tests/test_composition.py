@@ -2048,6 +2048,71 @@ def _packed_two_query_spec(**fields) -> ScanCompositionSpec:
     )
 
 
+def _packed_membership_spec(*, bypass: str = "load_phase", key_space: int = 4096, loadless: bool = True, **fields) -> ScanCompositionSpec:
+    """The packed two-query design with a third lane that keeps the rows
+    whose key is in a loaded set. The front passes the LOAD image in
+    bypass; ``loadless`` keeps the two lanes that load nothing."""
+    plain = _packed_two_query_spec()
+    front = plain.front_unpack
+    assert front is not None
+    member = LaneSpec(
+        cores=(
+            CoreSpec(
+                core="wide-key-membership-filter",
+                config={"cfg_load": "load_phase", "cfg_mode": "1'b0", "cfg_kind": "2'd1"},
+                params={"SLOTS": 8, "KEY_SPACE": key_space},
+            ),
+            plain.lanes[0].cores[1],
+        )
+    )
+    return ScanCompositionSpec(
+        name="member",
+        data_width=512,
+        front_unpack=front.model_copy(update={"config": {**front.config, "cfg_bypass": bypass}}),
+        lanes=(*(plain.lanes if loadless else ()), member),
+        **fields,
+    )
+
+
+def test_a_packed_design_loads_an_image_through_a_bypassing_front() -> None:
+    """A LOAD image is quad rows already, so the front unpacker passes it in
+    bypass, and on a reconfigurable design a LOAD job enables only the lane
+    it loads: the lanes beside it need no load core."""
+    from dau_core.composition import config_registers
+
+    spec = _packed_membership_spec(reconfigurable=True)
+    registers = config_registers(spec)
+    # the phase drives the load select and the bypass; a job sets the rest
+    member = [register.port for register in registers if register.lane == 2 and register.core == 0]
+    assert member == ["cfg_kind", "cfg_mode"]
+    assert [register.port for register in registers if register.lane is None] == ["cfg_layout"]
+    # with every lane loading, the design need not be reconfigurable
+    _packed_membership_spec(loadless=False)
+
+    with pytest.raises(CompositionError, match="must carry the load core at chain\\[0\\] of EVERY lane"):
+        _packed_membership_spec()
+    with pytest.raises(CompositionError, match="front unpacker must bind cfg_bypass to 'load_phase'"):
+        _packed_membership_spec(bypass="1'b0", reconfigurable=True)
+    with pytest.raises(CompositionError, match="'KEY_SPACE' must be a positive multiple of 1024"):
+        _packed_membership_spec(key_space=4096 + 512, reconfigurable=True)
+    plain = _packed_two_query_spec()
+    assert plain.front_unpack is not None
+    with pytest.raises(CompositionError, match="binds cfg_bypass to 'load_phase', but no lane loads an image"):
+        ScanCompositionSpec(
+            name="stray",
+            data_width=512,
+            front_unpack=plain.front_unpack.model_copy(update={"config": {**plain.front_unpack.config, "cfg_bypass": "load_phase"}}),
+            lanes=plain.lanes,
+        )
+    with pytest.raises(CompositionError, match="binds 'cfg_layout' to the reserved 'load_phase' symbol; only cfg_bypass may"):
+        ScanCompositionSpec(
+            name="stray",
+            data_width=512,
+            front_unpack=plain.front_unpack.model_copy(update={"config": {**plain.front_unpack.config, "cfg_layout": "load_phase"}}),
+            lanes=plain.lanes,
+        )
+
+
 def test_a_fixed_spec_has_no_config_registers() -> None:
     from dau_core.composition import config_registers
 
