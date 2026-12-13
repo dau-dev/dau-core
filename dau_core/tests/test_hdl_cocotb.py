@@ -675,6 +675,20 @@ def test_row_unpack_multi_slot_beats_run_real_cocotb(tmp_path: Path, monkeypatch
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize("slots", [1, 8])
+def test_row_unpack_reads_each_batch_in_the_layout_it_names(tmp_path: Path, monkeypatch, slots: int) -> None:
+    # LAYOUTS = 2: two sets of field descriptors, one picked per batch
+    monkeypatch.setenv("DAU_UNPACK_SLOTS", str(slots))
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_row_unpack.sv",),
+        hdl_toplevel="dau_row_unpack",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_row_unpack_layouts_tb",
+        tmp_path=tmp_path,
+        parameters={"OUT_WIDTH": slots * 128, "LAYOUTS": 2},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 def test_keyed_predicate_filter_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
     _run_cocotb_verilator(
         sources=(DAU_HDL_INCLUDE_DIR / "dau_predicate_pkg.sv", DAU_HDL_INCLUDE_DIR / "dau_int32_keyed_predicate_filter.sv"),

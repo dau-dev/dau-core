@@ -22,11 +22,23 @@
 // Each output field i is bits packed[cfg_field{i}_offset +: cfg_field{i}_width]
 // (offset 0..63, width 1..FIELD_BITS) sign-extended when cfg_field{i}_signed
 // else zero-extended. A field descriptor with width==0, width>FIELD_BITS, or
-// offset+width>64 is invalid: config precedence (batch-latched at the first
-// row) drains the batch, then reports ERR_CONFIG.
+// offset+width>64 is invalid: config precedence (checked at the first row)
+// drains the batch, then reports ERR_CONFIG.
 //
-// BYPASS mode (cfg_bypass, batch-latched at the first row like the field
-// descriptors): when set, the input is already the 16-byte quad row —
+// LAYOUTS: the core holds LAYOUTS sets of field descriptors and cfg_layout
+// picks the one a batch is read in, sampled at the first row. Each descriptor
+// port is LAYOUTS entries wide, layout l's at [6*l +: 6] (its signed bit at
+// [l]). The descriptors are NOT sampled: they must hold while a batch is
+// open, and a design binds them to constants, so each layout's extraction is
+// wiring and the layouts cost one multiplexer on the row. That is the point
+// of the parameter. One layout wide enough for every table a design reads
+// can need more than the 64 bits of a packed word, and descriptors a host
+// writes turn the wiring into shifters between the reader and every lane
+// (1.7 ns short of 150 MHz on a K325T). A cfg_layout of LAYOUTS or more is
+// ERR_CONFIG.
+//
+// BYPASS mode (cfg_bypass, batch-latched at the first row like the layout
+// choice): when set, the input is already the 16-byte quad row —
 // TWO 64-bit words per row, batch-last on the row's second word — and the core
 // forwards each word to the output byte-identically with ZERO added latency
 // (a true input->output wire, not widen-then-renarrow), so the bypass baseline
@@ -100,6 +112,9 @@
 // column ranges (dau_polars.pack.pack_schema).
 module dau_row_unpack #(
     parameter int unsigned OUT_WIDTH = 64,
+    // how many sets of field descriptors the core holds; cfg_layout picks one
+    // per batch
+    parameter int unsigned LAYOUTS = 1,
     // The ELEMENT TYPE of the four widened fields, as encoded by types.svh.
     // This core is FAMILY-COUPLED: its output IS the quad row the operator
     // cores read, so it declares the same element they do or the front feeds
@@ -118,18 +133,19 @@ module dau_row_unpack #(
 ) (
     input  wire logic        clk,
     input  wire logic        rst,
-    input  wire logic [5:0]  cfg_field0_offset,
-    input  wire logic [5:0]  cfg_field0_width,
-    input  wire logic        cfg_field0_signed,
-    input  wire logic [5:0]  cfg_field1_offset,
-    input  wire logic [5:0]  cfg_field1_width,
-    input  wire logic        cfg_field1_signed,
-    input  wire logic [5:0]  cfg_field2_offset,
-    input  wire logic [5:0]  cfg_field2_width,
-    input  wire logic        cfg_field2_signed,
-    input  wire logic [5:0]  cfg_field3_offset,
-    input  wire logic [5:0]  cfg_field3_width,
-    input  wire logic        cfg_field3_signed,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field0_offset,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field0_width,
+    input  wire logic [LAYOUTS-1:0]   cfg_field0_signed,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field1_offset,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field1_width,
+    input  wire logic [LAYOUTS-1:0]   cfg_field1_signed,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field2_offset,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field2_width,
+    input  wire logic [LAYOUTS-1:0]   cfg_field2_signed,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field3_offset,
+    input  wire logic [LAYOUTS*6-1:0] cfg_field3_width,
+    input  wire logic [LAYOUTS-1:0]   cfg_field3_signed,
+    input  wire logic [1:0]  cfg_layout,
     input  wire logic        cfg_bypass,
     input  wire logic        input_valid,
     output logic             input_ready,
@@ -165,6 +181,10 @@ module dau_row_unpack #(
     if (OUT_WIDTH != 64 && OUT_WIDTH != 128 && OUT_WIDTH != 256 && OUT_WIDTH != 512 && OUT_WIDTH != 1024) begin : g_bad_out_width
         $fatal(1, "dau_row_unpack: OUT_WIDTH must be 64, 128, 256, 512, or 1024");
     end
+    // cfg_layout is two bits
+    if (LAYOUTS < 1 || LAYOUTS > 4) begin : g_bad_layouts
+        $fatal(1, "dau_row_unpack: LAYOUTS must be 1 to 4");
+    end
     // FOUR widened fields core the 128-bit quad row, so four of them must fit
     // it and lie on its lane grid
     if (FIELD_BITS < 8 || FIELD_BITS > 32 || (128 % FIELD_BITS) != 0) begin : g_field_width_check
@@ -194,17 +214,14 @@ module dau_row_unpack #(
     state_t state;
     emit_t  emit_state;
 
-    // batch-latched field descriptors + mode (quasi-static cfg inputs sampled
-    // at the first row so a mid-batch change cannot re-slice the packed rows or
-    // flip the framing)
+    // the batch's mode and layout choice, sampled at the first row so a
+    // mid-batch change cannot re-slice the packed rows or flip the framing
     logic       batch_open;
     logic       active_bypass;
+    logic [1:0] active_layout;
     // bypass two-word row phase: 0 = the next accepted word starts a row (w0),
     // 1 = the next completes it (w1). input_last is only legal at phase 1.
     logic       bypass_phase;
-    logic [5:0] active_offset0, active_offset1, active_offset2, active_offset3;
-    logic [5:0] active_width0, active_width1, active_width2, active_width3;
-    logic       active_signed0, active_signed1, active_signed2, active_signed3;
 
     // one held quad row per slot; at SLOTS == 1 this is the classic
     // {w1, w0} pair, so the 64-bit two-beat path reads its halves
@@ -220,10 +237,7 @@ module dau_row_unpack #(
     logic first_row;
     logic config_ok;
     logic eff_bypass;
-
-    logic [5:0] eff_offset0, eff_offset1, eff_offset2, eff_offset3;
-    logic [5:0] eff_width0, eff_width1, eff_width2, eff_width3;
-    logic       eff_signed0, eff_signed1, eff_signed2, eff_signed3;
+    logic [1:0] eff_layout;
 
     // the widened quad row per input slot, combinational
     logic [127:0] row_out [SLOTS];
@@ -311,22 +325,10 @@ module dau_row_unpack #(
 
     assign first_row = !batch_open;
     assign eff_bypass = first_row ? cfg_bypass : active_bypass;
-
-    assign eff_offset0 = first_row ? cfg_field0_offset : active_offset0;
-    assign eff_width0 = first_row ? cfg_field0_width : active_width0;
-    assign eff_signed0 = first_row ? cfg_field0_signed : active_signed0;
-    assign eff_offset1 = first_row ? cfg_field1_offset : active_offset1;
-    assign eff_width1 = first_row ? cfg_field1_width : active_width1;
-    assign eff_signed1 = first_row ? cfg_field1_signed : active_signed1;
-    assign eff_offset2 = first_row ? cfg_field2_offset : active_offset2;
-    assign eff_width2 = first_row ? cfg_field2_width : active_width2;
-    assign eff_signed2 = first_row ? cfg_field2_signed : active_signed2;
-    assign eff_offset3 = first_row ? cfg_field3_offset : active_offset3;
-    assign eff_width3 = first_row ? cfg_field3_width : active_width3;
-    assign eff_signed3 = first_row ? cfg_field3_signed : active_signed3;
+    assign eff_layout = first_row ? cfg_layout : active_layout;
 
     // config precedence: a descriptor with width 0, width > FIELD_BITS, or a
-    // field running past bit 64 is invalid (checked at the first row and latched)
+    // field running past bit 64 is invalid (checked at the first row)
     function automatic logic field_cfg_ok(input logic [5:0] offset, input logic [5:0] width);
         begin
             field_cfg_ok = (width >= 6'd1) && (width <= 6'(FIELD_BITS)) && (({1'b0, offset} + {1'b0, width}) <= 7'd64);
@@ -355,17 +357,29 @@ module dau_row_unpack #(
         end
     endfunction
 
-    wire [63:0] packed_bits_covered = field_mask(cfg_field0_offset, cfg_field0_width)
-        | field_mask(cfg_field1_offset, cfg_field1_width)
-        | field_mask(cfg_field2_offset, cfg_field2_width)
-        | field_mask(cfg_field3_offset, cfg_field3_width);
-    wire pad_is_unreachable = (SLOTS == 1) || (packed_bits_covered != {64{1'b1}});
-
-    assign config_ok = field_cfg_ok(cfg_field0_offset, cfg_field0_width)
-        && field_cfg_ok(cfg_field1_offset, cfg_field1_width)
-        && field_cfg_ok(cfg_field2_offset, cfg_field2_width)
-        && field_cfg_ok(cfg_field3_offset, cfg_field3_width)
-        && pad_is_unreachable;
+    // each layout's descriptors are checked on their own; a batch's config is
+    // good when cfg_layout names a layout and that layout is good
+    logic [LAYOUTS-1:0] layout_ok;
+    for (genvar l = 0; l < LAYOUTS; l++) begin : g_layout_ok
+        wire [63:0] packed_bits_covered = field_mask(cfg_field0_offset[6*l +: 6], cfg_field0_width[6*l +: 6])
+            | field_mask(cfg_field1_offset[6*l +: 6], cfg_field1_width[6*l +: 6])
+            | field_mask(cfg_field2_offset[6*l +: 6], cfg_field2_width[6*l +: 6])
+            | field_mask(cfg_field3_offset[6*l +: 6], cfg_field3_width[6*l +: 6]);
+        wire pad_is_unreachable = (SLOTS == 1) || (packed_bits_covered != {64{1'b1}});
+        assign layout_ok[l] = field_cfg_ok(cfg_field0_offset[6*l +: 6], cfg_field0_width[6*l +: 6])
+            && field_cfg_ok(cfg_field1_offset[6*l +: 6], cfg_field1_width[6*l +: 6])
+            && field_cfg_ok(cfg_field2_offset[6*l +: 6], cfg_field2_width[6*l +: 6])
+            && field_cfg_ok(cfg_field3_offset[6*l +: 6], cfg_field3_width[6*l +: 6])
+            && pad_is_unreachable;
+    end
+    always_comb begin
+        config_ok = 1'b0;
+        for (int l = 0; l < LAYOUTS; l++) begin
+            if (cfg_layout == 2'(l)) begin
+                config_ok = layout_ok[l];
+            end
+        end
+    end
 
     // barrel-extract one field to LSB, mask to width, then sign/zero-extend to
     // the element type (the exact pattern a downstream signed compare reads back)
@@ -401,14 +415,32 @@ module dau_row_unpack #(
     for (genvar s = 0; s < SLOTS; s++) begin : g_slot
         wire [63:0] packed_s = input_data[64*s +: 64];
         wire        is_pad   = (SLOTS > 1) && (packed_s == PAD_PACKED);
-        // the four lanes occupy the low 4*FIELD_BITS of the quad row; a type
-        // narrower than the row's quarter leaves the rest zero
-        assign row_out[s] = is_pad ? PAD_ROW : 128'({
-            extract_field(packed_s, eff_offset3, eff_width3, eff_signed3),
-            extract_field(packed_s, eff_offset2, eff_width2, eff_signed2),
-            extract_field(packed_s, eff_offset1, eff_width1, eff_signed1),
-            extract_field(packed_s, eff_offset0, eff_width0, eff_signed0)
-        });
+        // the row in each layout, read straight off the descriptor ports: with
+        // the ports bound to constants each is wiring. The four lanes occupy
+        // the low 4*FIELD_BITS of the quad row; a type narrower than the row's
+        // quarter leaves the rest zero
+        logic [127:0] row_in_layout [LAYOUTS];
+        for (genvar l = 0; l < LAYOUTS; l++) begin : g_layout
+            assign row_in_layout[l] = 128'({
+                extract_field(packed_s, cfg_field3_offset[6*l +: 6], cfg_field3_width[6*l +: 6], cfg_field3_signed[l]),
+                extract_field(packed_s, cfg_field2_offset[6*l +: 6], cfg_field2_width[6*l +: 6], cfg_field2_signed[l]),
+                extract_field(packed_s, cfg_field1_offset[6*l +: 6], cfg_field1_width[6*l +: 6], cfg_field1_signed[l]),
+                extract_field(packed_s, cfg_field0_offset[6*l +: 6], cfg_field0_width[6*l +: 6], cfg_field0_signed[l])
+            });
+        end
+        // a cfg_layout that names no layout is a bad config, whose rows are
+        // never emitted, so layout 0 stands in for it here
+        always_comb begin
+            row_out[s] = row_in_layout[0];
+            for (int l = 1; l < LAYOUTS; l++) begin
+                if (eff_layout == 2'(l)) begin
+                    row_out[s] = row_in_layout[l];
+                end
+            end
+            if (is_pad) begin
+                row_out[s] = PAD_ROW;
+            end
+        end
     end
 
     always_ff @(posedge clk) begin
@@ -436,18 +468,7 @@ module dau_row_unpack #(
                         if (first_row) begin
                             batch_open <= 1'b1;
                             active_bypass <= cfg_bypass;
-                            active_offset0 <= cfg_field0_offset;
-                            active_width0 <= cfg_field0_width;
-                            active_signed0 <= cfg_field0_signed;
-                            active_offset1 <= cfg_field1_offset;
-                            active_width1 <= cfg_field1_width;
-                            active_signed1 <= cfg_field1_signed;
-                            active_offset2 <= cfg_field2_offset;
-                            active_width2 <= cfg_field2_width;
-                            active_signed2 <= cfg_field2_signed;
-                            active_offset3 <= cfg_field3_offset;
-                            active_width3 <= cfg_field3_width;
-                            active_signed3 <= cfg_field3_signed;
+                            active_layout <= cfg_layout;
                         end
                         if (eff_bypass) begin
                             // BYPASS: the accepted 64-bit word is forwarded
@@ -554,19 +575,8 @@ module dau_row_unpack #(
             emit_state <= EMIT_IDLE;
             batch_open <= 1'b0;
             active_bypass <= 1'b0;
+            active_layout <= 2'd0;
             bypass_phase <= 1'b0;
-            active_offset0 <= 6'd0;
-            active_width0 <= 6'd0;
-            active_signed0 <= 1'b0;
-            active_offset1 <= 6'd0;
-            active_width1 <= 6'd0;
-            active_signed1 <= 1'b0;
-            active_offset2 <= 6'd0;
-            active_width2 <= 6'd0;
-            active_signed2 <= 1'b0;
-            active_offset3 <= 6'd0;
-            active_width3 <= 6'd0;
-            active_signed3 <= 1'b0;
             for (int s = 0; s < SLOTS; s++) begin
                 emit_row[s] <= 128'd0;
             end

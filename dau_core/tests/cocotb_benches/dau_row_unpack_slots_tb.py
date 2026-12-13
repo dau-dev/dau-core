@@ -191,6 +191,7 @@ async def _start(dut) -> None:
     cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start(start_high=False))
     dut.rst.value = 1
     _drive_config(dut, _Q6_SPECS)
+    dut.cfg_layout.value = 0
     dut.cfg_bypass.value = 0
     dut.input_valid.value = 0
     dut.input_data.value = 0

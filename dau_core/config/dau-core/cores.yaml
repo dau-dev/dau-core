@@ -2841,7 +2841,10 @@ row-unpack:
   description: 'Row-unpack front-end feed over <=64-bit packed rows: bit-extracts four configured fields (offset/width/signed)
     from one packed word and widens them into the standard 16-byte int32 quad row (field 0 = key = w0.lo) the operator cores
     consume. The compact-row feed answer to the DDR-byte-bandwidth-bound scan (~2x rows/sec off DDR, half the host DMA,
-    operators unchanged). Covers the SF1 q6 (56-bit) and q1 (41-bit) packings. The batch-latched cfg_bypass config port selects
+    operators unchanged). Covers the SF1 q6 (56-bit) and q1 (41-bit) packings. LAYOUTS sets of field descriptors are built in
+    (each descriptor port holds LAYOUTS entries, layout l at [6*l +: 6]) and the batch-latched cfg_layout picks the one a batch
+    is read in, so one design reads tables whose rows no single layout holds; the descriptors themselves are not sampled and
+    must hold while a batch is open. The batch-latched cfg_bypass config port selects
     the mode: 0 = unpack (packed word in, quad row out); 1 = a zero-added-latency passthrough of pre-widened 16-byte quad
     rows (two words per row, field descriptors unused), so ONE bitstream benchmarks packed vs unpacked rows on the same
     silicon and isolates the host packing overhead. OUT_WIDTH (the rows/cycle axis) selects the quad-stream framing: 64
@@ -2860,6 +2863,9 @@ row-unpack:
   # operator cores read. The composition admits a core into that slot on this
   # declaration rather than on its name
   role: front-unpack
+  # a job picks the layout its table is packed in; the layouts themselves
+  # are built in
+  job_config: [cfg_layout]
   # RE-MEASURED 2026-08-17, every point, via
   # dau-build task=tasks/build/synthesize-cores. NINE OF THE ELEVEN RECORDED
   # NUMBERS DID NOT REPRODUCE, and none of that is the element-type retype:
@@ -2885,109 +2891,138 @@ row-unpack:
   # points reproduce to the LUT; OUT_WIDTH 128 is one LUT larger on both
   # parts (1496 -> 1497). These runs leave cfg_bypass a port, so they keep
   # the bypass path; a design that ties it off loses the path.
-  measured_from: 1:a12297f875e2d02e17aefce1944b191d13d7dc198074d83eb8bf581987ea0f40
+  #
+  # RE-MEASURED 2026-12-12, every point, through the same task, after the
+  # descriptors stopped being sampled per batch and LAYOUTS was added. At
+  # LAYOUTS 1 the core is smaller at every width but 512 (1523 -> 1248 LUT
+  # at 64, 9534 -> 9268 at 1024, 5422 -> 5442 at 512) with 52 or more
+  # flops fewer. These runs leave the descriptors ports, so a second layout
+  # measures as a second extractor (18119 LUT at 1024); a design binds them
+  # to constants, where a layout is wiring and one mux.
+  measured_from: 1:b616dfdd44d11ae42ba392fec38fcd99ea7782c2cfc7e37d182b953e2e4c9f87
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 64, FIELD_WIDTH: int32}
-      lut: 1523
-      ff: 197
+      params: {OUT_WIDTH: 64, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 1248
+      ff: 139
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.943
+      wns_ns: 4.037
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 64, FIELD_WIDTH: int32}
-      lut: 1523
-      ff: 197
+      params: {OUT_WIDTH: 64, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 1248
+      ff: 139
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.866
+      wns_ns: 5.185
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 128, FIELD_WIDTH: int32}
-      lut: 1497
-      ff: 260
+      params: {OUT_WIDTH: 128, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 1311
+      ff: 202
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.778
+      wns_ns: 4.774
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 128, FIELD_WIDTH: int32}
-      lut: 1497
-      ff: 260
+      params: {OUT_WIDTH: 128, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 1311
+      ff: 202
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.687
+      wns_ns: 5.671
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 256, FIELD_WIDTH: int32}
-      lut: 3326
-      ff: 448
+      params: {OUT_WIDTH: 256, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 3209
+      ff: 395
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.192
+      wns_ns: 3.627
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 256, FIELD_WIDTH: int32}
-      lut: 3326
-      ff: 448
+      params: {OUT_WIDTH: 256, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 3209
+      ff: 395
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 4.109
+      wns_ns: 5.003
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 512, FIELD_WIDTH: int32}
-      lut: 5422
-      ff: 834
+      params: {OUT_WIDTH: 512, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 5442
+      ff: 781
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.185
+      wns_ns: 3.816
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 512, FIELD_WIDTH: int32}
-      lut: 5422
-      ff: 834
+      params: {OUT_WIDTH: 512, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 5442
+      ff: 781
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 4.118
+      wns_ns: 4.966
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 1024, FIELD_WIDTH: int32}
-      lut: 9534
-      ff: 1604
+      params: {OUT_WIDTH: 1024, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 9268
+      ff: 1552
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 4.107
+      wns_ns: 4.946
     # Measured 2026-08-11 at 150 MHz via dau-build task=tasks/build/synthesize-cores.
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
-      params: {OUT_WIDTH: 1024, FIELD_WIDTH: int32}
-      lut: 9534
-      ff: 1604
+      params: {OUT_WIDTH: 1024, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 9268
+      ff: 1552
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.774
+      wns_ns: 3.613
     # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {OUT_WIDTH: 1024, FIELD_WIDTH: int32}
-      lut: 9534
-      ff: 1604
+      params: {OUT_WIDTH: 1024, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 9268
+      ff: 1552
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.171
+      wns_ns: 3.604
+    # Two layouts, measured 2026-12-12 through the same task. These runs leave
+    # the descriptor ports free, so each layout costs its shifters; a design
+    # binds them to constants and each layout is wiring.
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {OUT_WIDTH: 1024, LAYOUTS: 2, FIELD_WIDTH: int32}
+      lut: 18119
+      ff: 1554
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.050
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {OUT_WIDTH: 1024, LAYOUTS: 2, FIELD_WIDTH: int32}
+      lut: 18119
+      ff: 1554
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.717
   contract_kind: row-stream
   record_words: 1
   output_record_words: 2
@@ -3018,6 +3053,12 @@ row-unpack:
       - 256
       - 512
       - 1024
+    # how many field layouts the core holds; cfg_layout (two bits) picks one
+    # per batch
+    LAYOUTS:
+      default: 1
+      minimum: 1
+      maximum: 4
     FIELD_WIDTH:
       # the ELEMENT TYPE of the four widened fields. FAMILY-COUPLED: this
       # core's output IS the quad row the operator cores read, so it declares
