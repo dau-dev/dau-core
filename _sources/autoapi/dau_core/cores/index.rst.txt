@@ -921,6 +921,12 @@ Module Contents
 
 
 
+   .. py:attribute:: job_config
+      :type:  tuple[str, ...]
+      :value: ()
+
+
+
    .. py:attribute:: parameters
       :type:  Annotated[collections.abc.Mapping[str, ParameterSpec], *ReadOnly]
 

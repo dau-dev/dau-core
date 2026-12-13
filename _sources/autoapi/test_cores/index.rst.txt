@@ -181,7 +181,7 @@ Module Contents
 
 
 .. py:data:: CANONICAL_PALETTE_VERSION
-   :value: '11'
+   :value: '12'
 
 
 .. py:data:: CANONICAL_PALETTE

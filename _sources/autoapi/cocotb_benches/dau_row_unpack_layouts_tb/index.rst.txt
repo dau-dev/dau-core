@@ -1,0 +1,83 @@
+cocotb_benches.dau_row_unpack_layouts_tb
+========================================
+
+.. py:module:: cocotb_benches.dau_row_unpack_layouts_tb
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_row_unpack_layouts_tb._LAYOUTS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_row_unpack_layouts_tb.each_batch_is_read_in_the_layout_it_names
+   cocotb_benches.dau_row_unpack_layouts_tb.the_layout_is_sampled_at_the_first_row
+   cocotb_benches.dau_row_unpack_layouts_tb.a_pad_passes_through_in_either_layout
+   cocotb_benches.dau_row_unpack_layouts_tb.a_layout_the_core_does_not_hold_is_a_config_error
+   cocotb_benches.dau_row_unpack_layouts_tb.a_bad_layout_refuses_only_the_batches_that_name_it
+   cocotb_benches.dau_row_unpack_layouts_tb._drive_layouts
+   cocotb_benches.dau_row_unpack_layouts_tb._start
+   cocotb_benches.dau_row_unpack_layouts_tb._run
+   cocotb_benches.dau_row_unpack_layouts_tb._flip_after_first_beat
+   cocotb_benches.dau_row_unpack_layouts_tb._status_of
+
+
+Module Contents
+---------------
+
+.. py:data:: _LAYOUTS
+
+.. py:function:: each_batch_is_read_in_the_layout_it_names(dut)
+   :async:
+
+
+.. py:function:: the_layout_is_sampled_at_the_first_row(dut)
+   :async:
+
+
+   cfg_layout moving while a batch is open must not re-slice its rows.
+
+
+.. py:function:: a_pad_passes_through_in_either_layout(dut)
+   :async:
+
+
+.. py:function:: a_layout_the_core_does_not_hold_is_a_config_error(dut)
+   :async:
+
+
+.. py:function:: a_bad_layout_refuses_only_the_batches_that_name_it(dut)
+   :async:
+
+
+.. py:function:: _drive_layouts(dut, layouts) -> None
+
+   Layout l's descriptors at [6*l +: 6] of each port, its signed bit at [l].
+
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _run(dut, words, layout: int)
+   :async:
+
+
+.. py:function:: _flip_after_first_beat(dut) -> None
+   :async:
+
+
+.. py:function:: _status_of(dut, *, layout: int) -> tuple[int, int]
+   :async:
+
+
+   The close-out of one beat sent with ``cfg_layout`` at ``layout``.
+
+

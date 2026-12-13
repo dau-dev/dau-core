@@ -66,6 +66,7 @@ Functions
    test_hdl_cocotb.test_key_mask_dispatcher_exact_branch_narrow_runs_real_cocotb
    test_hdl_cocotb.test_row_unpack_wide_quad_stream_runs_real_cocotb
    test_hdl_cocotb.test_row_unpack_multi_slot_beats_run_real_cocotb
+   test_hdl_cocotb.test_row_unpack_reads_each_batch_in_the_layout_it_names
    test_hdl_cocotb.test_keyed_predicate_filter_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_keyed_map_alu_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_field_sum_aggregation_runs_real_cocotb_against_systemverilog
@@ -253,6 +254,8 @@ Module Contents
 .. py:function:: test_row_unpack_wide_quad_stream_runs_real_cocotb(tmp_path: pathlib.Path) -> None
 
 .. py:function:: test_row_unpack_multi_slot_beats_run_real_cocotb(tmp_path: pathlib.Path, monkeypatch, slots: int) -> None
+
+.. py:function:: test_row_unpack_reads_each_batch_in_the_layout_it_names(tmp_path: pathlib.Path, monkeypatch, slots: int) -> None
 
 .. py:function:: test_keyed_predicate_filter_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 
