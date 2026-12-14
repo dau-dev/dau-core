@@ -33,6 +33,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from enum import IntEnum
+from itertools import groupby, pairwise
 from typing import TypeVar
 
 _T = TypeVar("_T")
@@ -108,14 +110,72 @@ def spread(bid: int, ask: int) -> int:
 
 def trade_sign(price: int, bid: int, ask: int) -> int:
     """The stateless quote-rule trade sign: ``+1`` above the midpoint, ``-1``
-    below, ``0`` at it. (The tick-test tie-break needs prior state and is a
-    later windowed variant.)"""
+    below, ``0`` at it. The midpoint is floored; :func:`midrange_sign` is the
+    exact comparison."""
     mid = midpoint(bid, ask)
     if price > mid:
         return 1
     if price < mid:
         return -1
     return 0
+
+
+def midrange_sign(value: int, low: int, high: int) -> int:
+    """The sign of ``2*value - (low + high)``: where ``value`` sits against the
+    exact midpoint of ``[low, high]``, no rounding. The quote rule of the
+    Lee-Ready trade sign (value = price, low/high = bid/ask)."""
+    twice, total = 2 * value, low + high
+    return (twice > total) - (twice < total)
+
+
+def last_change_signs(keyed_values: Iterable[tuple[int, int]]) -> list[int]:
+    """Per ``(key, value)`` row of a key-grouped stream, the sign of the last
+    nonzero change of ``value`` within its key, in stream order; rows of a key
+    before its first change get 0. State resets when the key changes. This is
+    the tick test (key = symbol, value = trade price)."""
+    out: list[int] = []
+    last_key: int | None = None
+    last_value = last_sign = 0
+    for key, value in keyed_values:
+        if key != last_key:
+            last_key, last_sign = key, 0
+        elif value != last_value:
+            last_sign = 1 if value > last_value else -1
+        last_value = value
+        out.append(last_sign)
+    return out
+
+
+class SignRule(IntEnum):
+    """How :func:`market_features` signs a trade (the core's ``SIGN_RULE``)."""
+
+    # quote rule against the floored midpoint, 0 at it (:func:`trade_sign`)
+    QUOTE_FLOOR = 0
+    # Lee-Ready: the exact quote rule (:func:`midrange_sign`), the tick test
+    # (:func:`last_change_signs`) on a tie
+    LEE_READY = 1
+
+
+def row_signs(rows: Iterable[MarketRow], sign_rule: SignRule = SignRule.QUOTE_FLOOR) -> list[int]:
+    """The trade sign of each aligned market row under ``sign_rule``. Lee-Ready
+    is stateful: the rows must be symbol-grouped and time-ordered."""
+    rows = list(rows)
+    if sign_rule == SignRule.QUOTE_FLOOR:
+        return [trade_sign(price, bid, ask) for _, _, price, _, bid, ask in rows]
+    ticks = last_change_signs((symbol_id, price) for symbol_id, _, price, _, _, _ in rows)
+    return [midrange_sign(price, bid, ask) or tick for (_, _, price, _, bid, ask), tick in zip(rows, ticks, strict=True)]
+
+
+def effective_spread_numerator(side: int, price: int, size: int, bid: int, ask: int) -> int:
+    """``side * (2*price - bid - ask) * size``: twice the signed distance from
+    the exact midpoint, size-weighted. Summed and divided by summed size, the
+    effective spread."""
+    return side * (2 * price - bid - ask) * size
+
+
+def quoted_spread_numerator(size: int, bid: int, ask: int) -> int:
+    """``(ask - bid) * size``: the size-weighted quoted spread numerator."""
+    return (ask - bid) * size
 
 
 def signed_volume(price: int, size: int, bid: int, ask: int) -> int:
@@ -148,13 +208,19 @@ class MarketFeatures:
     trade_sign: int
     signed_volume: int
     dollar_volume: int
+    # set only when the spread products are asked for
+    effective_spread: int | None = None
+    quoted_spread: int | None = None
 
 
-def market_features(rows: Iterable[MarketRow]) -> list[MarketFeatures]:
+def market_features(rows: Iterable[MarketRow], *, sign_rule: SignRule = SignRule.QUOTE_FLOOR, spread_products: bool = False) -> list[MarketFeatures]:
     """Derive the fused per-row market features for a stream of aligned market
-    rows (the ``derive`` stage of the workflow plan)."""
+    rows (the ``derive`` stage of the workflow plan). ``sign_rule`` picks the
+    trade sign (signed volume follows it); ``spread_products`` adds the
+    effective and quoted spread numerators, signed by the same sign."""
+    rows = list(rows)
     out: list[MarketFeatures] = []
-    for symbol_id, time, price, size, bid, ask in rows:
+    for (symbol_id, time, price, size, bid, ask), side in zip(rows, row_signs(rows, sign_rule), strict=True):
         out.append(
             MarketFeatures(
                 symbol_id=symbol_id,
@@ -163,9 +229,11 @@ def market_features(rows: Iterable[MarketRow]) -> list[MarketFeatures]:
                 size=size,
                 midpoint=midpoint(bid, ask),
                 spread=spread(bid, ask),
-                trade_sign=trade_sign(price, bid, ask),
-                signed_volume=signed_volume(price, size, bid, ask),
+                trade_sign=side,
+                signed_volume=side * size,
                 dollar_volume=dollar_volume(price, size),
+                effective_spread=effective_spread_numerator(side, price, size, bid, ask) if spread_products else None,
+                quoted_spread=quoted_spread_numerator(size, bid, ask) if spread_products else None,
             )
         )
     return out
@@ -416,6 +484,71 @@ def moment_std(moment: RollingMoment, *, ddof: int = 1) -> float:
     integers right up to the single divide.
     """
     return math.sqrt(moment_var(moment, ddof=ddof))
+
+
+class GridVarianceErrorCode(IntEnum):
+    """Status codes for the grid-sampled-variance core; the values are its
+    ``status_error_code`` wire encoding."""
+
+    OK = 0
+    STREAM = 2  # hardware only: a record torn by input_last before its third word
+    RANGE = 3  # a key's sum of squared steps left INT64
+
+
+@dataclass(frozen=True)
+class GridVariance:
+    """One key's realized variance on the grid: the sum of squared steps
+    between consecutive defined grid points and the number of such steps
+    (unchanged steps included, so the host divides by ``count``)."""
+
+    key: int
+    total: int
+    count: int
+
+
+def grid_sampled_variance(
+    records: Iterable[tuple[int, int, int, int, int]], *, shift: int, last: int
+) -> tuple[list[GridVariance], GridVarianceErrorCode]:
+    """Golden semantics for the grid-sampled-variance core: realized variance
+    of each key's BUILD records sampled on a fixed time grid.
+
+    ``records`` are ``(rec_type, key, time, a, b)`` in the as-of core's
+    format (``rec_type`` bit0: 0 = build, 1 = probe), sorted by
+    ``(key, time)``. Probes are skipped; a build's value is ``a + b``. The
+    grid is ``g_i = i << shift`` for ``i`` in ``[0, last]``; point ``i``
+    takes the value of the key's last build with ``time <= g_i`` (undefined
+    before the first build), so a build exactly on a grid point counts for
+    it, empty cells carry the previous value, the last build carries to
+    ``g_last``, and builds after ``g_last`` move nothing.
+
+    One record per run of equal keys (any record type opens it, so a
+    reappearing key is a second record, as in the as-of core): ``total`` is
+    the sum of ``(v_i - v_{i-1})**2`` over consecutive grid points that are
+    both defined, ``count`` the number of such pairs. A ``total`` past INT64
+    is ``RANGE`` and returns no records: an error close-out invalidates the
+    batch. For quotes ``{bid, ask}`` the value is twice the midpoint, so the
+    host scales ``total`` by 1/4."""
+    if not 0 <= shift <= 63:
+        raise ValueError(f"shift must be in [0, 63], got {shift}")
+    if not 0 <= last <= 0xFFFF_FFFF:
+        raise ValueError(f"last must fit 32 bits unsigned, got {last}")
+    out: list[GridVariance] = []
+    for key, group in groupby(records, key=lambda record: record[1]):
+        builds = [(time, a + b) for rec_type, _, time, a, b in group if not rec_type & 1]
+        mids: list[int | None] = []
+        value: int | None = None
+        cursor = 0
+        for index in range(last + 1):
+            while cursor < len(builds) and builds[cursor][0] <= index << shift:
+                value = builds[cursor][1]
+                cursor += 1
+            mids.append(value)
+        steps = [b - a for a, b in pairwise(mids) if a is not None and b is not None]
+        total = sum(step * step for step in steps)
+        if total > INT64_MAX:
+            return [], GridVarianceErrorCode.RANGE
+        out.append(GridVariance(key=key, total=total, count=len(steps)))
+    return out, GridVarianceErrorCode.OK
 
 
 def ewma(values: Iterable[tuple[int, int]], *, alpha: float) -> list[float]:

@@ -273,6 +273,10 @@ def test_parameterized_record_words_resolve_from_defaults_and_overrides() -> Non
     assert gather.effective_record_words({"IN_WORDS": 7, "OUT_WORDS": 3}) == 7
     assert gather.effective_output_record_words({"IN_WORDS": 7, "OUT_WORDS": 3}) == 3
 
+    feature = core("market-feature")
+    assert feature.effective_output_record_words({}) == 7
+    assert feature.effective_output_record_words({"OUTPUT_WORDS": 9}) == 9
+
     dispatcher = core("key-mask-dispatcher")
     assert dispatcher.effective_record_words({}) == 2
     assert dispatcher.effective_output_record_words({"RECORD_WORDS": 3}) == 3
@@ -427,6 +431,7 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "fixed-point-ln",
         "fixed-point-ln-light",
         "fixed-point-sqrt",
+        "grid-sampled-variance",
         "grouped-aggregation",
         "grouped-field-aggregation",
         "grouped-field-sum-aggregation",
