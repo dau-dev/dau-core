@@ -48,6 +48,7 @@ class LoadImageKind(Enum):
 
     BITMAP_64 = "bitmap-64"  # KEY_SPACE/64 little-endian 64-bit words (membership bitmap)
     QUAD_ROWS = "quad-rows"  # 16-byte build rows (hash-join key + payload)
+    TREE_ENSEMBLE = "tree-ensemble"  # 32-bit node and leaf entries, per tree (dau_core.tree_ensemble)
 
 
 class CoreRole(Enum):

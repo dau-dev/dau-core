@@ -150,7 +150,7 @@ an empty opcode bitmap and is invisible to a planner matching capabilities.
 | Field            | Type                        | Description                                                                                                                     |
 | ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `storage_intent` | `tuple[StorageIntent, ...]` | Declared on-chip or off-chip storage: `role`, `access` (`owned` or `shared`), `bytes_per_unit`, `scale_parameter`, `tier_hint`. |
-| `load_image`     | `LoadImageKind \| None`     | The image format a two-phase LOAD accepts (`bitmap-64`, `quad-rows`).                                                           |
+| `load_image`     | `LoadImageKind \| None`     | The image format a two-phase LOAD accepts (`bitmap-64`, `quad-rows`, `tree-ensemble`).                                          |
 
 `CoreDefinition.storage_bytes(params)` prices the declared intents against
 a parameter set, validating overrides against the declared parameter specs.
