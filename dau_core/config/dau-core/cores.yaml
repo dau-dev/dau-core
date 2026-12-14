@@ -789,21 +789,28 @@ market-feature:
   kind: operator
   module: dau_market_feature
   source: dau_market_feature.sv
-  description: 'Market-feature map (the derive stage of the temporal workflow): a stateless per-row map from an aligned
-    market row (as-of core output, 4 words: time, {price, symbol}, {ask, bid}, {_, size}) to a 7-word feature record — midpoint
-    = (bid+ask)>>1 (33-bit sum, no int32 overflow), spread = ask-bid (INT64, the int32 range can overflow), quote-rule trade_sign
-    (+1 above midpoint / -1 below / 0 at), signed_volume = trade_sign*size (INT64), dollar_volume = price*size (INT64, the
-    VWAP numerator). One output row per input row; matches dau_core.temporal.market_features. In the fused datapath this
-    is a chain stage between the as-of core and the bar core — its signed_volume is the value the bar core accumulates.
-    A row torn by input_last before its fourth word is ERR_STREAM.'
+  description: 'Market-feature map (the derive stage of the temporal workflow): a per-row map from an aligned market row
+    (as-of core output, 4 words: time, {price, symbol}, {ask, bid}, {_, size}) to a feature record — time, {price, symbol},
+    {trade_sign, midpoint}, {_, size}, spread, signed_volume, dollar_volume — with midpoint = (bid+ask)>>1 (33-bit sum, no
+    int32 overflow), spread = ask-bid (INT64, the int32 range can overflow), signed_volume = trade_sign*size (INT64),
+    dollar_volume = price*size (INT64, the VWAP numerator). SIGN_RULE picks trade_sign: 0 = quote rule against the floored
+    midpoint (+1 above / -1 below / 0 at); 1 = Lee-Ready, 2*price against bid+ask exactly with the tick test on a tie (the
+    sign of the last nonzero price change within the symbol, 0 before the symbol''s first change; tick state resets on a
+    symbol change and at every batch, so the stream must be symbol-grouped, as the as-of core emits it). OUTPUT_WORDS = 9
+    appends two INT64 spread products signed by the same trade_sign: effective = trade_sign*(2*price-bid-ask)*size and quoted
+    = (ask-bid)*size, the per-trade numerators of the size-weighted effective and quoted spreads. One output row per input
+    row; matches dau_core.temporal.market_features (sign_rule, spread_products). In the fused datapath this is a chain stage
+    between the as-of core and the bar core — its signed_volume is the value the bar core accumulates. A row torn by input_last
+    before its fourth word is ERR_STREAM, reported after the rows ahead of it emit.'
   golden: dau_core.temporal:market_features
   bench: dau_core.tests.cocotb_benches.dau_market_feature_tb
-  # OOC xc7a200tfbg484-2, Vivado 2025.2, 8 ns met (WNS +0.680)
-  measured_from: 1:44c2438106018362004c2c3d0b0239b8becfc6718c58cbd64b352f31ca9c08ac
+  # OOC xc7a200tfbg484-2, Vivado 2025.2, 8 ns met (WNS +0.680). Measured on
+  # the RTL before SIGN_RULE/OUTPUT_WORDS and the overlapped ingest, so the
+  # stamp is dropped until the core is re-measured (UNSTAMPED_ENVELOPES).
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {}
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
       lut: 480
       ff: 528
       bram36: 0.0
@@ -812,7 +819,7 @@ market-feature:
       wns_ns: 0.68
     - part: xc7a200tfbg484-2
       clock_ns: 10.0
-      params: {}
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
       lut: 480
       ff: 528
       bram36: 0.0
@@ -821,7 +828,7 @@ market-feature:
       wns_ns: 2.68
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {}
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
       lut: 480
       ff: 528
       bram36: 0.0
@@ -830,7 +837,7 @@ market-feature:
       wns_ns: 2.401
     - part: xc7k325tffg900-2
       clock_ns: 10.0
-      params: {}
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
       lut: 480
       ff: 528
       bram36: 0.0
@@ -840,12 +847,24 @@ market-feature:
   count_port: feature_count
   contract_kind: row-stream
   record_words: 4
-  output_record_words: 7
-  # static bound: 7 output words per input row gate the 64-bit stream; a bench-measured tighter floor may raise it
+  output_record_words_param: OUTPUT_WORDS
+  # a row is collected while the previous one emits, so the output words gate
+  # the stream: the bench sustains one row per OUTPUT_WORDS cycles. Declared at
+  # the default 7; an OUTPUT_WORDS = 9 build runs at 1 row per 9 cycles, which
+  # a fixed rate cannot state
   ingest:
     rows: 1
     per_cycles: 7
   success_close_out: true
+  parameters:
+    SIGN_RULE:
+      # enumerated, not a count: 0 = floored-midpoint quote rule, 1 = Lee-Ready
+      choices: [0, 1]
+      default: 0
+    OUTPUT_WORDS:
+      # 9 appends the effective and quoted spread products
+      choices: [7, 9]
+      default: 7
 
 time-bucket-key:
   _target_: dau_core.cores.CoreDefinition
