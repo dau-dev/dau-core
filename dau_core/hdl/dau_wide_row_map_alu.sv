@@ -75,7 +75,10 @@ module dau_wide_row_map_alu
 
     logic [PIPELINE_DEPTH-1:0] pipeline_valid;
     logic [PIPELINE_DEPTH-1:0] pipeline_last;
-    logic [SLOTS*128-1:0] pipeline_data [0:PIPELINE_DEPTH-1];
+    // Flops, not shift-register LUTs: without a reset the carrier stages
+    // would pack into SRLs, which cost LUTs, are slow out, and cannot be
+    // spread along a long route the way separate flops can.
+    (* shreg_extract = "no" *) logic [SLOTS*128-1:0] pipeline_data [0:PIPELINE_DEPTH-1];
     logic [SLOTS*128-1:0] computed_data;
 
     // The multiply stage. MULSHR's 32x32 product is two cascaded DSP48E1s;
@@ -85,12 +88,16 @@ module dau_wide_row_map_alu
     // splits it: the multiply lands here, finish + destination mux land in
     // pipeline_data[0]. Costs one cycle of latency and no throughput -- the
     // pipeline still retires one beat per cycle.
-    logic [127:0]       mul_row     [0:SLOTS-1];
+    //
+    // The op, destination and shift registers of both stages drive every
+    // slot, so they are capped at 16 loads each; in a full design one copy
+    // was routed across the die to the far slots.
+    (* shreg_extract = "no" *) logic [127:0] mul_row [0:SLOTS-1];
     logic signed [63:0] mul_product [0:SLOTS-1];
     logic [31:0]        mul_cheap   [0:SLOTS-1];
-    logic [2:0]         mul_op;
-    logic [1:0]         mul_dst;
-    logic [4:0]         mul_shift;
+    (* max_fanout = 16 *) logic [2:0] mul_op;
+    (* max_fanout = 16 *) logic [1:0] mul_dst;
+    (* max_fanout = 16 *) logic [4:0] mul_shift;
     logic               mul_valid;
     logic               mul_last;
 
@@ -101,12 +108,12 @@ module dau_wide_row_map_alu
     // was the critical path of a reconfigurable design. Registering the
     // chosen operands gives the multiplier a cycle to itself. One more cycle
     // of latency, no throughput.
-    logic [127:0] opr_row [0:SLOTS-1];
+    (* shreg_extract = "no" *) logic [127:0] opr_row [0:SLOTS-1];
     logic [31:0]  opr_a   [0:SLOTS-1];
     logic [31:0]  opr_b   [0:SLOTS-1];
-    logic [2:0]   opr_op;
+    (* max_fanout = 16 *) logic [2:0] opr_op;
     logic [1:0]   opr_dst;
-    logic [4:0]   opr_shift;
+    (* max_fanout = 16 *) logic [4:0] opr_shift;
     logic         opr_valid;
     logic         opr_last;
 
@@ -192,6 +199,27 @@ module dau_wide_row_map_alu
         end
     end
 
+    // The row data of every stage has no reset: nothing reads it unless the
+    // stage's valid bit is set, and the valid bits are reset. Resetting it
+    // put the shell's reset on thousands of flops per instance, and in a
+    // full design that reset net was among the failing paths.
+    always_ff @(posedge clk) begin
+        if (advance) begin
+            for (int stage = PIPELINE_DEPTH - 1; stage > 0; stage--) begin
+                pipeline_data[stage] <= pipeline_data[stage-1];
+            end
+            pipeline_data[0] <= computed_data;
+            for (int s = 0; s < SLOTS; s++) begin
+                mul_row[s] <= opr_row[s];
+                mul_product[s] <= signed'(opr_a[s]) * signed'(opr_b[s]);
+                mul_cheap[s] <= map_cheap_result(opr_op, opr_a[s], opr_b[s], opr_shift);
+                opr_row[s] <= beat_row[s];
+                opr_a[s] <= beat_a[s];
+                opr_b[s] <= beat_b[s];
+            end
+        end
+    end
+
     always_ff @(posedge clk) begin
         if (rst) begin
             reset_state();
@@ -199,29 +227,17 @@ module dau_wide_row_map_alu
             if (advance) begin
                 for (int stage = PIPELINE_DEPTH - 1; stage > 0; stage--) begin
                     pipeline_valid[stage] <= pipeline_valid[stage-1];
-                    pipeline_data[stage] <= pipeline_data[stage-1];
                     pipeline_last[stage] <= pipeline_last[stage-1];
                 end
                 pipeline_valid[0] <= mul_valid;
-                pipeline_data[0] <= computed_data;
                 pipeline_last[0] <= mul_last;
 
-                for (int s = 0; s < SLOTS; s++) begin
-                    mul_row[s] <= opr_row[s];
-                    mul_product[s] <= signed'(opr_a[s]) * signed'(opr_b[s]);
-                    mul_cheap[s] <= map_cheap_result(opr_op, opr_a[s], opr_b[s], opr_shift);
-                end
                 mul_op <= opr_op;
                 mul_dst <= opr_dst;
                 mul_shift <= opr_shift;
                 mul_valid <= opr_valid;
                 mul_last <= opr_last;
 
-                for (int s = 0; s < SLOTS; s++) begin
-                    opr_row[s] <= beat_row[s];
-                    opr_a[s] <= beat_a[s];
-                    opr_b[s] <= beat_b[s];
-                end
                 opr_op <= sel_op;
                 opr_dst <= sel_dst;
                 opr_shift <= sel_shift;
@@ -310,29 +326,16 @@ module dau_wide_row_map_alu
             active_shift <= 5'd0;
             pipeline_valid <= '0;
             pipeline_last <= '0;
-            for (int stage = 0; stage < PIPELINE_DEPTH; stage++) begin
-                pipeline_data[stage] <= '0;
-            end
             opr_valid <= 1'b0;
             opr_last <= 1'b0;
             opr_op <= 3'd0;
             opr_dst <= 2'd0;
             opr_shift <= 5'd0;
-            for (int s = 0; s < SLOTS; s++) begin
-                opr_row[s] <= '0;
-                opr_a[s] <= 32'd0;
-                opr_b[s] <= 32'd0;
-            end
             mul_valid <= 1'b0;
             mul_last <= 1'b0;
             mul_op <= 3'd0;
             mul_dst <= 2'd0;
             mul_shift <= 5'd0;
-            for (int s = 0; s < SLOTS; s++) begin
-                mul_row[s] <= '0;
-                mul_product[s] <= 64'sd0;
-                mul_cheap[s] <= 32'd0;
-            end
             status_valid <= 1'b0;
             status_error <= 1'b0;
             status_error_code <= 8'd0;

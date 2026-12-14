@@ -4943,22 +4943,25 @@ wide-row-map-alu:
   # was added: the chosen operands are registered, so the multiplier has a
   # cycle to itself. Slack at SLOTS 8 and 150 MHz on the Kintex went from
   # +0.638 ns to +2.559 ns for 1552 more FF and 158 more LUT.
-  measured_from: 1:e7928d00b632021a70f7458ced0a02821c7b28dd49ab9dfccab3df490aacf1e6
+  # RE-MEASURED 2026-12-13, every point, after the row registers lost their
+  # reset (kept as flops, not SRLs) and the op/shift registers were capped
+  # at 16 loads: slack unchanged, SLOTS 8 costs 396 more FF and 166 more LUT.
+  measured_from: 1:765f73398937a8388eebd7195047aad18fe6c8433d8c4180bbe2929c34cac361
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 1, PIPELINE_DEPTH: 3}
-      lut: 677
-      ff: 821
+      lut: 700
+      ff: 872
       bram36: 0.0
       dsp: 4
       timing: met
-      wns_ns: 2.940
+      wns_ns: 2.799
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 1, PIPELINE_DEPTH: 3}
-      lut: 677
-      ff: 821
+      lut: 700
+      ff: 872
       bram36: 0.0
       dsp: 4
       timing: met
@@ -4966,17 +4969,17 @@ wide-row-map-alu:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 2, PIPELINE_DEPTH: 3}
-      lut: 1310
-      ff: 1591
+      lut: 1359
+      ff: 1696
       bram36: 0.0
       dsp: 8
       timing: met
-      wns_ns: 2.940
+      wns_ns: 2.799
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 2, PIPELINE_DEPTH: 3}
-      lut: 1310
-      ff: 1591
+      lut: 1359
+      ff: 1696
       bram36: 0.0
       dsp: 8
       timing: met
@@ -4984,8 +4987,8 @@ wide-row-map-alu:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3}
-      lut: 2840
-      ff: 3131
+      lut: 2932
+      ff: 3336
       bram36: 0.0
       dsp: 16
       timing: met
@@ -4993,8 +4996,8 @@ wide-row-map-alu:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3}
-      lut: 2840
-      ff: 3131
+      lut: 2932
+      ff: 3336
       bram36: 0.0
       dsp: 16
       timing: met
@@ -5002,8 +5005,8 @@ wide-row-map-alu:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5650
-      ff: 6219
+      lut: 5816
+      ff: 6615
       bram36: 0.0
       dsp: 32
       timing: met
@@ -5011,8 +5014,8 @@ wide-row-map-alu:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5650
-      ff: 6219
+      lut: 5816
+      ff: 6615
       bram36: 0.0
       dsp: 32
       timing: met
@@ -5020,8 +5023,8 @@ wide-row-map-alu:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5650
-      ff: 6219
+      lut: 5816
+      ff: 6615
       bram36: 0.0
       dsp: 32
       timing: met
