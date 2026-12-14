@@ -160,6 +160,11 @@ Module Contents
 
 
 
+   .. py:attribute:: TREE_ENSEMBLE
+      :value: 'tree-ensemble'
+
+
+
 .. py:class:: CoreRole(*args, **kwds)
 
    Bases: :py:obj:`enum.Enum`

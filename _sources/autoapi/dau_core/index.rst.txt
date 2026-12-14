@@ -43,6 +43,8 @@ Submodules
    /autoapi/dau_core/stream/index
    /autoapi/dau_core/temporal/index
    /autoapi/dau_core/tiles/index
+   /autoapi/dau_core/tree_ensemble/index
+   /autoapi/dau_core/tree_ensemble_generator/index
    /autoapi/dau_core/workflows/index
 
 

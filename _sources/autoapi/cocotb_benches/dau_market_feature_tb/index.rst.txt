@@ -9,7 +9,11 @@ Attributes
 
 .. autoapisummary::
 
+   cocotb_benches.dau_market_feature_tb.SIGN_RULE
+   cocotb_benches.dau_market_feature_tb.OUTPUT_WORDS
    cocotb_benches.dau_market_feature_tb._ROWS
+   cocotb_benches.dau_market_feature_tb._TICK_ROWS
+   cocotb_benches.dau_market_feature_tb._TICK_SIGNS
 
 
 Functions
@@ -17,16 +21,27 @@ Functions
 
 .. autoapisummary::
 
+   cocotb_benches.dau_market_feature_tb._golden
    cocotb_benches.dau_market_feature_tb.feature_core_matches_golden
    cocotb_benches.dau_market_feature_tb.feature_core_backpressure_both_sides
    cocotb_benches.dau_market_feature_tb.feature_core_int64_dollar_volume
    cocotb_benches.dau_market_feature_tb.feature_core_wide_spread_and_midpoint_do_not_overflow
+   cocotb_benches.dau_market_feature_tb.feature_core_extreme_products
    cocotb_benches.dau_market_feature_tb.feature_core_single_row
+   cocotb_benches.dau_market_feature_tb.feature_core_ties_fall_to_the_tick_test
+   cocotb_benches.dau_market_feature_tb.feature_core_random_streams
+   cocotb_benches.dau_market_feature_tb.feature_core_tick_state_resets_between_batches
+   cocotb_benches.dau_market_feature_tb.feature_core_sustains_one_row_per_record
    cocotb_benches.dau_market_feature_tb.feature_core_truncated_row_reports_stream_error
+   cocotb_benches.dau_market_feature_tb.feature_core_torn_row_after_rows_emits_them_first
+   cocotb_benches.dau_market_feature_tb._random_stream
    cocotb_benches.dau_market_feature_tb._start
    cocotb_benches.dau_market_feature_tb._run
+   cocotb_benches.dau_market_feature_tb._decode_all
    cocotb_benches.dau_market_feature_tb._decode
+   cocotb_benches.dau_market_feature_tb._encode
    cocotb_benches.dau_market_feature_tb._send_rows
+   cocotb_benches.dau_market_feature_tb._send_words
    cocotb_benches.dau_market_feature_tb._collect_output
    cocotb_benches.dau_market_feature_tb._accept_success_status
    cocotb_benches.dau_market_feature_tb._expect_error
@@ -37,7 +52,19 @@ Functions
 Module Contents
 ---------------
 
+.. py:data:: SIGN_RULE
+
+.. py:data:: OUTPUT_WORDS
+
 .. py:data:: _ROWS
+
+.. py:data:: _TICK_ROWS
+   :value: [(7, 1, 10, 1, 9, 11), (7, 2, 10, 1, 9, 11), (7, 3, 12, 1, 11, 13), (7, 4, 12, 1, 11, 13), (7,...
+
+
+.. py:data:: _TICK_SIGNS
+
+.. py:function:: _golden(rows)
 
 .. py:function:: feature_core_matches_golden(dut)
    :async:
@@ -55,7 +82,27 @@ Module Contents
    :async:
 
 
+.. py:function:: feature_core_extreme_products(dut)
+   :async:
+
+
 .. py:function:: feature_core_single_row(dut)
+   :async:
+
+
+.. py:function:: feature_core_ties_fall_to_the_tick_test(dut)
+   :async:
+
+
+.. py:function:: feature_core_random_streams(dut)
+   :async:
+
+
+.. py:function:: feature_core_tick_state_resets_between_batches(dut)
+   :async:
+
+
+.. py:function:: feature_core_sustains_one_row_per_record(dut)
    :async:
 
 
@@ -63,21 +110,35 @@ Module Contents
    :async:
 
 
+.. py:function:: feature_core_torn_row_after_rows_emits_them_first(dut)
+   :async:
+
+
+.. py:function:: _random_stream(rng, *, symbols, rows_per_symbol)
+
 .. py:function:: _start(dut) -> None
    :async:
 
 
-.. py:function:: _run(dut, rows, *, ready_pattern=(1, ))
+.. py:function:: _run(dut, rows, *, ready_pattern=(1, ), valid_pattern=(1, ))
    :async:
 
+
+.. py:function:: _decode_all(words) -> list[dau_core.temporal.MarketFeatures]
 
 .. py:function:: _decode(words) -> dau_core.temporal.MarketFeatures
 
-.. py:function:: _send_rows(dut, rows) -> None
+.. py:function:: _encode(rows) -> list[int]
+
+.. py:function:: _send_rows(dut, rows, valid_pattern=(1, )) -> None
    :async:
 
 
-.. py:function:: _collect_output(dut, ready_pattern)
+.. py:function:: _send_words(dut, words, valid_pattern=(1, )) -> None
+   :async:
+
+
+.. py:function:: _collect_output(dut, ready_pattern, *, with_cycles=False)
    :async:
 
 

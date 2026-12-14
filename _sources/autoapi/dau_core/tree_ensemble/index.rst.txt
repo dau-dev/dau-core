@@ -1,0 +1,214 @@
+dau_core.tree_ensemble
+======================
+
+.. py:module:: dau_core.tree_ensemble
+
+.. autoapi-nested-parse::
+
+   Integer tree ensembles: the model a tree-ensemble core evaluates, its golden and its LOAD image.
+
+   Every tree is FULL to ``depth``: node ``n`` of a tree has children ``2n+1``
+   (taken when ``row[feature[n]] < threshold[n]``) and ``2n+2``, nodes are
+   numbered breadth first, and after ``depth`` comparisons the walk lands on leaf
+   ``n - (2**depth - 1)``. A shallower tree is padded by giving both children of
+   a padded node the same value, so the comparison it makes cannot matter.
+
+   Features and thresholds are unsigned ``feature_bits`` integers (features
+   encoded on the host, thresholds mapped through the same encoding, as a
+   model trained on the encoded columns already is); leaves are signed
+   ``leaf_bits`` integers in whatever fixed point the caller chose, and the
+   margin is their exact sum. A constant offset (a model's base score) belongs
+   in the leaves of one tree: integer addition makes that exact.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_core.tree_ensemble.LOAD_ENTRY_BITS
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_core.tree_ensemble.TreeEnsembleShape
+   dau_core.tree_ensemble.TreeEnsembleModel
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_core.tree_ensemble.tree_ensemble_margins
+
+
+Module Contents
+---------------
+
+.. py:data:: LOAD_ENTRY_BITS
+   :value: 32
+
+
+.. py:class:: TreeEnsembleShape(/, **data: Any)
+
+   Bases: :py:obj:`dau_core.models.CheckedModel`
+
+
+   The dimensions a core is built for.
+
+   Create a new model by parsing and validating input data from keyword arguments.
+
+   Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
+   validated to form a valid model.
+
+   `self` is explicitly positional-only to allow `self` as a field name.
+
+
+   .. py:attribute:: trees
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: depth
+      :type:  int
+      :value: 6
+
+
+
+   .. py:attribute:: features
+      :type:  int
+      :value: 28
+
+
+
+   .. py:attribute:: feature_bits
+      :type:  int
+      :value: 16
+
+
+
+   .. py:attribute:: leaf_bits
+      :type:  int
+      :value: 18
+
+
+
+   .. py:method:: model_post_init(context) -> None
+
+      Override this method to perform additional initialization after `__init__` and `model_construct`.
+      This is useful if you want to do some validation that requires the entire model to be initialized.
+
+
+
+   .. py:property:: nodes
+      :type: int
+
+
+      Internal nodes per tree.
+
+
+   .. py:property:: leaves
+      :type: int
+
+
+
+   .. py:property:: margin_bits
+      :type: int
+
+
+      Bits of the exact sum of ``trees`` leaves.
+
+
+   .. py:property:: image_entries
+      :type: int
+
+
+      per tree, its nodes then its leaves.
+
+      :type: Entries in a LOAD image
+
+
+.. py:class:: TreeEnsembleModel(/, **data: Any)
+
+   Bases: :py:obj:`dau_core.models.CheckedModel`
+
+
+   A full-tree ensemble at one shape: per tree, ``feature`` and
+   ``threshold`` for each internal node and ``leaf`` for each leaf.
+
+   Create a new model by parsing and validating input data from keyword arguments.
+
+   Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
+   validated to form a valid model.
+
+   `self` is explicitly positional-only to allow `self` as a field name.
+
+
+   .. py:attribute:: shape
+      :type:  TreeEnsembleShape
+
+
+   .. py:attribute:: feature
+      :type:  tuple[tuple[int, ...], ...]
+
+
+   .. py:attribute:: threshold
+      :type:  tuple[tuple[int, ...], ...]
+
+
+   .. py:attribute:: leaf
+      :type:  tuple[tuple[int, ...], ...]
+
+
+   .. py:method:: model_post_init(context) -> None
+
+      Override this method to perform additional initialization after `__init__` and `model_construct`.
+      This is useful if you want to do some validation that requires the entire model to be initialized.
+
+
+
+   .. py:method:: random(shape: TreeEnsembleShape, seed: int = 0) -> TreeEnsembleModel
+      :classmethod:
+
+
+      Uniform random features, thresholds and leaves: a stand-in model for
+      characterization and for benches.
+
+
+
+   .. py:method:: padded(shape: TreeEnsembleShape) -> TreeEnsembleModel
+
+      This model at a shape at least as large in every dimension, with the
+      same margin on every row: deeper levels compare feature 0 against 0 and
+      repeat each leaf below it, and extra trees have zero leaves.
+
+
+
+   .. py:method:: leaf_index(tree: int, row: collections.abc.Sequence[int]) -> int
+
+
+   .. py:method:: margin(row: collections.abc.Sequence[int]) -> int
+
+      The exact sum of the leaves ``row`` reaches.
+
+
+
+   .. py:method:: image() -> tuple[int, ...]
+
+      The LOAD image: for each tree its nodes breadth first
+      (``feature << 16 | threshold``), then its leaves (two's complement),
+      each an unsigned 32-bit entry.
+
+
+
+.. py:function:: tree_ensemble_margins(model: TreeEnsembleModel, rows: collections.abc.Sequence[collections.abc.Sequence[int]]) -> list[int]
+
+   The golden: each row's margin, the exact sum of the leaves it reaches.
+
+

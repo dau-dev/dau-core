@@ -268,6 +268,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_core/tree_ensemble/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_core/tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble_generator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_core/workflows/index.html">
       <span class="fd-link-text">dau_core.workflows</span>
     </a>
@@ -651,6 +661,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/cocotb_benches/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/cocotb_benches/dau_wide_field_sum_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_field_sum_aggregation_tb</span>
     </a>
@@ -751,6 +766,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_hdl_verilator/index.html">
       <span class="fd-link-text">test_hdl_verilator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_tree_ensemble/index.html">
+      <span class="fd-link-text">test_tree_ensemble</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1065,7 +1085,7 @@ unpacker are chosen when a design is priced.</p>
 <td><p>A module parameter the value fixes when the design is built.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{source:</span> <span class="pre">row-key}</span></code></p></td>
-<td><p>No config port: <code class="docutils literal notranslate"><span class="pre">row-key</span></code>, <code class="docutils literal notranslate"><span class="pre">row-value</span></code>, <code class="docutils literal notranslate"><span class="pre">load-image</span></code> (streamed in the LOAD phase) or <code class="docutils literal notranslate"><span class="pre">predicate</span></code> (configured by whichever filter tile answers the condition).</p></td>
+<td><p>No config port: <code class="docutils literal notranslate"><span class="pre">row-key</span></code>, <code class="docutils literal notranslate"><span class="pre">row-value</span></code>, <code class="docutils literal notranslate"><span class="pre">load-image</span></code> (streamed in the LOAD phase), <code class="docutils literal notranslate"><span class="pre">row-features</span></code> (packed into the row’s fields after its own columns, at the offsets the core is built for) or <code class="docutils literal notranslate"><span class="pre">predicate</span></code> (configured by whichever filter tile answers the condition).</p></td>
 </tr>
 </tbody>
 </table>
@@ -1084,7 +1104,7 @@ unpacker are chosen when a design is priced.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s1">'row-map-alu'</span><span class="p">,</span> <span class="s1">'row-predicate-filter'</span><span class="p">]</span>
 <span class="p">{</span><span class="s1">'row-map-alu'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'cfg_op'</span><span class="p">:</span> <span class="s1">'SUB'</span><span class="p">},</span> <span class="s1">'row-predicate-filter'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'cfg_constant0'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'cfg_op0'</span><span class="p">:</span> <span class="s1">'LT'</span><span class="p">}}</span>
 <span class="p">(</span><span class="s1">'left'</span><span class="p">,</span> <span class="s1">'right'</span><span class="p">)</span>
-<span class="mi">23</span>
+<span class="mi">24</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">contributed_tiles()</span></code> returns the tiles declared outside dau-core’s own

@@ -268,6 +268,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_core/tree_ensemble/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_core/tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble_generator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_core/workflows/index.html">
       <span class="fd-link-text">dau_core.workflows</span>
     </a>
@@ -651,6 +661,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_wide_field_sum_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_field_sum_aggregation_tb</span>
     </a>
@@ -751,6 +766,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_hdl_verilator/index.html">
       <span class="fd-link-text">test_hdl_verilator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_tree_ensemble/index.html">
+      <span class="fd-link-text">test_tree_ensemble</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -937,6 +957,9 @@
     <a href="#test_hdl_cocotb.test_market_feature_runs_real_cocotb_against_systemverilog">test_market_feature_runs_real_cocotb_against_systemverilog()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_hdl_cocotb.test_market_feature_parameters_match_golden">test_market_feature_parameters_match_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog">test_asof_feature_chain_runs_real_cocotb_against_systemverilog()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -989,6 +1012,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_hdl_cocotb.test_fixed_point_exp_runs_real_cocotb_against_systemverilog">test_fixed_point_exp_runs_real_cocotb_against_systemverilog()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_hdl_cocotb.test_tree_ensemble_runs_real_cocotb_against_systemverilog">test_tree_ensemble_runs_real_cocotb_against_systemverilog()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_hdl_cocotb.test_fixed_point_ln_runs_real_cocotb_against_systemverilog">test_fixed_point_ln_runs_real_cocotb_against_systemverilog()</a>
@@ -1232,59 +1258,65 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_market_feature_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_market_feature_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_market_feature_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_asof_feature_chain_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_market_feature_parameters_match_golden" title="test_hdl_cocotb.test_market_feature_parameters_match_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_market_feature_parameters_match_golden</span></code></a>(tmp_path, ...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_moments_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_rolling_moments_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_moments_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_asof_feature_chain_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_extremum_matches_golden" title="test_hdl_cocotb.test_rolling_extremum_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_extremum_matches_golden</span></code></a>(tmp_path, ...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_moments_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_rolling_moments_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_moments_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_extremum_matches_golden" title="test_hdl_cocotb.test_rolling_extremum_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_extremum_matches_golden</span></code></a>(tmp_path, ...) → None</p></td>
 <td><p>Every build of the core against the same golden.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_extremum_window_eight" title="test_hdl_cocotb.test_rolling_extremum_window_eight"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_extremum_window_eight</span></code></a>(tmp_path, monkeypatch) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_extremum_window_eight" title="test_hdl_cocotb.test_rolling_extremum_window_eight"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_extremum_window_eight</span></code></a>(tmp_path, monkeypatch) → None</p></td>
 <td><p>A second window depth: the Hillis-Steele network gains a stage, and the</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_moments_window_two" title="test_hdl_cocotb.test_rolling_moments_window_two"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_moments_window_two</span></code></a>(tmp_path, monkeypatch) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_rolling_moments_window_two" title="test_hdl_cocotb.test_rolling_moments_window_two"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_moments_window_two</span></code></a>(tmp_path, monkeypatch) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_streaming_dedup_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_streaming_dedup_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_dedup_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_streaming_dedup_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_streaming_dedup_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_dedup_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_streaming_top_k_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_streaming_top_k_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_streaming_top_k_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_streaming_top_k_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_streaming_top_k_k_one" title="test_hdl_cocotb.test_streaming_top_k_k_one"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_k_one</span></code></a>(tmp_path, monkeypatch) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_streaming_top_k_k_one" title="test_hdl_cocotb.test_streaming_top_k_k_one"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_streaming_top_k_k_one</span></code></a>(tmp_path, monkeypatch) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_axi_bar_job_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_axi_bar_job_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_axi_bar_job_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_axi_bar_job_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_axi_bar_job_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_axi_bar_job_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_pair_key_filter_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_pair_key_filter_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_pair_key_filter_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_pair_key_filter_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_pair_key_filter_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_pair_key_filter_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_range_partitioner_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_range_partitioner_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_range_partitioner_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_range_partitioner_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_range_partitioner_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_range_partitioner_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_burst_reader_streams_exactly_at_every_width_tier" title="test_hdl_cocotb.test_burst_reader_streams_exactly_at_every_width_tier"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_burst_reader_streams_exactly_at_every_width_tier</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_burst_reader_streams_exactly_at_every_width_tier" title="test_hdl_cocotb.test_burst_reader_streams_exactly_at_every_width_tier"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_burst_reader_streams_exactly_at_every_width_tier</span></code></a>(...) → None</p></td>
 <td><p>The width-tier contract: the reader reproduces the memory window</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_bitonic_sorter_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_bitonic_sorter_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bitonic_sorter_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_bitonic_sorter_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_bitonic_sorter_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bitonic_sorter_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_bitonic_sorter_small_capacity" title="test_hdl_cocotb.test_bitonic_sorter_small_capacity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bitonic_sorter_small_capacity</span></code></a>(tmp_path, ...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_bitonic_sorter_small_capacity" title="test_hdl_cocotb.test_bitonic_sorter_small_capacity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bitonic_sorter_small_capacity</span></code></a>(tmp_path, ...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_range_partitioner_non_power_of_two_partitions" title="test_hdl_cocotb.test_range_partitioner_non_power_of_two_partitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_range_partitioner_non_power_of_two_partitions</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_range_partitioner_non_power_of_two_partitions" title="test_hdl_cocotb.test_range_partitioner_non_power_of_two_partitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_range_partitioner_non_power_of_two_partitions</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_row_predicate_filter_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_row_predicate_filter_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_row_predicate_filter_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_row_predicate_filter_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_row_predicate_filter_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_row_predicate_filter_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_normal_cdf_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_normal_cdf_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_normal_cdf_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_normal_cdf_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_normal_cdf_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_normal_cdf_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p>The rendered CDF core against its model, which is correctly rounded</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_fixed_point_exp_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_fixed_point_exp_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_fixed_point_exp_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_fixed_point_exp_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_fixed_point_exp_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_fixed_point_exp_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p>Each registered operating point against the model it renders from.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_tree_ensemble_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_tree_ensemble_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_tree_ensemble_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<td><p>Small shapes of both variants against the golden: an odd tree count</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_hdl_cocotb.test_fixed_point_ln_runs_real_cocotb_against_systemverilog" title="test_hdl_cocotb.test_fixed_point_ln_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_fixed_point_ln_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
 <td><p>The rendered ln core against the model it renders from, with zero</p></td>
@@ -1534,6 +1566,11 @@ config input.</p>
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="test_hdl_cocotb.test_market_feature_parameters_match_golden">
+<span class="sig-prename descclassname"><span class="pre">test_hdl_cocotb.</span></span><span class="sig-name descname"><span class="pre">test_market_feature_parameters_match_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sign_rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_hdl_cocotb.test_market_feature_parameters_match_golden" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog">
 <span class="sig-prename descclassname"><span class="pre">test_hdl_cocotb.</span></span><span class="sig-name descname"><span class="pre">test_asof_feature_chain_runs_real_cocotb_against_systemverilog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1636,6 +1673,15 @@ over every representable input.</p>
 <p>Driven off the registry rather than a hardcoded pair, so a third point
 is covered by adding an entry – and so the bench can never test a
 datapath the registry does not actually build.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_hdl_cocotb.test_tree_ensemble_runs_real_cocotb_against_systemverilog">
+<span class="sig-prename descclassname"><span class="pre">test_hdl_cocotb.</span></span><span class="sig-name descname"><span class="pre">test_tree_ensemble_runs_real_cocotb_against_systemverilog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_backed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_hdl_cocotb.test_tree_ensemble_runs_real_cocotb_against_systemverilog" title="Link to this definition">¶</a></dt>
+<dd><p>Small shapes of both variants against the golden: an odd tree count
+(the adder tree’s carried operand) on a 128-bit beat, its features inside
+the quad row, and the 28 16-bit features behind a key and a value that
+fill a 512-bit row.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2017,6 +2063,9 @@ correctly by the same comparator.</p>
     <a href="#test_hdl_cocotb.test_market_feature_runs_real_cocotb_against_systemverilog">test_market_feature_runs_real_cocotb_against_systemverilog()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_hdl_cocotb.test_market_feature_parameters_match_golden">test_market_feature_parameters_match_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog">test_asof_feature_chain_runs_real_cocotb_against_systemverilog()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -2069,6 +2118,9 @@ correctly by the same comparator.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_hdl_cocotb.test_fixed_point_exp_runs_real_cocotb_against_systemverilog">test_fixed_point_exp_runs_real_cocotb_against_systemverilog()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_hdl_cocotb.test_tree_ensemble_runs_real_cocotb_against_systemverilog">test_tree_ensemble_runs_real_cocotb_against_systemverilog()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_hdl_cocotb.test_fixed_point_ln_runs_real_cocotb_against_systemverilog">test_fixed_point_ln_runs_real_cocotb_against_systemverilog()</a>

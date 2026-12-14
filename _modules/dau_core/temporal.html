@@ -672,6 +672,16 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_core/tree_ensemble/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_core/tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble_generator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_core/workflows/index.html">
       <span class="fd-link-text">dau_core.workflows</span>
     </a>
@@ -1055,6 +1065,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/cocotb_benches/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/cocotb_benches/dau_wide_field_sum_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_field_sum_aggregation_tb</span>
     </a>
@@ -1155,6 +1170,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_hdl_verilator/index.html">
       <span class="fd-link-text">test_hdl_verilator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_tree_ensemble/index.html">
+      <span class="fd-link-text">test_tree_ensemble</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1330,6 +1350,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span>
 
 <span class="n">_T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_T"</span><span class="p">)</span>
@@ -1419,14 +1440,90 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.trade_sign">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">trade_sign</span><span class="p">(</span><span class="n">price</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">ask</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The stateless quote-rule trade sign: ``+1`` above the midpoint, ``-1``</span>
-<span class="sd">    below, ``0`` at it. (The tick-test tie-break needs prior state and is a</span>
-<span class="sd">    later windowed variant.)"""</span>
+<span class="sd">    below, ``0`` at it. The midpoint is floored; :func:`midrange_sign` is the</span>
+<span class="sd">    exact comparison."""</span>
     <span class="n">mid</span> <span class="o">=</span> <span class="n">midpoint</span><span class="p">(</span><span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">price</span> <span class="o">&gt;</span> <span class="n">mid</span><span class="p">:</span>
         <span class="k">return</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="n">price</span> <span class="o">&lt;</span> <span class="n">mid</span><span class="p">:</span>
         <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
     <span class="k">return</span> <span class="mi">0</span></div>
+
+
+
+<div class="viewcode-block" id="midrange_sign">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.midrange_sign">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">midrange_sign</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The sign of ``2*value - (low + high)``: where ``value`` sits against the</span>
+<span class="sd">    exact midpoint of ``[low, high]``, no rounding. The quote rule of the</span>
+<span class="sd">    Lee-Ready trade sign (value = price, low/high = bid/ask)."""</span>
+    <span class="n">twice</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">value</span><span class="p">,</span> <span class="n">low</span> <span class="o">+</span> <span class="n">high</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">twice</span> <span class="o">&gt;</span> <span class="n">total</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">twice</span> <span class="o">&lt;</span> <span class="n">total</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="last_change_signs">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.last_change_signs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">last_change_signs</span><span class="p">(</span><span class="n">keyed_values</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Per ``(key, value)`` row of a key-grouped stream, the sign of the last</span>
+<span class="sd">    nonzero change of ``value`` within its key, in stream order; rows of a key</span>
+<span class="sd">    before its first change get 0. State resets when the key changes. This is</span>
+<span class="sd">    the tick test (key = symbol, value = trade price)."""</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">last_key</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">last_value</span> <span class="o">=</span> <span class="n">last_sign</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">keyed_values</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">!=</span> <span class="n">last_key</span><span class="p">:</span>
+            <span class="n">last_key</span><span class="p">,</span> <span class="n">last_sign</span> <span class="o">=</span> <span class="n">key</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="k">elif</span> <span class="n">value</span> <span class="o">!=</span> <span class="n">last_value</span><span class="p">:</span>
+            <span class="n">last_sign</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">last_value</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">last_value</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">last_sign</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="SignRule">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.SignRule">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SignRule</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""How :func:`market_features` signs a trade (the core's ``SIGN_RULE``)."""</span>
+
+    <span class="c1"># quote rule against the floored midpoint, 0 at it (:func:`trade_sign`)</span>
+    <span class="n">QUOTE_FLOOR</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="c1"># Lee-Ready: the exact quote rule (:func:`midrange_sign`), the tick test</span>
+    <span class="c1"># (:func:`last_change_signs`) on a tie</span>
+    <span class="n">LEE_READY</span> <span class="o">=</span> <span class="mi">1</span></div>
+
+
+
+<div class="viewcode-block" id="row_signs">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.row_signs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">row_signs</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">MarketRow</span><span class="p">],</span> <span class="n">sign_rule</span><span class="p">:</span> <span class="n">SignRule</span> <span class="o">=</span> <span class="n">SignRule</span><span class="o">.</span><span class="n">QUOTE_FLOOR</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The trade sign of each aligned market row under ``sign_rule``. Lee-Ready</span>
+<span class="sd">    is stateful: the rows must be symbol-grouped and time-ordered."""</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sign_rule</span> <span class="o">==</span> <span class="n">SignRule</span><span class="o">.</span><span class="n">QUOTE_FLOOR</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">trade_sign</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+    <span class="n">ticks</span> <span class="o">=</span> <span class="n">last_change_signs</span><span class="p">((</span><span class="n">symbol_id</span><span class="p">,</span> <span class="n">price</span><span class="p">)</span> <span class="k">for</span> <span class="n">symbol_id</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">midrange_sign</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">)</span> <span class="ow">or</span> <span class="n">tick</span> <span class="k">for</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">),</span> <span class="n">tick</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">ticks</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="effective_spread_numerator">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.effective_spread_numerator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">effective_spread_numerator</span><span class="p">(</span><span class="n">side</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">price</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">ask</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``side * (2*price - bid - ask) * size``: twice the signed distance from</span>
+<span class="sd">    the exact midpoint, size-weighted. Summed and divided by summed size, the</span>
+<span class="sd">    effective spread."""</span>
+    <span class="k">return</span> <span class="n">side</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">price</span> <span class="o">-</span> <span class="n">bid</span> <span class="o">-</span> <span class="n">ask</span><span class="p">)</span> <span class="o">*</span> <span class="n">size</span></div>
+
+
+
+<div class="viewcode-block" id="quoted_spread_numerator">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.quoted_spread_numerator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">quoted_spread_numerator</span><span class="p">(</span><span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bid</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">ask</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``(ask - bid) * size``: the size-weighted quoted spread numerator."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">ask</span> <span class="o">-</span> <span class="n">bid</span><span class="p">)</span> <span class="o">*</span> <span class="n">size</span></div>
 
 
 
@@ -1470,17 +1567,23 @@ window.runMermaid = runMermaid;</script>
     <span class="n">spread</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">trade_sign</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">signed_volume</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">dollar_volume</span><span class="p">:</span> <span class="nb">int</span></div>
+    <span class="n">dollar_volume</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1"># set only when the spread products are asked for</span>
+    <span class="n">effective_spread</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">quoted_spread</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 
 <div class="viewcode-block" id="market_features">
 <a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.market_features">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">market_features</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">MarketRow</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MarketFeatures</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">market_features</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">MarketRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">sign_rule</span><span class="p">:</span> <span class="n">SignRule</span> <span class="o">=</span> <span class="n">SignRule</span><span class="o">.</span><span class="n">QUOTE_FLOOR</span><span class="p">,</span> <span class="n">spread_products</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MarketFeatures</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Derive the fused per-row market features for a stream of aligned market</span>
-<span class="sd">    rows (the ``derive`` stage of the workflow plan)."""</span>
+<span class="sd">    rows (the ``derive`` stage of the workflow plan). ``sign_rule`` picks the</span>
+<span class="sd">    trade sign (signed volume follows it); ``spread_products`` adds the</span>
+<span class="sd">    effective and quoted spread numerators, signed by the same sign."""</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
     <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MarketFeatures</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">symbol_id</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">symbol_id</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">),</span> <span class="n">side</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">row_signs</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">sign_rule</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
         <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="n">MarketFeatures</span><span class="p">(</span>
                 <span class="n">symbol_id</span><span class="o">=</span><span class="n">symbol_id</span><span class="p">,</span>
@@ -1489,9 +1592,11 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
                 <span class="n">midpoint</span><span class="o">=</span><span class="n">midpoint</span><span class="p">(</span><span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">),</span>
                 <span class="n">spread</span><span class="o">=</span><span class="n">spread</span><span class="p">(</span><span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">),</span>
-                <span class="n">trade_sign</span><span class="o">=</span><span class="n">trade_sign</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">),</span>
-                <span class="n">signed_volume</span><span class="o">=</span><span class="n">signed_volume</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">),</span>
+                <span class="n">trade_sign</span><span class="o">=</span><span class="n">side</span><span class="p">,</span>
+                <span class="n">signed_volume</span><span class="o">=</span><span class="n">side</span> <span class="o">*</span> <span class="n">size</span><span class="p">,</span>
                 <span class="n">dollar_volume</span><span class="o">=</span><span class="n">dollar_volume</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">size</span><span class="p">),</span>
+                <span class="n">effective_spread</span><span class="o">=</span><span class="n">effective_spread_numerator</span><span class="p">(</span><span class="n">side</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">)</span> <span class="k">if</span> <span class="n">spread_products</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="n">quoted_spread</span><span class="o">=</span><span class="n">quoted_spread_numerator</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span><span class="p">)</span> <span class="k">if</span> <span class="n">spread_products</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">out</span></div>

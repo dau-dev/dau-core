@@ -1,0 +1,65 @@
+test_tree_ensemble
+==================
+
+.. py:module:: test_tree_ensemble
+
+.. autoapi-nested-parse::
+
+   The tree-ensemble model, its golden, its LOAD image and the generator's
+   refusals. The HDL against the golden is the cocotb bench's job.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_tree_ensemble.SMALL
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_tree_ensemble._small_model
+   test_tree_ensemble.test_a_row_goes_left_below_its_threshold_and_sums_the_leaves
+   test_tree_ensemble.test_the_image_is_each_tree_nodes_then_leaves
+   test_tree_ensemble.test_a_model_refuses_values_its_shape_cannot_hold
+   test_tree_ensemble.test_a_shape_refuses_a_margin_wider_than_its_field
+   test_tree_ensemble.test_a_random_model_is_a_function_of_its_seed
+   test_tree_ensemble.test_a_padded_model_scores_every_row_the_same
+   test_tree_ensemble.test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models
+   test_tree_ensemble.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port
+   test_tree_ensemble.test_a_baked_level_is_one_stage_and_a_memory_level_three
+   test_tree_ensemble.test_the_registered_points
+
+
+Module Contents
+---------------
+
+.. py:data:: SMALL
+
+.. py:function:: _small_model() -> dau_core.tree_ensemble.TreeEnsembleModel
+
+.. py:function:: test_a_row_goes_left_below_its_threshold_and_sums_the_leaves() -> None
+
+.. py:function:: test_the_image_is_each_tree_nodes_then_leaves() -> None
+
+.. py:function:: test_a_model_refuses_values_its_shape_cannot_hold(update, match) -> None
+
+.. py:function:: test_a_shape_refuses_a_margin_wider_than_its_field() -> None
+
+.. py:function:: test_a_random_model_is_a_function_of_its_seed() -> None
+
+.. py:function:: test_a_padded_model_scores_every_row_the_same() -> None
+
+.. py:function:: test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models() -> None
+
+.. py:function:: test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port() -> None
+
+.. py:function:: test_a_baked_level_is_one_stage_and_a_memory_level_three() -> None
+
+.. py:function:: test_the_registered_points(name: str, depth: int, memory_backed: bool) -> None
+

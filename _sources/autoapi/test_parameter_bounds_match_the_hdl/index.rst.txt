@@ -38,6 +38,7 @@ Functions
 
    test_parameter_bounds_match_the_hdl._guard_bounds
    test_parameter_bounds_match_the_hdl._parameterized_cores
+   test_parameter_bounds_match_the_hdl._source
    test_parameter_bounds_match_the_hdl._magnitude
    test_parameter_bounds_match_the_hdl.test_declared_bounds_match_the_cores_elaboration_guard
    test_parameter_bounds_match_the_hdl.test_unparsed_guards_are_declared_and_still_exist
@@ -64,6 +65,11 @@ Module Contents
 
 
 .. py:function:: _parameterized_cores() -> list[tuple[str, dau_core.cores.CoreDefinition]]
+
+.. py:function:: _source(definition: dau_core.cores.CoreDefinition) -> str
+
+   The core's SystemVerilog: its file, or what its generator renders.
+
 
 .. py:function:: _magnitude(parameter, value: int) -> int
 

@@ -268,6 +268,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_core/tree_ensemble/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_core/tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble_generator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_core/workflows/index.html">
       <span class="fd-link-text">dau_core.workflows</span>
     </a>
@@ -651,6 +661,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_wide_field_sum_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_field_sum_aggregation_tb</span>
     </a>
@@ -751,6 +766,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_hdl_verilator/index.html">
       <span class="fd-link-text">test_hdl_verilator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_tree_ensemble/index.html">
+      <span class="fd-link-text">test_tree_ensemble</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -910,6 +930,9 @@
     <a href="#test_parameter_bounds_match_the_hdl._parameterized_cores">_parameterized_cores()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_parameter_bounds_match_the_hdl._source">_source()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_parameter_bounds_match_the_hdl._magnitude">_magnitude()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -987,25 +1010,28 @@ holdout list that nobody can see is how the last audit went stale.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl._parameterized_cores" title="test_parameter_bounds_match_the_hdl._parameterized_cores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_parameterized_cores</span></code></a>() → list[tuple[str, dau_core.cores.CoreDefinition]]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl._magnitude" title="test_parameter_bounds_match_the_hdl._magnitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_magnitude</span></code></a>(parameter, value) → int</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl._source" title="test_parameter_bounds_match_the_hdl._source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_source</span></code></a>(definition) → str</p></td>
+<td><p>The core's SystemVerilog: its file, or what its generator renders.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl._magnitude" title="test_parameter_bounds_match_the_hdl._magnitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_magnitude</span></code></a>(parameter, value) → int</p></td>
 <td><p>What the core's guard is a bound ON.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_declared_bounds_match_the_cores_elaboration_guard" title="test_parameter_bounds_match_the_hdl.test_declared_bounds_match_the_cores_elaboration_guard"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_declared_bounds_match_the_cores_elaboration_guard</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_declared_bounds_match_the_cores_elaboration_guard" title="test_parameter_bounds_match_the_hdl.test_declared_bounds_match_the_cores_elaboration_guard"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_declared_bounds_match_the_cores_elaboration_guard</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_unparsed_guards_are_declared_and_still_exist" title="test_parameter_bounds_match_the_hdl.test_unparsed_guards_are_declared_and_still_exist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unparsed_guards_are_declared_and_still_exist</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_unparsed_guards_are_declared_and_still_exist" title="test_parameter_bounds_match_the_hdl.test_unparsed_guards_are_declared_and_still_exist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unparsed_guards_are_declared_and_still_exist</span></code></a>() → None</p></td>
 <td><p>The holdout list must not outlive its holdouts, in either direction.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_the_python_mirror_of_the_top_k_bound_matches_the_registry" title="test_parameter_bounds_match_the_hdl.test_the_python_mirror_of_the_top_k_bound_matches_the_registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_python_mirror_of_the_top_k_bound_matches_the_registry</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_the_python_mirror_of_the_top_k_bound_matches_the_registry" title="test_parameter_bounds_match_the_hdl.test_the_python_mirror_of_the_top_k_bound_matches_the_registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_python_mirror_of_the_top_k_bound_matches_the_registry</span></code></a>() → None</p></td>
 <td><p><cite>TOP_K_MAX</cite> is a third copy of the same number: the compiler rejects an</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl._golden_bounds" title="test_parameter_bounds_match_the_hdl._golden_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_golden_bounds</span></code></a>() → list[tuple[str, str, str, int]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl._golden_bounds" title="test_parameter_bounds_match_the_hdl._golden_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_golden_bounds</span></code></a>() → list[tuple[str, str, str, int]]</p></td>
 <td><p>(core, parameter, attribute, golden value): each bound a golden in</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_the_golden_bounds_match_the_registry" title="test_parameter_bounds_match_the_hdl.test_the_golden_bounds_match_the_registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_golden_bounds_match_the_registry</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_the_golden_bounds_match_the_registry" title="test_parameter_bounds_match_the_hdl.test_the_golden_bounds_match_the_registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_golden_bounds_match_the_registry</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_the_golden_configs_accept_exactly_the_declared_fractional_bits" title="test_parameter_bounds_match_the_hdl.test_the_golden_configs_accept_exactly_the_declared_fractional_bits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_golden_configs_accept_exactly_the_declared_fractional_bits</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_parameter_bounds_match_the_hdl.test_the_golden_configs_accept_exactly_the_declared_fractional_bits" title="test_parameter_bounds_match_the_hdl.test_the_golden_configs_accept_exactly_the_declared_fractional_bits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_golden_configs_accept_exactly_the_declared_fractional_bits</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1043,6 +1069,12 @@ holdout list that nobody can see is how the last audit went stale.</p>
 <dt class="sig sig-object py" id="test_parameter_bounds_match_the_hdl._parameterized_cores">
 <span class="sig-prename descclassname"><span class="pre">test_parameter_bounds_match_the_hdl.</span></span><span class="sig-name descname"><span class="pre">_parameterized_cores</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../dau_core/cores/index.html#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><span class="pre">dau_core.cores.CoreDefinition</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#test_parameter_bounds_match_the_hdl._parameterized_cores" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_parameter_bounds_match_the_hdl._source">
+<span class="sig-prename descclassname"><span class="pre">test_parameter_bounds_match_the_hdl.</span></span><span class="sig-name descname"><span class="pre">_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">definition</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../dau_core/cores/index.html#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><span class="pre">dau_core.cores.CoreDefinition</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#test_parameter_bounds_match_the_hdl._source" title="Link to this definition">¶</a></dt>
+<dd><p>The core’s SystemVerilog: its file, or what its generator renders.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="test_parameter_bounds_match_the_hdl._magnitude">
@@ -1158,6 +1190,9 @@ registry; this keeps the copies equal.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_parameter_bounds_match_the_hdl._parameterized_cores">_parameterized_cores()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_parameter_bounds_match_the_hdl._source">_source()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_parameter_bounds_match_the_hdl._magnitude">_magnitude()</a>

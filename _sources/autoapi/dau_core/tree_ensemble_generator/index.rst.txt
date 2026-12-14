@@ -1,0 +1,173 @@
+dau_core.tree_ensemble_generator
+================================
+
+.. py:module:: dau_core.tree_ensemble_generator
+
+.. autoapi-nested-parse::
+
+   Renders the tree-ensemble core: one row per cycle, every tree walked in parallel.
+
+   A row is one beat: its own quad row in slot 0, and ``features`` unsigned
+   ``feature_bits`` fields from 32-bit field ``feature_field`` on (field 2 puts
+   them behind the row's key and value). The core hands on slot 0 with the
+   margin (the exact sum of the leaves the row reaches, see
+   :mod:`dau_core.tree_ensemble`) written into one of its four fields and every
+   other slot set to the all-ones pad, so the wide cores behind it see one quad
+   row a beat. With ``cfg_filter`` set a row whose margin is below
+   ``cfg_threshold`` becomes a whole pad beat, the wide lane's drop. A
+   calibrated probability threshold is one integer compare on the margin
+   because calibration is monotone.
+
+   Two variants, chosen by ``memory_backed``:
+
+   - memory-backed: every tree level keeps ``(feature, threshold)`` per node in a
+     small memory addressed by the node index and every tree its leaves, all
+     written by a LOAD batch (``cfg_load``), so a retrained model of the same
+     shape or smaller is a reload, not a rebuild. A level costs three stages:
+     read the node, select the feature, compare.
+   - baked: the model's features, thresholds and leaves are constants in the
+     rendered source, so the comparisons are against constants and a level is
+     one stage. A new model is a new render and a rebuild.
+
+   Why generated: the baked variant's constants are the model, and the memory
+   variant shares its pipeline, adder tree and output path. The pipeline runs
+   free (no stall enable across thousands of registers); an output FIFO absorbs
+   backpressure and ``input_ready`` follows the rows in flight, so every row the
+   core accepts has a FIFO slot when it leaves the pipeline.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+
+
+Module Contents
+---------------
+
+.. py:class:: TreeEnsembleCoreGenerator(/, **data: Any)
+
+   Bases: :py:obj:`dau_core.generators.CoreGenerator`
+
+
+   Renders ``module`` for one shape, memory-backed or baked.
+
+   A baked core renders ``model``, or the random model ``seed`` names when
+   there is none (the registry's characterization points).
+
+   Create a new model by parsing and validating input data from keyword arguments.
+
+   Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
+   validated to form a valid model.
+
+   `self` is explicitly positional-only to allow `self` as a field name.
+
+
+   .. py:attribute:: module
+      :type:  str
+      :value: 'dau_tree_ensemble'
+
+
+
+   .. py:attribute:: shape
+      :type:  dau_core.tree_ensemble.TreeEnsembleShape
+
+
+   .. py:attribute:: memory_backed
+      :type:  bool
+      :value: True
+
+
+
+   .. py:attribute:: slots
+      :type:  int
+      :value: 4
+
+
+
+   .. py:attribute:: feature_field
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: model
+      :type:  dau_core.tree_ensemble.TreeEnsembleModel | None
+      :value: None
+
+
+
+   .. py:method:: model_post_init(context) -> None
+
+      Override this method to perform additional initialization after `__init__` and `model_construct`.
+      This is useful if you want to do some validation that requires the entire model to be initialized.
+
+
+
+   .. py:property:: source_name
+      :type: str
+
+
+
+   .. py:property:: level_stages
+      :type: int
+
+
+
+   .. py:property:: sum_levels
+      :type: tuple[int, ...]
+
+
+      Operand counts down the adder tree, the leaves first.
+
+
+   .. py:property:: latency
+      :type: int
+
+
+      The stage at which a row's margin is complete; the row reaches the
+      output FIFO the cycle after.
+
+
+   .. py:method:: baked_model() -> dau_core.tree_ensemble.TreeEnsembleModel
+
+
+   .. py:method:: __call__(context: dau_core.generators.RenderContext) -> dau_core.generators.RenderedCore
+
+      This method produces the result for the given context.
+
+      Instead of passing the context, one can pass an object that pydantic will try to validate as the context.
+      Additionally, if kwargs are passed instead of the context, it will use these to construct the context.
+
+
+
+   .. py:method:: _no_load() -> str
+
+
+   .. py:method:: _load(s: dau_core.tree_ensemble.TreeEnsembleShape) -> str
+
+
+   .. py:method:: _memory_level(level: int) -> str
+
+
+   .. py:method:: _baked_level(level: int) -> str
+
+
+   .. py:method:: _memory_leaves() -> str
+
+
+   .. py:method:: _baked_leaves() -> str
+
+
+   .. py:method:: _adder_tree() -> str
+
+

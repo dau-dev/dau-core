@@ -16,6 +16,10 @@ Functions
    test_temporal.test_matched_rows_drops_the_misses
    test_temporal.test_market_feature_primitives
    test_temporal.test_market_features_derives_every_field
+   test_temporal.test_midrange_sign_compares_against_the_exact_midpoint
+   test_temporal.test_last_change_signs_is_the_tick_test
+   test_temporal.test_lee_ready_takes_the_quote_rule_and_falls_back_to_the_tick_test
+   test_temporal.test_market_features_spread_products_follow_the_sign
    test_temporal.test_time_bars_bucket_by_floor_and_close_on_bucket_or_symbol_change
    test_temporal.test_time_bars_rejects_nonpositive_width
    test_temporal.test_volume_bars_close_on_the_crossing_trade_and_emit_the_partial
@@ -53,6 +57,14 @@ Module Contents
 .. py:function:: test_market_feature_primitives() -> None
 
 .. py:function:: test_market_features_derives_every_field() -> None
+
+.. py:function:: test_midrange_sign_compares_against_the_exact_midpoint() -> None
+
+.. py:function:: test_last_change_signs_is_the_tick_test() -> None
+
+.. py:function:: test_lee_ready_takes_the_quote_rule_and_falls_back_to_the_tick_test() -> None
+
+.. py:function:: test_market_features_spread_products_follow_the_sign() -> None
 
 .. py:function:: test_time_bars_bucket_by_floor_and_close_on_bucket_or_symbol_change() -> None
 

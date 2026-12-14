@@ -107,6 +107,11 @@ Module Contents
 
 
 
+   .. py:attribute:: ROW_FEATURES
+      :value: 'row-features'
+
+
+
    .. py:attribute:: PREDICATE
       :value: 'predicate'
 

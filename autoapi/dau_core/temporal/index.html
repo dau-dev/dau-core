@@ -268,6 +268,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tree_ensemble/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble_generator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../workflows/index.html">
       <span class="fd-link-text">dau_core.workflows</span>
     </a>
@@ -651,6 +661,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_wide_field_sum_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_field_sum_aggregation_tb</span>
     </a>
@@ -751,6 +766,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_hdl_verilator/index.html">
       <span class="fd-link-text">test_hdl_verilator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_tree_ensemble/index.html">
+      <span class="fd-link-text">test_tree_ensemble</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -922,6 +942,30 @@
     <a href="#dau_core.temporal.trade_sign">trade_sign()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.midrange_sign">midrange_sign()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.last_change_signs">last_change_signs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.SignRule">SignRule</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.SignRule.QUOTE_FLOOR">SignRule.QUOTE_FLOOR</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.SignRule.LEE_READY">SignRule.LEE_READY</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.row_signs">row_signs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.effective_spread_numerator">effective_spread_numerator()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.quoted_spread_numerator">quoted_spread_numerator()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.temporal.signed_volume">signed_volume()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -959,6 +1003,12 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.temporal.MarketFeatures.dollar_volume">MarketFeatures.dollar_volume</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.MarketFeatures.effective_spread">MarketFeatures.effective_spread</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.MarketFeatures.quoted_spread">MarketFeatures.quoted_spread</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.temporal.market_features">market_features()</a>
@@ -1149,16 +1199,19 @@ cores and the as-of / windowed-stat cores byte-compare against them.</p>
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.MarketFeatures" title="dau_core.temporal.MarketFeatures"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketFeatures</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.SignRule" title="dau_core.temporal.SignRule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignRule</span></code></a></p></td>
+<td><p>How <a class="reference internal" href="#dau_core.temporal.market_features" title="dau_core.temporal.market_features"><code class="xref py py-func docutils literal notranslate"><span class="pre">market_features()</span></code></a> signs a trade (the core's <code class="docutils literal notranslate"><span class="pre">SIGN_RULE</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.MarketFeatures" title="dau_core.temporal.MarketFeatures"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketFeatures</span></code></a></p></td>
 <td><p>The per-row derived features of one aligned market row.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.TemporalBar" title="dau_core.temporal.TemporalBar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TemporalBar</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.TemporalBar" title="dau_core.temporal.TemporalBar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TemporalBar</span></code></a></p></td>
 <td><p>One closed bar over aligned market rows. OHLC on price, plus exact</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.RollingMoment" title="dau_core.temporal.RollingMoment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RollingMoment</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.RollingMoment" title="dau_core.temporal.RollingMoment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RollingMoment</span></code></a></p></td>
 <td><p>The exact integer accumulators of one full rolling window — mean and</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.MarketStream" title="dau_core.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.MarketStream" title="dau_core.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
 <td><p>A deterministic (seeded) quote/trade fixture in the encoded domain, both</p></td>
 </tr>
 </tbody>
@@ -1183,70 +1236,85 @@ cores and the as-of / windowed-stat cores byte-compare against them.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.trade_sign" title="dau_core.temporal.trade_sign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trade_sign</span></code></a>(price, bid, ask) → int</p></td>
 <td><p>The stateless quote-rule trade sign: <code class="docutils literal notranslate"><span class="pre">+1</span></code> above the midpoint, <code class="docutils literal notranslate"><span class="pre">-1</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.signed_volume" title="dau_core.temporal.signed_volume"><code class="xref py py-obj docutils literal notranslate"><span class="pre">signed_volume</span></code></a>(price, size, bid, ask) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.midrange_sign" title="dau_core.temporal.midrange_sign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">midrange_sign</span></code></a>(value, low, high) → int</p></td>
+<td><p>The sign of <code class="docutils literal notranslate"><span class="pre">2*value</span> <span class="pre">-</span> <span class="pre">(low</span> <span class="pre">+</span> <span class="pre">high)</span></code>: where <code class="docutils literal notranslate"><span class="pre">value</span></code> sits against the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.last_change_signs" title="dau_core.temporal.last_change_signs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">last_change_signs</span></code></a>(keyed_values) → list[int]</p></td>
+<td><p>Per <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">value)</span></code> row of a key-grouped stream, the sign of the last</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.row_signs" title="dau_core.temporal.row_signs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">row_signs</span></code></a>(rows[, sign_rule]) → list[int]</p></td>
+<td><p>The trade sign of each aligned market row under <code class="docutils literal notranslate"><span class="pre">sign_rule</span></code>. Lee-Ready</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.effective_spread_numerator" title="dau_core.temporal.effective_spread_numerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">effective_spread_numerator</span></code></a>(side, price, size, bid, ask) → int</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">side</span> <span class="pre">*</span> <span class="pre">(2*price</span> <span class="pre">-</span> <span class="pre">bid</span> <span class="pre">-</span> <span class="pre">ask)</span> <span class="pre">*</span> <span class="pre">size</span></code>: twice the signed distance from</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.quoted_spread_numerator" title="dau_core.temporal.quoted_spread_numerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quoted_spread_numerator</span></code></a>(size, bid, ask) → int</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(ask</span> <span class="pre">-</span> <span class="pre">bid)</span> <span class="pre">*</span> <span class="pre">size</span></code>: the size-weighted quoted spread numerator.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.signed_volume" title="dau_core.temporal.signed_volume"><code class="xref py py-obj docutils literal notranslate"><span class="pre">signed_volume</span></code></a>(price, size, bid, ask) → int</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">trade_sign</span> <span class="pre">*</span> <span class="pre">size</span></code> — size credited to the initiating side.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.dollar_volume" title="dau_core.temporal.dollar_volume"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dollar_volume</span></code></a>(price, size) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.dollar_volume" title="dau_core.temporal.dollar_volume"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dollar_volume</span></code></a>(price, size) → int</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">price</span> <span class="pre">*</span> <span class="pre">size</span></code> — notional in <code class="docutils literal notranslate"><span class="pre">price_scale</span> <span class="pre">*</span> <span class="pre">size_scale</span></code> units (the</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.vwap_numerator" title="dau_core.temporal.vwap_numerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vwap_numerator</span></code></a>(price, size) → int</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.vwap_numerator" title="dau_core.temporal.vwap_numerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vwap_numerator</span></code></a>(price, size) → int</p></td>
 <td><p>Alias of <a class="reference internal" href="#dau_core.temporal.dollar_volume" title="dau_core.temporal.dollar_volume"><code class="xref py py-func docutils literal notranslate"><span class="pre">dollar_volume()</span></code></a>: VWAP = <code class="docutils literal notranslate"><span class="pre">sum(price*size)</span> <span class="pre">/</span> <span class="pre">sum(size)</span></code>,</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.market_features" title="dau_core.temporal.market_features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">market_features</span></code></a>(rows) → list[MarketFeatures]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.market_features" title="dau_core.temporal.market_features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">market_features</span></code></a>(rows, *[, sign_rule, spread_products]) → list[MarketFeatures]</p></td>
 <td><p>Derive the fused per-row market features for a stream of aligned market</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal._open_bar" title="dau_core.temporal._open_bar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_open_bar</span></code></a>(symbol_id, time, price, size, signed) → TemporalBar</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal._open_bar" title="dau_core.temporal._open_bar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_open_bar</span></code></a>(symbol_id, time, price, size, signed) → TemporalBar</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.time_bars" title="dau_core.temporal.time_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_bars</span></code></a>(rows, *, bar_width) → list[TemporalBar]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.time_bars" title="dau_core.temporal.time_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_bars</span></code></a>(rows, *, bar_width) → list[TemporalBar]</p></td>
 <td><p>Fixed-width time bars: trades bucket by <code class="docutils literal notranslate"><span class="pre">time</span> <span class="pre">//</span> <span class="pre">bar_width</span></code>; a bar spans</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal._accumulator_bars" title="dau_core.temporal._accumulator_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_accumulator_bars</span></code></a>(rows, *, threshold, metric) → list[TemporalBar]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal._accumulator_bars" title="dau_core.temporal._accumulator_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_accumulator_bars</span></code></a>(rows, *, threshold, metric) → list[TemporalBar]</p></td>
 <td><p>Threshold-clock bars: accumulate <code class="docutils literal notranslate"><span class="pre">metric</span></code> per symbol and close the bar</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.volume_bars" title="dau_core.temporal.volume_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">volume_bars</span></code></a>(rows, *, threshold) → list[TemporalBar]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.volume_bars" title="dau_core.temporal.volume_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">volume_bars</span></code></a>(rows, *, threshold) → list[TemporalBar]</p></td>
 <td><p>Volume bars: close when cumulative traded size reaches <code class="docutils literal notranslate"><span class="pre">threshold</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.dollar_bars" title="dau_core.temporal.dollar_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dollar_bars</span></code></a>(rows, *, threshold) → list[TemporalBar]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.dollar_bars" title="dau_core.temporal.dollar_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dollar_bars</span></code></a>(rows, *, threshold) → list[TemporalBar]</p></td>
 <td><p>Dollar bars: close when cumulative notional (<code class="docutils literal notranslate"><span class="pre">sum</span> <span class="pre">price*size</span></code>) reaches</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.imbalance_bars" title="dau_core.temporal.imbalance_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">imbalance_bars</span></code></a>(rows, *, threshold) → list[TemporalBar]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.imbalance_bars" title="dau_core.temporal.imbalance_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">imbalance_bars</span></code></a>(rows, *, threshold) → list[TemporalBar]</p></td>
 <td><p>Imbalance bars: close when <code class="docutils literal notranslate"><span class="pre">|cumulative</span> <span class="pre">signed</span> <span class="pre">volume|</span></code> reaches</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal._rolling" title="dau_core.temporal._rolling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_rolling</span></code></a>(values, *, window, reduce) → list[_T | None]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal._rolling" title="dau_core.temporal._rolling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_rolling</span></code></a>(values, *, window, reduce) → list[_T | None]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_sum" title="dau_core.temporal.rolling_sum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_sum</span></code></a>(values, *, window) → list[int | None]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_sum" title="dau_core.temporal.rolling_sum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_sum</span></code></a>(values, *, window) → list[int | None]</p></td>
 <td><p>Per-symbol rolling sum of the last <code class="docutils literal notranslate"><span class="pre">window</span></code> values (exact int).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_min" title="dau_core.temporal.rolling_min"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_min</span></code></a>(values, *, window) → list[int | None]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_min" title="dau_core.temporal.rolling_min"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_min</span></code></a>(values, *, window) → list[int | None]</p></td>
 <td><p>Per-symbol rolling minimum of the last <code class="docutils literal notranslate"><span class="pre">window</span></code> values.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_max" title="dau_core.temporal.rolling_max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_max</span></code></a>(values, *, window) → list[int | None]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_max" title="dau_core.temporal.rolling_max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_max</span></code></a>(values, *, window) → list[int | None]</p></td>
 <td><p>Per-symbol rolling maximum of the last <code class="docutils literal notranslate"><span class="pre">window</span></code> values.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_moments" title="dau_core.temporal.rolling_moments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_moments</span></code></a>(values, *, window) → list[RollingMoment | None]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.rolling_moments" title="dau_core.temporal.rolling_moments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_moments</span></code></a>(values, *, window) → list[RollingMoment | None]</p></td>
 <td><p>Per-symbol rolling <code class="docutils literal notranslate"><span class="pre">(count,</span> <span class="pre">sum,</span> <span class="pre">sum_of_squares)</span></code> over the last</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.moment_mean" title="dau_core.temporal.moment_mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_mean</span></code></a>(moment) → float</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.moment_mean" title="dau_core.temporal.moment_mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_mean</span></code></a>(moment) → float</p></td>
 <td><p>Mean from a rolling moment.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.moment_var" title="dau_core.temporal.moment_var"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_var</span></code></a>(moment, *[, ddof]) → float</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.moment_var" title="dau_core.temporal.moment_var"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_var</span></code></a>(moment, *[, ddof]) → float</p></td>
 <td><p>Variance from a rolling moment (<code class="docutils literal notranslate"><span class="pre">ddof=1</span></code> sample variance, matching</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.moment_std" title="dau_core.temporal.moment_std"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_std</span></code></a>(moment, *[, ddof]) → float</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.moment_std" title="dau_core.temporal.moment_std"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_std</span></code></a>(moment, *[, ddof]) → float</p></td>
 <td><p>Sample standard deviation from a rolling moment.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.ewma" title="dau_core.temporal.ewma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ewma</span></code></a>(values, *, alpha) → list[float]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.ewma" title="dau_core.temporal.ewma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ewma</span></code></a>(values, *, alpha) → list[float]</p></td>
 <td><p>Per-symbol exponentially weighted moving average, non-adjusted recursion</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.deltas" title="dau_core.temporal.deltas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">deltas</span></code></a>(values) → list[int | None]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.deltas" title="dau_core.temporal.deltas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">deltas</span></code></a>(values) → list[int | None]</p></td>
 <td><p>Per-symbol first difference (<code class="docutils literal notranslate"><span class="pre">value[i]</span> <span class="pre">-</span> <span class="pre">value[i-1]</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for the</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.gaps" title="dau_core.temporal.gaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaps</span></code></a>(times, *, max_gap) → list[bool]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.gaps" title="dau_core.temporal.gaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaps</span></code></a>(times, *, max_gap) → list[bool]</p></td>
 <td><p>Per-symbol gap flags: <code class="docutils literal notranslate"><span class="pre">True</span></code> where <code class="docutils literal notranslate"><span class="pre">time[i]</span> <span class="pre">-</span> <span class="pre">time[i-1]</span> <span class="pre">&gt;</span> <span class="pre">max_gap</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.generate_market_stream" title="dau_core.temporal.generate_market_stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_market_stream</span></code></a>(*, seed[, num_symbols, ...]) → MarketStream</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.generate_market_stream" title="dau_core.temporal.generate_market_stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_market_stream</span></code></a>(*, seed[, num_symbols, ...]) → MarketStream</p></td>
 <td><p>Generate a deterministic quote/trade fixture: per symbol, a random-walk</p></td>
 </tr>
 </tbody>
@@ -1313,8 +1381,64 @@ stages consume.</p>
 <dt class="sig sig-object py" id="dau_core.temporal.trade_sign">
 <span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">trade_sign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">price</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#trade_sign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.trade_sign" title="Link to this definition">¶</a></dt>
 <dd><p>The stateless quote-rule trade sign: <code class="docutils literal notranslate"><span class="pre">+1</span></code> above the midpoint, <code class="docutils literal notranslate"><span class="pre">-1</span></code>
-below, <code class="docutils literal notranslate"><span class="pre">0</span></code> at it. (The tick-test tie-break needs prior state and is a
-later windowed variant.)</p>
+below, <code class="docutils literal notranslate"><span class="pre">0</span></code> at it. The midpoint is floored; <a class="reference internal" href="#dau_core.temporal.midrange_sign" title="dau_core.temporal.midrange_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">midrange_sign()</span></code></a> is the
+exact comparison.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.temporal.midrange_sign">
+<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">midrange_sign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">high</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#midrange_sign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.midrange_sign" title="Link to this definition">¶</a></dt>
+<dd><p>The sign of <code class="docutils literal notranslate"><span class="pre">2*value</span> <span class="pre">-</span> <span class="pre">(low</span> <span class="pre">+</span> <span class="pre">high)</span></code>: where <code class="docutils literal notranslate"><span class="pre">value</span></code> sits against the
+exact midpoint of <code class="docutils literal notranslate"><span class="pre">[low,</span> <span class="pre">high]</span></code>, no rounding. The quote rule of the
+Lee-Ready trade sign (value = price, low/high = bid/ask).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.temporal.last_change_signs">
+<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">last_change_signs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keyed_values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#last_change_signs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.last_change_signs" title="Link to this definition">¶</a></dt>
+<dd><p>Per <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">value)</span></code> row of a key-grouped stream, the sign of the last
+nonzero change of <code class="docutils literal notranslate"><span class="pre">value</span></code> within its key, in stream order; rows of a key
+before its first change get 0. State resets when the key changes. This is
+the tick test (key = symbol, value = trade price).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.temporal.SignRule">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">SignRule</span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#SignRule"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.SignRule" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>How <a class="reference internal" href="#dau_core.temporal.market_features" title="dau_core.temporal.market_features"><code class="xref py py-func docutils literal notranslate"><span class="pre">market_features()</span></code></a> signs a trade (the core’s <code class="docutils literal notranslate"><span class="pre">SIGN_RULE</span></code>).</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.SignRule.QUOTE_FLOOR">
+<span class="sig-name descname"><span class="pre">QUOTE_FLOOR</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_core.temporal.SignRule.QUOTE_FLOOR" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.SignRule.LEE_READY">
+<span class="sig-name descname"><span class="pre">LEE_READY</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#dau_core.temporal.SignRule.LEE_READY" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.temporal.row_signs">
+<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">row_signs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">MarketRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sign_rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_core.temporal.SignRule" title="dau_core.temporal.SignRule"><span class="pre">SignRule</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">SignRule.QUOTE_FLOOR</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#row_signs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.row_signs" title="Link to this definition">¶</a></dt>
+<dd><p>The trade sign of each aligned market row under <code class="docutils literal notranslate"><span class="pre">sign_rule</span></code>. Lee-Ready
+is stateful: the rows must be symbol-grouped and time-ordered.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.temporal.effective_spread_numerator">
+<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">effective_spread_numerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">side</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">price</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#effective_spread_numerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.effective_spread_numerator" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">side</span> <span class="pre">*</span> <span class="pre">(2*price</span> <span class="pre">-</span> <span class="pre">bid</span> <span class="pre">-</span> <span class="pre">ask)</span> <span class="pre">*</span> <span class="pre">size</span></code>: twice the signed distance from
+the exact midpoint, size-weighted. Summed and divided by summed size, the
+effective spread.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.temporal.quoted_spread_numerator">
+<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">quoted_spread_numerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#quoted_spread_numerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.quoted_spread_numerator" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(ask</span> <span class="pre">-</span> <span class="pre">bid)</span> <span class="pre">*</span> <span class="pre">size</span></code>: the size-weighted quoted spread numerator.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1386,13 +1510,25 @@ accumulated over a bar and divided once by the host.</p>
 <span class="sig-name descname"><span class="pre">dollar_volume</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.temporal.MarketFeatures.dollar_volume" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.MarketFeatures.effective_spread">
+<span class="sig-name descname"><span class="pre">effective_spread</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.temporal.MarketFeatures.effective_spread" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.MarketFeatures.quoted_spread">
+<span class="sig-name descname"><span class="pre">quoted_spread</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.temporal.MarketFeatures.quoted_spread" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_core.temporal.market_features">
-<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">market_features</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">MarketRow</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.temporal.MarketFeatures" title="dau_core.temporal.MarketFeatures"><span class="pre">MarketFeatures</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#market_features"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.market_features" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">market_features</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">MarketRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sign_rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_core.temporal.SignRule" title="dau_core.temporal.SignRule"><span class="pre">SignRule</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">SignRule.QUOTE_FLOOR</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spread_products</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.temporal.MarketFeatures" title="dau_core.temporal.MarketFeatures"><span class="pre">MarketFeatures</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#market_features"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.market_features" title="Link to this definition">¶</a></dt>
 <dd><p>Derive the fused per-row market features for a stream of aligned market
-rows (the <code class="docutils literal notranslate"><span class="pre">derive</span></code> stage of the workflow plan).</p>
+rows (the <code class="docutils literal notranslate"><span class="pre">derive</span></code> stage of the workflow plan). <code class="docutils literal notranslate"><span class="pre">sign_rule</span></code> picks the
+trade sign (signed volume follows it); <code class="docutils literal notranslate"><span class="pre">spread_products</span></code> adds the
+effective and quoted spread numerators, signed by the same sign.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1735,6 +1871,30 @@ produces at least one miss as well as matches.</p>
     <a href="#dau_core.temporal.trade_sign">trade_sign()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.midrange_sign">midrange_sign()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.last_change_signs">last_change_signs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.SignRule">SignRule</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.SignRule.QUOTE_FLOOR">SignRule.QUOTE_FLOOR</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.SignRule.LEE_READY">SignRule.LEE_READY</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.row_signs">row_signs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.effective_spread_numerator">effective_spread_numerator()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.quoted_spread_numerator">quoted_spread_numerator()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.temporal.signed_volume">signed_volume()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1772,6 +1932,12 @@ produces at least one miss as well as matches.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.temporal.MarketFeatures.dollar_volume">MarketFeatures.dollar_volume</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.MarketFeatures.effective_spread">MarketFeatures.effective_spread</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.MarketFeatures.quoted_spread">MarketFeatures.quoted_spread</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.temporal.market_features">market_features()</a>

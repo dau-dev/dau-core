@@ -52,6 +52,7 @@ Classes
 
 .. autoapisummary::
 
+   dau_core.temporal.SignRule
    dau_core.temporal.MarketFeatures
    dau_core.temporal.TemporalBar
    dau_core.temporal.RollingMoment
@@ -68,6 +69,11 @@ Functions
    dau_core.temporal.midpoint
    dau_core.temporal.spread
    dau_core.temporal.trade_sign
+   dau_core.temporal.midrange_sign
+   dau_core.temporal.last_change_signs
+   dau_core.temporal.row_signs
+   dau_core.temporal.effective_spread_numerator
+   dau_core.temporal.quoted_spread_numerator
    dau_core.temporal.signed_volume
    dau_core.temporal.dollar_volume
    dau_core.temporal.vwap_numerator
@@ -138,8 +144,61 @@ Module Contents
 .. py:function:: trade_sign(price: int, bid: int, ask: int) -> int
 
    The stateless quote-rule trade sign: ``+1`` above the midpoint, ``-1``
-   below, ``0`` at it. (The tick-test tie-break needs prior state and is a
-   later windowed variant.)
+   below, ``0`` at it. The midpoint is floored; :func:`midrange_sign` is the
+   exact comparison.
+
+
+.. py:function:: midrange_sign(value: int, low: int, high: int) -> int
+
+   The sign of ``2*value - (low + high)``: where ``value`` sits against the
+   exact midpoint of ``[low, high]``, no rounding. The quote rule of the
+   Lee-Ready trade sign (value = price, low/high = bid/ask).
+
+
+.. py:function:: last_change_signs(keyed_values: collections.abc.Iterable[tuple[int, int]]) -> list[int]
+
+   Per ``(key, value)`` row of a key-grouped stream, the sign of the last
+   nonzero change of ``value`` within its key, in stream order; rows of a key
+   before its first change get 0. State resets when the key changes. This is
+   the tick test (key = symbol, value = trade price).
+
+
+.. py:class:: SignRule
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   How :func:`market_features` signs a trade (the core's ``SIGN_RULE``).
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: QUOTE_FLOOR
+      :value: 0
+
+
+
+   .. py:attribute:: LEE_READY
+      :value: 1
+
+
+
+.. py:function:: row_signs(rows: collections.abc.Iterable[MarketRow], sign_rule: SignRule = SignRule.QUOTE_FLOOR) -> list[int]
+
+   The trade sign of each aligned market row under ``sign_rule``. Lee-Ready
+   is stateful: the rows must be symbol-grouped and time-ordered.
+
+
+.. py:function:: effective_spread_numerator(side: int, price: int, size: int, bid: int, ask: int) -> int
+
+   ``side * (2*price - bid - ask) * size``: twice the signed distance from
+   the exact midpoint, size-weighted. Summed and divided by summed size, the
+   effective spread.
+
+
+.. py:function:: quoted_spread_numerator(size: int, bid: int, ask: int) -> int
+
+   ``(ask - bid) * size``: the size-weighted quoted spread numerator.
 
 
 .. py:function:: signed_volume(price: int, size: int, bid: int, ask: int) -> int
@@ -200,10 +259,24 @@ Module Contents
       :type:  int
 
 
-.. py:function:: market_features(rows: collections.abc.Iterable[MarketRow]) -> list[MarketFeatures]
+   .. py:attribute:: effective_spread
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: quoted_spread
+      :type:  int | None
+      :value: None
+
+
+
+.. py:function:: market_features(rows: collections.abc.Iterable[MarketRow], *, sign_rule: SignRule = SignRule.QUOTE_FLOOR, spread_products: bool = False) -> list[MarketFeatures]
 
    Derive the fused per-row market features for a stream of aligned market
-   rows (the ``derive`` stage of the workflow plan).
+   rows (the ``derive`` stage of the workflow plan). ``sign_rule`` picks the
+   trade sign (signed volume follows it); ``spread_products`` adds the
+   effective and quoted spread numerators, signed by the same sign.
 
 
 .. py:class:: TemporalBar

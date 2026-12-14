@@ -268,6 +268,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../dau_core/tree_ensemble/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../dau_core/tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_core.tree_ensemble_generator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../dau_core/workflows/index.html">
       <span class="fd-link-text">dau_core.workflows</span>
     </a>
@@ -651,6 +661,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_wide_field_sum_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_wide_field_sum_aggregation_tb</span>
     </a>
@@ -751,6 +766,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_hdl_verilator/index.html">
       <span class="fd-link-text">test_hdl_verilator</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_tree_ensemble/index.html">
+      <span class="fd-link-text">test_tree_ensemble</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -892,7 +912,22 @@
     <a href="#module-contents">Module Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.SIGN_RULE">SIGN_RULE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.OUTPUT_WORDS">OUTPUT_WORDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._ROWS">_ROWS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._TICK_ROWS">_TICK_ROWS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._TICK_SIGNS">_TICK_SIGNS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._golden">_golden()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_matches_golden">feature_core_matches_golden()</a>
@@ -907,10 +942,31 @@
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_wide_spread_and_midpoint_do_not_overflow">feature_core_wide_spread_and_midpoint_do_not_overflow()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_extreme_products">feature_core_extreme_products()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_single_row">feature_core_single_row()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_ties_fall_to_the_tick_test">feature_core_ties_fall_to_the_tick_test()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_random_streams">feature_core_random_streams()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_tick_state_resets_between_batches">feature_core_tick_state_resets_between_batches()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_sustains_one_row_per_record">feature_core_sustains_one_row_per_record()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_truncated_row_reports_stream_error">feature_core_truncated_row_reports_stream_error()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_torn_row_after_rows_emits_them_first">feature_core_torn_row_after_rows_emits_them_first()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._random_stream">_random_stream()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._start">_start()</a>
@@ -919,10 +975,19 @@
     <a href="#cocotb_benches.dau_market_feature_tb._run">_run()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._decode_all">_decode_all()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._decode">_decode()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._encode">_encode()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._send_rows">_send_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._send_words">_send_words()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._collect_output">_collect_output()</a>
@@ -965,7 +1030,19 @@
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.SIGN_RULE" title="cocotb_benches.dau_market_feature_tb.SIGN_RULE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SIGN_RULE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.OUTPUT_WORDS" title="cocotb_benches.dau_market_feature_tb.OUTPUT_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OUTPUT_WORDS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._ROWS" title="cocotb_benches.dau_market_feature_tb._ROWS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ROWS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._TICK_ROWS" title="cocotb_benches.dau_market_feature_tb._TICK_ROWS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_TICK_ROWS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._TICK_SIGNS" title="cocotb_benches.dau_market_feature_tb._TICK_SIGNS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_TICK_SIGNS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -975,49 +1052,82 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_matches_golden" title="cocotb_benches.dau_market_feature_tb.feature_core_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_matches_golden</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._golden" title="cocotb_benches.dau_market_feature_tb._golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_golden</span></code></a>(rows)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_backpressure_both_sides" title="cocotb_benches.dau_market_feature_tb.feature_core_backpressure_both_sides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_backpressure_both_sides</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_matches_golden" title="cocotb_benches.dau_market_feature_tb.feature_core_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_matches_golden</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_int64_dollar_volume" title="cocotb_benches.dau_market_feature_tb.feature_core_int64_dollar_volume"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_int64_dollar_volume</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_backpressure_both_sides" title="cocotb_benches.dau_market_feature_tb.feature_core_backpressure_both_sides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_backpressure_both_sides</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_wide_spread_and_midpoint_do_not_overflow" title="cocotb_benches.dau_market_feature_tb.feature_core_wide_spread_and_midpoint_do_not_overflow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_wide_spread_and_midpoint_do_not_overflow</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_int64_dollar_volume" title="cocotb_benches.dau_market_feature_tb.feature_core_int64_dollar_volume"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_int64_dollar_volume</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_wide_spread_and_midpoint_do_not_overflow" title="cocotb_benches.dau_market_feature_tb.feature_core_wide_spread_and_midpoint_do_not_overflow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_wide_spread_and_midpoint_do_not_overflow</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_extreme_products" title="cocotb_benches.dau_market_feature_tb.feature_core_extreme_products"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_extreme_products</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_single_row" title="cocotb_benches.dau_market_feature_tb.feature_core_single_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_single_row</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_ties_fall_to_the_tick_test" title="cocotb_benches.dau_market_feature_tb.feature_core_ties_fall_to_the_tick_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_ties_fall_to_the_tick_test</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_random_streams" title="cocotb_benches.dau_market_feature_tb.feature_core_random_streams"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_random_streams</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_tick_state_resets_between_batches" title="cocotb_benches.dau_market_feature_tb.feature_core_tick_state_resets_between_batches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_tick_state_resets_between_batches</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_sustains_one_row_per_record" title="cocotb_benches.dau_market_feature_tb.feature_core_sustains_one_row_per_record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_sustains_one_row_per_record</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_truncated_row_reports_stream_error" title="cocotb_benches.dau_market_feature_tb.feature_core_truncated_row_reports_stream_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_truncated_row_reports_stream_error</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb.feature_core_torn_row_after_rows_emits_them_first" title="cocotb_benches.dau_market_feature_tb.feature_core_torn_row_after_rows_emits_them_first"><code class="xref py py-obj docutils literal notranslate"><span class="pre">feature_core_torn_row_after_rows_emits_them_first</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._random_stream" title="cocotb_benches.dau_market_feature_tb._random_stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_random_stream</span></code></a>(rng, *, symbols, rows_per_symbol)</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._start" title="cocotb_benches.dau_market_feature_tb._start"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_start</span></code></a>(dut) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._run" title="cocotb_benches.dau_market_feature_tb._run"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_run</span></code></a>(dut, rows, *[, ready_pattern])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._run" title="cocotb_benches.dau_market_feature_tb._run"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_run</span></code></a>(dut, rows, *[, ready_pattern, valid_pattern])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._decode" title="cocotb_benches.dau_market_feature_tb._decode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_decode</span></code></a>(words) → dau_core.temporal.MarketFeatures</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._decode_all" title="cocotb_benches.dau_market_feature_tb._decode_all"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_decode_all</span></code></a>(words) → list[dau_core.temporal.MarketFeatures]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._send_rows" title="cocotb_benches.dau_market_feature_tb._send_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_send_rows</span></code></a>(dut, rows) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._decode" title="cocotb_benches.dau_market_feature_tb._decode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_decode</span></code></a>(words) → dau_core.temporal.MarketFeatures</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._collect_output" title="cocotb_benches.dau_market_feature_tb._collect_output"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_collect_output</span></code></a>(dut, ready_pattern)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._encode" title="cocotb_benches.dau_market_feature_tb._encode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_encode</span></code></a>(rows) → list[int]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._accept_success_status" title="cocotb_benches.dau_market_feature_tb._accept_success_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_accept_success_status</span></code></a>(dut) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._send_rows" title="cocotb_benches.dau_market_feature_tb._send_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_send_rows</span></code></a>(dut, rows[, valid_pattern]) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._expect_error" title="cocotb_benches.dau_market_feature_tb._expect_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_expect_error</span></code></a>(dut) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._send_words" title="cocotb_benches.dau_market_feature_tb._send_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_send_words</span></code></a>(dut, words[, valid_pattern]) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._s32" title="cocotb_benches.dau_market_feature_tb._s32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_s32</span></code></a>(value) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._collect_output" title="cocotb_benches.dau_market_feature_tb._collect_output"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_collect_output</span></code></a>(dut, ready_pattern, *[, with_cycles])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._s64" title="cocotb_benches.dau_market_feature_tb._s64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_s64</span></code></a>(value) → int</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._accept_success_status" title="cocotb_benches.dau_market_feature_tb._accept_success_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_accept_success_status</span></code></a>(dut) → int</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._expect_error" title="cocotb_benches.dau_market_feature_tb._expect_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_expect_error</span></code></a>(dut) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._s32" title="cocotb_benches.dau_market_feature_tb._s32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_s32</span></code></a>(value) → int</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_market_feature_tb._s64" title="cocotb_benches.dau_market_feature_tb._s64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_s64</span></code></a>(value) → int</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1026,8 +1136,33 @@
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <dl class="py data">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.SIGN_RULE">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">SIGN_RULE</span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.SIGN_RULE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.OUTPUT_WORDS">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">OUTPUT_WORDS</span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.OUTPUT_WORDS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._ROWS">
 <span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_ROWS</span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._ROWS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._TICK_ROWS">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_TICK_ROWS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[(7,</span> <span class="pre">1,</span> <span class="pre">10,</span> <span class="pre">1,</span> <span class="pre">9,</span> <span class="pre">11),</span> <span class="pre">(7,</span> <span class="pre">2,</span> <span class="pre">10,</span> <span class="pre">1,</span> <span class="pre">9,</span> <span class="pre">11),</span> <span class="pre">(7,</span> <span class="pre">3,</span> <span class="pre">12,</span> <span class="pre">1,</span> <span class="pre">11,</span> <span class="pre">13),</span> <span class="pre">(7,</span> <span class="pre">4,</span> <span class="pre">12,</span> <span class="pre">1,</span> <span class="pre">11,</span> <span class="pre">13),</span> <span class="pre">(7,...</span></em><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._TICK_ROWS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._TICK_SIGNS">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_TICK_SIGNS</span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._TICK_SIGNS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._golden">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._golden" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1051,13 +1186,48 @@
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_extreme_products">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_extreme_products</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_extreme_products" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_single_row">
 <em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_single_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_single_row" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_ties_fall_to_the_tick_test">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_ties_fall_to_the_tick_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_ties_fall_to_the_tick_test" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_random_streams">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_random_streams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_random_streams" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_tick_state_resets_between_batches">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_tick_state_resets_between_batches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_tick_state_resets_between_batches" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_sustains_one_row_per_record">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_sustains_one_row_per_record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_sustains_one_row_per_record" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_truncated_row_reports_stream_error">
 <em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_truncated_row_reports_stream_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_truncated_row_reports_stream_error" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb.feature_core_torn_row_after_rows_emits_them_first">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">feature_core_torn_row_after_rows_emits_them_first</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb.feature_core_torn_row_after_rows_emits_them_first" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._random_stream">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_random_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbols</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows_per_symbol</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._random_stream" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1067,7 +1237,12 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._run">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ready_pattern</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(1,)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._run" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ready_pattern</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(1,)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_pattern</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(1,)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._run" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._decode_all">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_decode_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">words</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../../dau_core/temporal/index.html#dau_core.temporal.MarketFeatures" title="dau_core.temporal.MarketFeatures"><span class="pre">dau_core.temporal.MarketFeatures</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._decode_all" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1076,13 +1251,23 @@
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._encode">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._encode" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._send_rows">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_send_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._send_rows" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_send_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_pattern</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(1,)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._send_rows" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._send_words">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_send_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_pattern</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(1,)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._send_words" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_market_feature_tb._collect_output">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_collect_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ready_pattern</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._collect_output" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_market_feature_tb.</span></span><span class="sig-name descname"><span class="pre">_collect_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ready_pattern</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_cycles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_market_feature_tb._collect_output" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1151,7 +1336,22 @@
     <a href="#module-contents">Module Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.SIGN_RULE">SIGN_RULE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.OUTPUT_WORDS">OUTPUT_WORDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._ROWS">_ROWS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._TICK_ROWS">_TICK_ROWS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._TICK_SIGNS">_TICK_SIGNS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._golden">_golden()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_matches_golden">feature_core_matches_golden()</a>
@@ -1166,10 +1366,31 @@
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_wide_spread_and_midpoint_do_not_overflow">feature_core_wide_spread_and_midpoint_do_not_overflow()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_extreme_products">feature_core_extreme_products()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_single_row">feature_core_single_row()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_ties_fall_to_the_tick_test">feature_core_ties_fall_to_the_tick_test()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_random_streams">feature_core_random_streams()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_tick_state_resets_between_batches">feature_core_tick_state_resets_between_batches()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_sustains_one_row_per_record">feature_core_sustains_one_row_per_record()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb.feature_core_truncated_row_reports_stream_error">feature_core_truncated_row_reports_stream_error()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb.feature_core_torn_row_after_rows_emits_them_first">feature_core_torn_row_after_rows_emits_them_first()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._random_stream">_random_stream()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._start">_start()</a>
@@ -1178,10 +1399,19 @@
     <a href="#cocotb_benches.dau_market_feature_tb._run">_run()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._decode_all">_decode_all()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._decode">_decode()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._encode">_encode()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._send_rows">_send_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_market_feature_tb._send_words">_send_words()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_market_feature_tb._collect_output">_collect_output()</a>
