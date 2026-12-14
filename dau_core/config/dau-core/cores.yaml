@@ -3419,31 +3419,31 @@ wide-key-membership-filter:
   # ceil(SLOTS/2) * max(2, KEY_SPACE / 32768): eight rows a beat over 2^21
   # keys place 256 of the Kintex's 445. Every point meets its clock, the
   # 6.66667 ns ones by 3 ns.
-  measured_from: 1:c9d420476a9fd55da283734aaadd0ed3cbfa2ee8b4180d8169d347b1ba607923
+  measured_from: 1:f6729647e65720f71a1e882b1d3140132f7aaa039efe65e6c4c0b11b05b15b4e
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 4096, KEY_WIDTH: int32}
-      lut: 1129
-      ff: 2432
+      lut: 1132
+      ff: 2457
       bram36: 4.0
       dsp: 0
       timing: met
-      wns_ns: 3.131
+      wns_ns: 3.124
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 4096, KEY_WIDTH: int32}
-      lut: 1129
-      ff: 2432
+      lut: 1132
+      ff: 2457
       bram36: 4.0
       dsp: 0
       timing: met
-      wns_ns: 4.933
+      wns_ns: 4.926
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, KEY_SPACE: 4096, KEY_WIDTH: int32}
-      lut: 2141
-      ff: 4777
+      lut: 2142
+      ff: 4826
       bram36: 8.0
       dsp: 0
       timing: met
@@ -3451,8 +3451,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, KEY_SPACE: 4096, KEY_WIDTH: int32}
-      lut: 2141
-      ff: 4777
+      lut: 2142
+      ff: 4826
       bram36: 8.0
       dsp: 0
       timing: met
@@ -3460,8 +3460,8 @@ wide-key-membership-filter:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 131072, KEY_WIDTH: int32}
-      lut: 1136
-      ff: 2457
+      lut: 1137
+      ff: 2502
       bram36: 8.0
       dsp: 0
       timing: met
@@ -3469,8 +3469,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 131072, KEY_WIDTH: int32}
-      lut: 1136
-      ff: 2457
+      lut: 1137
+      ff: 2502
       bram36: 8.0
       dsp: 0
       timing: met
@@ -3478,8 +3478,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, KEY_SPACE: 131072, KEY_WIDTH: int32}
-      lut: 2134
-      ff: 4823
+      lut: 2135
+      ff: 4912
       bram36: 16.0
       dsp: 0
       timing: met
@@ -3487,8 +3487,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, KEY_SPACE: 131072, KEY_WIDTH: int32}
-      lut: 2134
-      ff: 4823
+      lut: 2135
+      ff: 4912
       bram36: 16.0
       dsp: 0
       timing: met
@@ -3496,8 +3496,8 @@ wide-key-membership-filter:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 524288, KEY_WIDTH: int32}
-      lut: 1138
-      ff: 2467
+      lut: 1139
+      ff: 2520
       bram36: 32.0
       dsp: 0
       timing: met
@@ -3505,8 +3505,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 524288, KEY_WIDTH: int32}
-      lut: 1126
-      ff: 2467
+      lut: 1127
+      ff: 2520
       bram36: 32.0
       dsp: 0
       timing: met
@@ -3515,7 +3515,7 @@ wide-key-membership-filter:
       clock_ns: 8.0
       params: {SLOTS: 8, KEY_SPACE: 524288, KEY_WIDTH: int32}
       lut: 2136
-      ff: 4840
+      ff: 4945
       bram36: 64.0
       dsp: 0
       timing: met
@@ -3524,7 +3524,7 @@ wide-key-membership-filter:
       clock_ns: 6.66667
       params: {SLOTS: 8, KEY_SPACE: 524288, KEY_WIDTH: int32}
       lut: 2136
-      ff: 4840
+      ff: 4945
       bram36: 64.0
       dsp: 0
       timing: met
@@ -3532,8 +3532,8 @@ wide-key-membership-filter:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 2097152, KEY_WIDTH: int32}
-      lut: 1275
-      ff: 2567
+      lut: 1277
+      ff: 2988
       bram36: 128.0
       dsp: 0
       timing: met
@@ -3541,8 +3541,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, KEY_SPACE: 2097152, KEY_WIDTH: int32}
-      lut: 1227
-      ff: 2567
+      lut: 1229
+      ff: 2988
       bram36: 128.0
       dsp: 0
       timing: met
@@ -3550,8 +3550,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, KEY_SPACE: 2097152, KEY_WIDTH: int32}
-      lut: 2325
-      ff: 5042
+      lut: 2324
+      ff: 5881
       bram36: 256.0
       dsp: 0
       timing: met
@@ -3559,8 +3559,8 @@ wide-key-membership-filter:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, KEY_SPACE: 2097152, KEY_WIDTH: int32}
-      lut: 2325
-      ff: 5042
+      lut: 2324
+      ff: 5881
       bram36: 256.0
       dsp: 0
       timing: met
@@ -4736,56 +4736,56 @@ wide-row-predicate-filter:
   bench: dau_core.tests.cocotb_benches.dau_wide_row_predicate_filter_tb
   # Reference hand-split 3-stage OOC: SLOTS=4 xc7a200tfbg484-2, Vivado 2025.2, 8 ns met (WNS +3.129)
   # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
-  measured_from: 1:f312fc0fe12fc80839b605574b3c04d702a79e5ba3a531c4edc63e6c5131b5ff
+  measured_from: 1:8e66de7fa12e38a141530f1559a9821b75c8aae285bd9f42c07e7094eabb6de2
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 3473
-      ff: 1741
+      lut: 2053
+      ff: 1728
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 0.489
+      wns_ns: 1.404
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 3473
-      ff: 1741
+      lut: 2053
+      ff: 1728
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.334
+      wns_ns: 3.970
     # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 5696
-      ff: 3291
+      lut: 4111
+      ff: 3270
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.83
+      wns_ns: 2.842
     # Measured 2026-08-11 at 150 MHz via dau-build task=tasks/build/synthesize-cores.
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 5696
-      ff: 3291
+      lut: 4111
+      ff: 3270
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.497
+      wns_ns: 1.509
     # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 5696
-      ff: 3291
+      lut: 4111
+      ff: 3270
       bram36: 0.0
       dsp: 0
       timing: violated
-      wns_ns: -0.139
+      wns_ns: -0.122
   count_port: selected_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -4840,62 +4840,62 @@ wide-row-predicate-select:
   bench: dau_core.tests.cocotb_benches.dau_wide_row_predicate_select_tb
   # Measured 2026-12-06 via dau-build task=tasks/build/synthesize-cores at
   # PIPELINE_DEPTH 3.
-  measured_from: 1:32fc3087dabdabf1a7d2241cd8f42591d1b3423d6cd6ccdd1fcdcc8fa9d061f8
+  measured_from: 1:b6626794676959f8fdbb005c7a67acf048dff5fce026d0de9c8b991e5ccddae9
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 1, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 773
-      ff: 581
+      lut: 466
+      ff: 578
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.751
+      wns_ns: 2.398
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 2, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 1447
-      ff: 971
+      lut: 1005
+      ff: 962
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.91
+      wns_ns: 2.529
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 3280
-      ff: 1744
+      lut: 2077
+      ff: 1730
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.859
+      wns_ns: 3.093
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 3280
-      ff: 1744
+      lut: 2077
+      ff: 1730
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.192
+      wns_ns: 4.426
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 6516
-      ff: 3296
+      lut: 4441
+      ff: 3276
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.865
+      wns_ns: 2.830
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
-      lut: 6516
-      ff: 3296
+      lut: 4441
+      ff: 3276
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.198
+      wns_ns: 4.163
   contract_kind: wide-row-stream
   record_words: 2
   supports_pipeline_depth: true
@@ -4943,22 +4943,25 @@ wide-row-map-alu:
   # was added: the chosen operands are registered, so the multiplier has a
   # cycle to itself. Slack at SLOTS 8 and 150 MHz on the Kintex went from
   # +0.638 ns to +2.559 ns for 1552 more FF and 158 more LUT.
-  measured_from: 1:e7928d00b632021a70f7458ced0a02821c7b28dd49ab9dfccab3df490aacf1e6
+  # RE-MEASURED 2026-12-13, every point, after the row registers lost their
+  # reset (kept as flops, not SRLs) and the op/shift registers were capped
+  # at 16 loads: slack unchanged, SLOTS 8 costs 396 more FF and 166 more LUT.
+  measured_from: 1:765f73398937a8388eebd7195047aad18fe6c8433d8c4180bbe2929c34cac361
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 1, PIPELINE_DEPTH: 3}
-      lut: 677
-      ff: 821
+      lut: 700
+      ff: 872
       bram36: 0.0
       dsp: 4
       timing: met
-      wns_ns: 2.940
+      wns_ns: 2.799
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 1, PIPELINE_DEPTH: 3}
-      lut: 677
-      ff: 821
+      lut: 700
+      ff: 872
       bram36: 0.0
       dsp: 4
       timing: met
@@ -4966,17 +4969,17 @@ wide-row-map-alu:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 2, PIPELINE_DEPTH: 3}
-      lut: 1310
-      ff: 1591
+      lut: 1359
+      ff: 1696
       bram36: 0.0
       dsp: 8
       timing: met
-      wns_ns: 2.940
+      wns_ns: 2.799
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 2, PIPELINE_DEPTH: 3}
-      lut: 1310
-      ff: 1591
+      lut: 1359
+      ff: 1696
       bram36: 0.0
       dsp: 8
       timing: met
@@ -4984,8 +4987,8 @@ wide-row-map-alu:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3}
-      lut: 2840
-      ff: 3131
+      lut: 2932
+      ff: 3336
       bram36: 0.0
       dsp: 16
       timing: met
@@ -4993,8 +4996,8 @@ wide-row-map-alu:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, PIPELINE_DEPTH: 3}
-      lut: 2840
-      ff: 3131
+      lut: 2932
+      ff: 3336
       bram36: 0.0
       dsp: 16
       timing: met
@@ -5002,8 +5005,8 @@ wide-row-map-alu:
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5650
-      ff: 6219
+      lut: 5816
+      ff: 6615
       bram36: 0.0
       dsp: 32
       timing: met
@@ -5011,8 +5014,8 @@ wide-row-map-alu:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5650
-      ff: 6219
+      lut: 5816
+      ff: 6615
       bram36: 0.0
       dsp: 32
       timing: met
@@ -5020,8 +5023,8 @@ wide-row-map-alu:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 8, PIPELINE_DEPTH: 3}
-      lut: 5650
-      ff: 6219
+      lut: 5816
+      ff: 6615
       bram36: 0.0
       dsp: 32
       timing: met
@@ -5160,82 +5163,82 @@ wide-grouped-field-sum-aggregation:
   # Measured 2026-12-07 via dau-build task=tasks/build/synthesize-cores, at
   # the slots a 128, 256 and 512-bit read feed and the packed front give. The
   # prefix sum over the slots is what grows: eight slots cost 2.1 times four.
-  measured_from: 1:31d3c5caa67767ae5c18b6e66bfecc46645390197bf704c6b67afaa417347517
+  measured_from: 1:3577145188dd41f344c34e9aaa505e2d70501ee2195733334a8f5d2ce64288d7
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 1, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 2163
-      ff: 2175
+      lut: 2131
+      ff: 2178
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 0.944
+      wns_ns: 2.666
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 2, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 2788
-      ff: 2963
+      lut: 2786
+      ff: 2964
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 0.516
+      wns_ns: 1.496
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 4, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 5038
-      ff: 4577
+      lut: 5035
+      ff: 4575
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.269
+      wns_ns: 1.908
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 4845
-      ff: 4577
+      lut: 5035
+      ff: 4575
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.602
+      wns_ns: 3.241
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 10398
-      ff: 7885
+      lut: 9624
+      ff: 7896
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.464
+      wns_ns: 2.637
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
-      lut: 10200
-      ff: 7885
+      lut: 9624
+      ff: 7896
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.793
+      wns_ns: 3.970
     # MAX_GROUPS 16,384: the cap is one comparison, and the numbers are
     # those of 1,024
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
-      lut: 10398
-      ff: 7885
+      lut: 9624
+      ff: 7896
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 1.464
+      wns_ns: 2.637
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
-      lut: 10200
-      ff: 7885
+      lut: 9624
+      ff: 7896
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 2.793
+      wns_ns: 3.970
   count_port: group_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -5283,7 +5286,7 @@ wide-field-sum-aggregation:
   bench: dau_core.tests.cocotb_benches.dau_wide_field_sum_aggregation_tb
   # Measured points only. The pre-balanced-tree xc7a200t point is deliberately
   # absent: it measured different HDL.
-  measured_from: 1:c310b9c6f1bbe15bce6424dd6d5867757a4a515e6ffc4e6a09e4c93716406287
+  measured_from: 1:1fdfefd7b7e8b1e334b50768a913894b7e1380e20a429d21d52e75f13c728f51
   resources:
   # RE-MEASURED 2026-08-18 at SLOTS 1, 2 and 4 on both parts, because a control
   # run reported drift the retype had not caused: the same coordinates report
@@ -5296,87 +5299,87 @@ wide-field-sum-aggregation:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 1, FIELD_WIDTH: int32}
-      lut: 886
-      ff: 600
+      lut: 933
+      ff: 734
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 4.065
+      wns_ns: 4.011
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 1, FIELD_WIDTH: int32}
-      lut: 886
-      ff: 600
+      lut: 933
+      ff: 734
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 5.426
+      wns_ns: 5.430
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 2, FIELD_WIDTH: int32}
-      lut: 1105
-      ff: 605
+      lut: 1235
+      ff: 867
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.758
+      wns_ns: 2.307
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 2, FIELD_WIDTH: int32}
-      lut: 1105
-      ff: 605
+      lut: 1235
+      ff: 867
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 5.33
+      wns_ns: 4.396
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 4, FIELD_WIDTH: int32}
-      lut: 1481
-      ff: 610
+      lut: 1802
+      ff: 1125
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 3.758
+      wns_ns: 1.152
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 4, FIELD_WIDTH: int32}
-      lut: 1481
-      ff: 610
+      lut: 1802
+      ff: 1125
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 5.33
+      wns_ns: 3.536
     # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SLOTS: 8, FIELD_WIDTH: int32}
-      lut: 2132
-      ff: 615
+      lut: 3276
+      ff: 1641
       bram36: 0.0
       dsp: 0
-      timing: met
-      wns_ns: 4.065
+      timing: violated
+      wns_ns: -0.712
     # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SLOTS: 8, FIELD_WIDTH: int32}
-      lut: 2132
-      ff: 615
+      lut: 2933
+      ff: 1641
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 5.426
+      wns_ns: 2.060
     # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {SLOTS: 8, FIELD_WIDTH: int32}
-      lut: 2132
-      ff: 615
+      lut: 2960
+      ff: 1641
       bram36: 0.0
       dsp: 0
       timing: met
-      wns_ns: 4.093
+      wns_ns: 0.727
   count_port: aggregated_count
   contract_kind: wide-row-stream
   record_words: 2

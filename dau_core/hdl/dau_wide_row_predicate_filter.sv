@@ -11,6 +11,9 @@
 // is dropped by replacing its slot with PAD — positions are preserved and
 // no compaction occurs. A globally stalled PIPELINE_DEPTH-stage pipeline
 // preserves elastic valid/ready flow; input_last travels with its beat.
+// With two or more stages the first one registers the beat as it arrives
+// and the predicate is evaluated on the way into the second, so the route
+// from the core upstream and the comparisons never share a cycle.
 //
 // Predicate config and selected_count semantics match the 64-bit row core.
 // Config latches on the first beat of each batch; invalid config drains the
@@ -134,6 +137,8 @@ module dau_wide_row_predicate_filter
     logic [PIPELINE_DEPTH-1:0] pipeline_last;
     logic [SLOTS*128-1:0] pipeline_data [0:PIPELINE_DEPTH-1];
     logic [SLOTS*128-1:0] computed_data;
+    logic [SLOTS*128-1:0] compute_in;
+    logic compute_with_cfg;
     logic final_input_valid;
     logic [SLOTS*128-1:0] final_input_data;
     logic [3:0] final_input_selected_count;
@@ -197,23 +202,34 @@ module dau_wide_row_predicate_filter
         end
     endfunction
 
+    // Evaluated on the beat in stage 0, the latched configuration is always
+    // the batch's: a batch's first beat is accepted only once the batch
+    // before it has left the pipeline, and it latches on the way in.
+    if (PIPELINE_DEPTH == 1) begin : g_compute_at_input
+        assign compute_in = input_data;
+        assign compute_with_cfg = first_beat;
+    end else begin : g_compute_after_input_register
+        assign compute_in = pipeline_data[0];
+        assign compute_with_cfg = 1'b0;
+    end
+
     always_comb begin
-        computed_data = input_data;
+        computed_data = compute_in;
         for (int s = 0; s < SLOTS; s++) begin
-            if ((input_data[128*s +: 128] != PAD_ROW)
+            if ((compute_in[128*s +: 128] != PAD_ROW)
                 && !configured_row_matches(
-                    input_data[128*s +: 128],
-                    first_beat ? cfg_field0 : active_field0,
-                    first_beat ? cfg_op0 : active_op0,
-                    first_beat ? cfg_constant0 : active_constant0,
-                    first_beat ? cfg_combine01 : active_combine01,
-                    first_beat ? cfg_field1 : active_field1,
-                    first_beat ? cfg_op1 : active_op1,
-                    first_beat ? cfg_constant1 : active_constant1,
-                    first_beat ? cfg_combine2 : active_combine2,
-                    first_beat ? cfg_field2 : active_field2,
-                    first_beat ? cfg_op2 : active_op2,
-                    first_beat ? cfg_constant2 : active_constant2
+                    compute_in[128*s +: 128],
+                    compute_with_cfg ? cfg_field0 : active_field0,
+                    compute_with_cfg ? cfg_op0 : active_op0,
+                    compute_with_cfg ? cfg_constant0 : active_constant0,
+                    compute_with_cfg ? cfg_combine01 : active_combine01,
+                    compute_with_cfg ? cfg_field1 : active_field1,
+                    compute_with_cfg ? cfg_op1 : active_op1,
+                    compute_with_cfg ? cfg_constant1 : active_constant1,
+                    compute_with_cfg ? cfg_combine2 : active_combine2,
+                    compute_with_cfg ? cfg_field2 : active_field2,
+                    compute_with_cfg ? cfg_op2 : active_op2,
+                    compute_with_cfg ? cfg_constant2 : active_constant2
                 )) begin
                 computed_data[128*s +: 128] = PAD_ROW;
             end
@@ -222,6 +238,9 @@ module dau_wide_row_predicate_filter
 
     if (PIPELINE_DEPTH == 1) begin : g_final_from_compute
         assign final_input_valid = accepted_filter_beat;
+        assign final_input_data = computed_data;
+    end else if (PIPELINE_DEPTH == 2) begin : g_final_from_compute_stage
+        assign final_input_valid = pipeline_valid[0];
         assign final_input_data = computed_data;
     end else begin : g_final_from_pipeline
         assign final_input_valid = pipeline_valid[PIPELINE_DEPTH-2];
@@ -247,11 +266,11 @@ module dau_wide_row_predicate_filter
             if (advance) begin
                 for (int stage = PIPELINE_DEPTH - 1; stage > 0; stage--) begin
                     pipeline_valid[stage] <= pipeline_valid[stage-1];
-                    pipeline_data[stage] <= pipeline_data[stage-1];
+                    pipeline_data[stage] <= (stage == 1) ? computed_data : pipeline_data[stage-1];
                     pipeline_last[stage] <= pipeline_last[stage-1];
                 end
                 pipeline_valid[0] <= accepted_filter_beat;
-                pipeline_data[0] <= computed_data;
+                pipeline_data[0] <= (PIPELINE_DEPTH == 1) ? computed_data : input_data;
                 pipeline_last[0] <= input_last;
 
                 if (final_input_valid) begin
