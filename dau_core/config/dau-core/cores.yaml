@@ -870,6 +870,33 @@ market-feature:
       timing: met
       wns_ns: 3.892
     - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 9}
+      lut: 577
+      ff: 959
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 3.892
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SIGN_RULE: 1, OUTPUT_WORDS: 7}
+      lut: 625
+      ff: 962
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 3.892
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SIGN_RULE: 1, OUTPUT_WORDS: 9}
+      lut: 623
+      ff: 962
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 3.892
+    - part: xc7k325tffg900-2
       clock_ns: 10.0
       params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
       lut: 578
@@ -1099,6 +1126,16 @@ int32-record-gather:
       dsp: 0
       timing: met
       wns_ns: 6.137
+    # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores.
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {IN_WORDS: 9, OUT_WORDS: 3}
+      lut: 657
+      ff: 649
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.534
     # Measured 2026-08-11 via dau-build task=tasks/build/synthesize-cores.
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
