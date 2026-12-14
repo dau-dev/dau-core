@@ -421,6 +421,7 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "fixed-point-ln",
         "fixed-point-ln-light",
         "fixed-point-sqrt",
+        "grid-sampled-variance",
         "grouped-aggregation",
         "grouped-field-aggregation",
         "grouped-field-sum-aggregation",

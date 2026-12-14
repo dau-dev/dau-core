@@ -3,6 +3,8 @@ from __future__ import annotations
 import pytest
 
 from dau_core.temporal import (
+    GridVariance,
+    GridVarianceErrorCode,
     MarketStream,
     asof_backward,
     deltas,
@@ -11,6 +13,7 @@ from dau_core.temporal import (
     ewma,
     gaps,
     generate_market_stream,
+    grid_sampled_variance,
     imbalance_bars,
     market_features,
     matched_rows,
@@ -186,6 +189,54 @@ def test_rolling_moments_refuses_a_window_that_overflows_the_cores_sum_of_square
     (_, moment) = rolling_moments([(0, big), (0, big)], window=2)
     assert moment is not None
     assert moment.total_sq == 2 * big * big
+
+
+def test_grid_sampled_variance_samples_the_last_build_at_or_before_each_point() -> None:
+    # step 4, points 0..20: a build ON a point counts for it, empty cells carry,
+    # a probe is skipped, a build past g_last moves nothing
+    records = [(0, 1, 0, 10, 10), (0, 1, 4, 15, 15), (1, 1, 6, 999, 999), (0, 1, 13, 50, 50), (0, 1, 30, 500, 500)]
+    # values 20, 30, 30, 30, 100, 100
+    assert grid_sampled_variance(records, shift=2, last=5) == ([GridVariance(key=1, total=10**2 + 70**2, count=5)], GridVarianceErrorCode.OK)
+
+
+def test_grid_sampled_variance_counts_pairs_from_the_first_defined_point() -> None:
+    records = [
+        (1, 2, 1, 1, 1),  # probe only before the build
+        (0, 2, 9, 3, 4),  # one build: defined from g12, carried to g20
+        (1, 3, 2, 5, 5),  # a key of probes: an empty record
+        (0, 4, 21, 8, 8),  # first build past g_last: nothing defined
+        (0, 5, -3, 1, 1),  # before g0, superseded at g0
+        (0, 5, 0, 3, 3),
+        (0, 5, 1, 5, 5),
+    ]
+    assert grid_sampled_variance(records, shift=2, last=5) == (
+        [GridVariance(2, 0, 2), GridVariance(3, 0, 0), GridVariance(4, 0, 0), GridVariance(5, 16, 5)],
+        GridVarianceErrorCode.OK,
+    )
+
+
+def test_grid_sampled_variance_restarts_on_a_reappearing_key() -> None:
+    records = [(0, 3, 0, 1, 1), (0, 3, 1, 4, 4), (0, 4, 0, 9, 9), (0, 3, 1, 7, 7)]
+    assert grid_sampled_variance(records, shift=0, last=1) == (
+        [GridVariance(3, 36, 1), GridVariance(4, 0, 1), GridVariance(3, 0, 0)],
+        GridVarianceErrorCode.OK,
+    )
+
+
+def test_grid_sampled_variance_refuses_a_total_past_int64() -> None:
+    """The core reports ERR_RANGE rather than wrap; the golden returns the
+    same code and no records, because the error invalidates the batch."""
+    big = 3_000_000_000  # one square fits INT64, two do not
+    fits = [(0, 1, 0, 0, 0), (0, 1, 1, big // 2, big - big // 2)]
+    assert grid_sampled_variance(fits, shift=0, last=1) == ([GridVariance(1, big * big, 1)], GridVarianceErrorCode.OK)
+    assert grid_sampled_variance([(0, 0, 0, 1, 1), *fits, (0, 1, 2, 0, 0)], shift=0, last=2) == ([], GridVarianceErrorCode.RANGE)
+
+
+def test_grid_sampled_variance_rejects_config_the_core_cannot_hold() -> None:
+    with pytest.raises(ValueError, match="shift"):
+        grid_sampled_variance([], shift=64, last=1)
+    with pytest.raises(ValueError, match="last"):
+        grid_sampled_variance([], shift=0, last=1 << 32)
 
 
 def test_moment_var_rejects_underdetermined_window() -> None:
