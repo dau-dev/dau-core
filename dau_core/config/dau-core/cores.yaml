@@ -933,6 +933,53 @@ grid-sampled-variance:
     invalid), a record torn before w2 is ERR_STREAM.'
   golden: dau_core.temporal:grid_sampled_variance
   bench: dau_core.tests.cocotb_benches.dau_grid_sampled_variance_tb
+  measured_from: 1:e105a53402b640aaee43554b363795aa4c39c0f37e2d9ea35895f4fb7fbeabb8
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 2.551
+    - part: xc7a200tfbg484-2
+      clock_ns: 10.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 4.551
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 3.892
+    - part: xc7k325tffg900-2
+      clock_ns: 10.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 5.892
   count_port: record_count
   contract_kind: row-stream
   record_words: 3
