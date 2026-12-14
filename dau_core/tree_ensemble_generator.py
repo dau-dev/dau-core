@@ -6,8 +6,8 @@ them behind the row's key and value). The core hands on slot 0 with the
 margin (the exact sum of the leaves the row reaches, see
 :mod:`dau_core.tree_ensemble`) written into one of its four fields and every
 other slot set to the all-ones pad, so the wide cores behind it see one quad
-row a beat. With ``cfg_filter`` set a row whose margin is below
-``cfg_threshold`` becomes a whole pad beat, the wide lane's drop. A
+row a beat. A row whose margin is below the threshold becomes a whole pad
+beat, the wide lane's drop; the smallest threshold keeps every row. A
 calibrated probability threshold is one integer compare on the margin
 because calibration is monotone.
 
@@ -16,11 +16,13 @@ Two variants, chosen by ``memory_backed``:
 - memory-backed: every tree level keeps ``(feature, threshold)`` per node in a
   small memory addressed by the node index and every tree its leaves, all
   written by a LOAD batch (``cfg_load``), so a retrained model of the same
-  shape or smaller is a reload, not a rebuild. A level costs three stages:
-  read the node, select the feature, compare.
+  shape or smaller is a reload, not a rebuild. The margin threshold is the
+  image's first entry, so a new probability bound is a reload too. A level
+  costs three stages: read the node, select the feature, compare.
 - baked: the model's features, thresholds and leaves are constants in the
   rendered source, so the comparisons are against constants and a level is
-  one stage. A new model is a new render and a rebuild.
+  one stage. A new model is a new render and a rebuild; the margin threshold
+  is the ``cfg_threshold`` port.
 
 Why generated: the baked variant's constants are the model, and the memory
 variant shares its pipeline, adder tree and output path. The pipeline runs
@@ -124,8 +126,12 @@ class TreeEnsembleCoreGenerator(CoreGenerator):
         levels = "\n".join(self._memory_level(level) if self.memory_backed else self._baked_level(level) for level in range(s.depth))
         leaf_stage = self._memory_leaves() if self.memory_backed else self._baked_leaves()
         load_port = "    input  wire logic                cfg_load,       // 1 = this batch is a LOAD image, 0 = rows\n" if self.memory_backed else ""
+        threshold_port = "" if self.memory_backed else "    input  wire logic [31:0]         cfg_threshold,  // signed margin threshold\n"
+        threshold_reg = "" if self.memory_backed else "    logic signed [31:0] threshold;\n"
+        threshold_latch = "" if self.memory_backed else "\n                    threshold <= cfg_threshold;"
+        threshold_source = "the LOAD image's first entry" if self.memory_backed else "cfg_threshold"
         variant = (
-            "MEMORY-BACKED: nodes and leaves are written by a LOAD batch, so a new model of\n// this shape or smaller is a reload."
+            "MEMORY-BACKED: nodes, leaves and the margin threshold are written by a LOAD batch,\n// so a new model of this shape or smaller, or a new threshold, is a reload."
             if self.memory_backed
             else f"BAKED: the model (seed {self.seed} unless one was given) is constants below;\n// a new model is a rebuild."
         )
@@ -141,9 +147,10 @@ class TreeEnsembleCoreGenerator(CoreGenerator):
 // its threshold, else 2n+2, and the leaves reached sum exactly to the margin
 // (dau_core.tree_ensemble). The core hands on slot 0, the row's quad row, with
 // the margin written, sign-extended, into its field cfg_dst_field, and every
-// other slot PAD, so a wide core behind it sees one row a beat; with cfg_filter
-// set a row whose margin is below the signed cfg_threshold becomes a whole PAD
-// beat instead. A PAD beat passes unscored. Config latches on the first beat of a batch, and a batch is
+// other slot PAD, so a wide core behind it sees one row a beat; a row whose
+// margin is below the signed threshold ({threshold_source}) becomes a whole
+// PAD beat instead, and the smallest threshold keeps every row. A PAD beat
+// passes unscored. Config latches on the first beat of a batch, and a batch is
 // accepted only once the one before it has left, so rows never see a load or
 // another batch's config. Silent on success.
 //
@@ -155,10 +162,8 @@ module {self.module} #(
 ) (
     input  wire logic                clk,
     input  wire logic                rst,
-{load_port}    input  wire logic                cfg_filter,     // 1 = rows below the threshold become PAD
-    input  wire logic [1:0]          cfg_dst_field,  // field of slot 0 the margin is written to
-    input  wire logic [31:0]         cfg_threshold,  // signed margin threshold
-    input  wire logic                input_valid,
+{load_port}    input  wire logic [1:0]          cfg_dst_field,  // field of slot 0 the margin is written to
+{threshold_port}    input  wire logic                input_valid,
     output logic                     input_ready,
     input  wire logic [{width - 1}:0]      input_data,
     input  wire logic                input_last,
@@ -192,10 +197,8 @@ module {self.module} #(
     logic accepted_beat;
     logic batch_open;
     logic batch_input_closed;
-    logic active_filter;
     logic [1:0] active_dst;
-    logic signed [31:0] active_threshold;
-    logic [FA:0] in_flight;
+{threshold_reg}    logic [FA:0] in_flight;
 
     // the row and its flags, one register per stage: the pipeline never stalls
     logic         valid_p [0:M];
@@ -228,7 +231,7 @@ module {self.module} #(
     // the whole beat PAD for a dropped row
     logic [W-1:0] composed;
     logic keep;
-    assign keep = !active_filter || (margin >= active_threshold);
+    assign keep = margin >= threshold;
     always_comb begin
         composed = PAD;
         if (!pad_p[M] && keep) begin
@@ -280,9 +283,7 @@ module {self.module} #(
             if (accepted_beat) begin
                 if (first_beat) begin
                     batch_open <= 1'b1;
-                    active_filter <= cfg_filter;
-                    active_dst <= cfg_dst_field;
-                    active_threshold <= cfg_threshold;
+                    active_dst <= cfg_dst_field;{threshold_latch}
                 end
                 if (input_last) batch_input_closed <= 1'b1;
             end
@@ -310,9 +311,10 @@ endmodule
     def _load(self, s: TreeEnsembleShape) -> str:
         entries = self.slots * 4
         return f"""    // The LOAD batch: {s.image_entries} 32-bit entries, {entries} a beat (entry i of a beat at
-    // [32*i +: 32]), written one a cycle. Per tree, its nodes breadth first as
-    // feature << 16 | threshold, then its leaves; the last beat is padded with
-    // entries that are ignored. Any other number of beats reports ERR_LOAD.
+    // [32*i +: 32]), written one a cycle. First the signed margin threshold,
+    // then per tree its nodes breadth first as feature << 16 | threshold, then
+    // its leaves; the last beat is padded with entries that are ignored. Any
+    // other number of beats reports ERR_LOAD.
     localparam int BEAT_ENTRIES = {entries};
     localparam int IW = {_bits(entries)};
     localparam int TB = {_bits(s.trees)};
@@ -339,6 +341,8 @@ endmodule
     logic [LVB-1:0]    ld_level;   // DEPTH = the leaves
     logic [DEPTH-1:0]  ld_offset;
     logic              ld_done;
+    logic              ld_head;    // the next entry is the margin threshold
+    logic signed [31:0] threshold; // rows whose margin is below it become PAD
     logic              load_we;
     logic              ld_level_end;
     logic              ld_final;
@@ -354,13 +358,18 @@ endmodule
     end
 
     assign accepted_beat = input_fire && (state == S_PROBE) && !(first_beat && cfg_load);
-    assign load_we = (state == S_LOAD_WRITE) && !ld_done;
+    assign load_we = (state == S_LOAD_WRITE) && !ld_done && !ld_head;
     assign load_entry = load_beat[32*load_index +: 32];
     assign load_node = {{load_entry[16 +: FID], load_entry[FB-1:0]}};
     assign load_leaf = load_entry[LB-1:0];
     // level l holds 2**l entries and the leaves 2**DEPTH
     assign ld_level_end = (ld_offset == DEPTH'((1 << ld_level) - 1));
     assign ld_final = ld_level_end && (ld_level == LVB'(DEPTH)) && (ld_tree == TB'(TREES - 1));
+
+    // written by a LOAD only, which starts with no row in flight
+    always_ff @(posedge clk) begin
+        if (state == S_LOAD_WRITE && ld_head) threshold <= load_entry;
+    end
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -371,6 +380,7 @@ endmodule
             ld_level <= '0;
             ld_offset <= '0;
             ld_done <= 1'b0;
+            ld_head <= 1'b0;
             status_valid <= 1'b0;
             status_error <= 1'b0;
             status_error_code <= 8'd0;
@@ -385,11 +395,13 @@ endmodule
                         ld_level <= '0;
                         ld_offset <= '0;
                         ld_done <= 1'b0;
+                        ld_head <= 1'b1;
                         state <= S_LOAD_WRITE;
                     end
                 end
                 S_LOAD_WRITE: begin
                     load_index <= load_index + 1'b1;
+                    ld_head <= 1'b0;
                     if (load_we) begin
                         if (ld_final) begin
                             ld_done <= 1'b1;

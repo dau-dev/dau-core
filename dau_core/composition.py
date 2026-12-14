@@ -173,27 +173,117 @@ class LaneSpec(CheckedModel):
     core whose registry role is ``lane-partition`` is the lane's row-atomic
     ``partition`` filter. The cores between them are the ``chain`` of
     mid-lane operator stages (filter -> map -> ...), which speak the
-    stream+status contract but need no status counter."""
+    stream+status contract but need no status counter.
+
+    A lane may instead END IN A SPLIT: with ``branches`` its cores are the
+    trunk (an optional partition filter, then chain stages, possibly none)
+    and every record leaving the trunk reaches every branch, each a lane of
+    its own shape -- a sink, or a further split. Each sink keeps its own
+    result window (:meth:`ScanCompositionSpec.result_windows`), and a shared
+    dispatcher still routes a record to one dispatched lane, so ``count``
+    replicas of a branched lane replicate the whole tree. A branch carries
+    no partition filter, and a branch that splits again has a trunk of its
+    own: a split straight after a split is one split.
+
+    ``branches`` is left out of the canonical form when empty, so a linear
+    lane serializes, and hashes, exactly as it did before lanes could
+    branch."""
 
     cores: tuple[CoreSpec, ...]
+    branches: tuple[LaneSpec, ...] = Field(default=(), exclude_if=lambda branches: not branches)
 
     def model_post_init(self, context) -> None:
         super().model_post_init(context)
-        if not self.cores:
+        if not self.cores and not self.branches:
             raise CompositionError("a lane needs at least one core")
+        if len(self.branches) == 1:
+            raise CompositionError("a split needs at least two branches; one branch is the rest of the lane's chain")
+        for branch in self.branches:
+            if branch.partition is not None:
+                raise CompositionError(f"branch core {branch.partition.core!r} is a partition filter; only the lane's own trunk takes one")
+            if not branch.cores:
+                raise CompositionError("a branch that splits again needs a trunk of its own; a split straight after a split is one split")
 
     @property
     def sink(self) -> CoreSpec:
+        if self.branches:
+            raise CompositionError("a branched lane has one sink per branch; read sinks")
         return self.cores[-1]
 
     @property
     def partition(self) -> CoreSpec | None:
+        if not self.cores:
+            return None
         first = self.cores[0]
-        return first if len(self.cores) > 1 and first.definition().role is CoreRole.LANE_PARTITION else None
+        role = first.definition().role is CoreRole.LANE_PARTITION
+        return first if role and (len(self.cores) > 1 or self.branches) else None
 
     @property
     def chain(self) -> tuple[CoreSpec, ...]:
-        return self.cores[1:-1] if self.partition is not None else self.cores[:-1]
+        """The chain stages: the cores between the partition filter and the
+        sink, or for a branched lane every trunk core after the partition."""
+        stages = self.cores[1:] if self.partition is not None else self.cores
+        return stages if self.branches else stages[:-1]
+
+    @property
+    def leaves(self) -> tuple[LaneSpec, ...]:
+        """The lane's sink segments in depth-first order: the lane itself
+        when it does not branch, otherwise each branch's leaves in branch
+        order. Each is a linear lane whose cores are the branch's own chain
+        and its sink."""
+        if not self.branches:
+            return (self,)
+        return tuple(leaf for branch in self.branches for leaf in branch.leaves)
+
+    @property
+    def sinks(self) -> tuple[CoreSpec, ...]:
+        """The sink of every leaf, in depth-first order: one result window
+        each."""
+        return tuple(leaf.cores[-1] for leaf in self.leaves)
+
+    @property
+    def heads(self) -> tuple[CoreSpec, ...]:
+        """The cores that read the lane's input: its first core, or with no
+        trunk the heads of its branches."""
+        if self.cores:
+            return (self.cores[0],)
+        return tuple(head for branch in self.branches for head in branch.heads)
+
+    def tree_cores(self) -> tuple[CoreSpec, ...]:
+        """Every core of the lane in depth-first stream order: the trunk,
+        then each branch's cores in branch order."""
+        return (*self.cores, *(core_spec for branch in self.branches for core_spec in branch.tree_cores()))
+
+
+@dataclass(frozen=True)
+class ResultWindow:
+    """One sink's result window as a host sees it. ``index`` is its NoC lane
+    register block (``registers.noc_lane_register``) and its place in the
+    output addresses a job names; ``lane`` is the dispatched lane it belongs
+    to; ``branch`` is the path of branch indices from that lane's root to
+    the sink, empty for a lane that does not branch.
+
+    The order is dispatched lane major, then the lane's sinks depth-first,
+    so a design whose lanes do not branch has one window per lane at the
+    lane's own index. A shared dispatcher partitions records over the
+    dispatched lanes, never over windows: every window of one lane sees
+    the same records."""
+
+    index: int
+    lane: int
+    branch: tuple[int, ...]
+    sink: CoreSpec
+
+
+def _segments(lane: LaneSpec) -> tuple[LaneSpec, ...]:
+    """The lane and every branch under it, depth-first."""
+    return (lane, *(segment for branch in lane.branches for segment in _segments(branch)))
+
+
+def _lane_windows(lane: LaneSpec, path: tuple[int, ...] = ()) -> tuple[tuple[tuple[int, ...], CoreSpec], ...]:
+    if not lane.branches:
+        return ((path, lane.cores[-1]),)
+    return tuple(window for index, branch in enumerate(lane.branches) for window in _lane_windows(branch, (*path, index)))
 
 
 class ScanCompositionSpec(CheckedModel):
@@ -313,7 +403,9 @@ class ScanCompositionSpec(CheckedModel):
         if self.sort_engine is not None:
             self._validate_sort_engine(self.sort_engine)
             return
-        wide_lane = self.lanes[0].sink.definition().contract_kind is ContractKind.WIDE_ROW_STREAM
+        wide_lane = self.is_wide_lane()
+        if any(lane.branches for lane in self.lanes):
+            self._validate_branched_lanes(wide_lane)
         if wide_lane:
             # THE WIDE LANE: reader beats wire straight into a chain of
             # wide-row-stream stages, SLOTS rows per cycle. One lane takes the
@@ -494,11 +586,12 @@ class ScanCompositionSpec(CheckedModel):
                         "wide unpacked framing needs a shared partitioner/dispatcher (IN_WIDTH to match)"
                     )
         for lane in self.lanes:
+            stages = tuple(stage for segment in _segments(lane) for stage in segment.chain)
             if not wide_lane:
                 for slot_core, slot_role in (
-                    (lane.sink, "lane sink"),
+                    *((sink, "lane sink") for sink in lane.sinks),
                     (lane.partition, "lane partition"),
-                    *((stage, "lane chain stage") for stage in lane.chain),
+                    *((stage, "lane chain stage") for stage in stages),
                 ):
                     if slot_core is None:
                         continue
@@ -507,29 +600,31 @@ class ScanCompositionSpec(CheckedModel):
                             f"{slot_role} {slot_core.core!r} speaks the wide-row-stream contract; this lane's fan-out delivers 64-bit "
                             "two-beat rows — a wide core rides only the wide-lane shape (a lane whose TERMINAL is wide)"
                         )
-            definition = lane.sink.definition()
-            if definition.kind != CoreKind.OPERATOR:
-                raise CompositionError(f"lane sink {lane.sink.core!r} is {definition.kind.value}, not an operator")
-            # the SCAN walker wires this port into the lane's register readback
-            # latch, so a scan lane without one cannot be lowered.
-            #
-            # A stream-job top is hand-written and may or may not consume a
-            # counter -- `bram-stream-job` covers both the countless
-            # record-batch top and the count-consuming bar top -- so the
-            # composition genuinely cannot decide it here. The check that DOES
-            # hold is that each top and its declared core agree, and that is
-            # pinned where the tops live (dau: the stream-job correspondence
-            # tests). Do not read this waiver as "stream jobs need no counter".
-            if definition.count_port is None and self.stream_job is None:
-                raise CompositionError(f"lane sink {lane.sink.core!r} does not expose a status counter")
-            if not definition.success_close_out:
-                raise CompositionError(
-                    f"lane sink {lane.sink.core!r} is silent on success; the record writer's done waits on a consumed close-out, "
-                    "so the terminal core must emit one per batch"
-                )
-            _validate_core_params(lane.sink, "lane sink")
+            for sink in lane.sinks:
+                definition = sink.definition()
+                if definition.kind != CoreKind.OPERATOR:
+                    raise CompositionError(f"lane sink {sink.core!r} is {definition.kind.value}, not an operator")
+                # the SCAN walker wires this port into the lane's register
+                # readback latch, so a scan lane without one cannot be lowered.
+                #
+                # A stream-job top is hand-written and may or may not consume a
+                # counter -- `bram-stream-job` covers both the countless
+                # record-batch top and the count-consuming bar top -- so the
+                # composition genuinely cannot decide it here. The check that
+                # DOES hold is that each top and its declared core agree, and
+                # that is pinned where the tops live (dau: the stream-job
+                # correspondence tests). Do not read this waiver as "stream
+                # jobs need no counter".
+                if definition.count_port is None and self.stream_job is None:
+                    raise CompositionError(f"lane sink {sink.core!r} does not expose a status counter")
+                if not definition.success_close_out:
+                    raise CompositionError(
+                        f"lane sink {sink.core!r} is silent on success; the record writer's done waits on a consumed close-out, "
+                        "so the terminal core must emit one per batch"
+                    )
+                _validate_core_params(sink, "lane sink")
             if lane.partition is not None and self.partitioner is not None:
-                raise CompositionError(f"lane sink {lane.sink.core!r} carries a partition filter but the scan already has a shared partitioner")
+                raise CompositionError(f"lane sink {lane.sinks[0].core!r} carries a partition filter but the scan already has a shared partitioner")
             if lane.partition is not None:
                 partition = lane.partition.definition()
                 if partition.kind != CoreKind.OPERATOR:
@@ -540,7 +635,7 @@ class ScanCompositionSpec(CheckedModel):
                         "only the terminal core may close out on success"
                     )
                 _validate_core_params(lane.partition, "lane partition")
-            for stage in lane.chain:
+            for stage in stages:
                 definition = stage.definition()
                 if definition.kind != CoreKind.OPERATOR:
                     raise CompositionError(f"lane chain stage {stage.core!r} is {definition.kind.value}, not an operator")
@@ -552,6 +647,18 @@ class ScanCompositionSpec(CheckedModel):
                     )
                 _validate_core_params(stage, "lane chain stage")
         self._validate_load_phase_shape()
+
+    def _validate_branched_lanes(self, wide_lane: bool) -> None:
+        """A branched lane rides the narrow record stream of the scan shell:
+        its splits are stream broadcasts the walker places inside the lane."""
+        if wide_lane:
+            raise CompositionError("a wide lane does not branch: its stages share one beat, and a split inside it is not a shape the shell places")
+        if self.stream_job is not None:
+            raise CompositionError(f"a {self.stream_job} composition stages one core chain; its lane cannot branch")
+        for lane in self.lanes:
+            for core_spec in lane.tree_cores() if lane.branches else ():
+                if LOAD_PHASE_BINDING in core_spec.config.values():
+                    raise CompositionError(f"{core_spec.core!r} binds {LOAD_PHASE_BINDING} in a branched lane; a LOAD image does not split")
 
     def _validate_reconfigurable(self) -> None:
         for what, placed in (
@@ -637,13 +744,17 @@ class ScanCompositionSpec(CheckedModel):
                     f"front unpacker {self.front_unpack.core!r} binds {bound[0]!r} to the reserved {LOAD_PHASE_BINDING!r} symbol; only cfg_bypass may"
                 )
         stray(self.front_gearbox, "front gearbox")
+        # a branched lane binds no load phase at all (_validate_branched_lanes),
+        # so it is a loadless lane here
         for lane in self.lanes:
+            if lane.branches:
+                continue
             stray(lane.sink, "lane sink")
             stray(lane.partition, "lane partition")
             for index, stage in enumerate(lane.chain):
                 stray(stage, "lane chain stage 0" if index == 0 else "lane chain stage")
 
-        load_lanes = [lane for lane in self.lanes if lane.chain and binds_load(lane.chain[0])]
+        load_lanes = [lane for lane in self.lanes if not lane.branches and lane.chain and binds_load(lane.chain[0])]
         if not load_lanes:
             front = self.front_unpack
             if front is not None and bypasses_load(front):
@@ -690,7 +801,7 @@ class ScanCompositionSpec(CheckedModel):
         wide-row-stream contract, so the reader (or front unpacker) feeds
         them whole beats of quad rows with no partitioner (validated at
         construction). A sort composition has no lanes and is not one."""
-        return bool(self.lanes) and self.lanes[0].sink.definition().contract_kind is ContractKind.WIDE_ROW_STREAM
+        return bool(self.lanes) and self.lanes[0].sinks[0].definition().contract_kind is ContractKind.WIDE_ROW_STREAM
 
     def wide_fanout_width(self) -> int | None:
         """The beat width the stream broadcast fans out to several wide
@@ -719,7 +830,11 @@ class ScanCompositionSpec(CheckedModel):
             for name in _stream_job_cores(self.stream_job):
                 names.setdefault(name)
         else:
+            # a branched lane splits through the stream broadcast whatever
+            # fans the scan out to the lanes
             no_broadcast = self.partitioner is not None or (self.is_wide_lane() and self.wide_fanout_width() is None)
+            if any(lane.branches for lane in self.lanes):
+                no_broadcast = False
             for role in _SCAN_SHELL_ROLES:
                 if no_broadcast and role is CoreRole.SCAN_BROADCAST:
                     continue
@@ -731,18 +846,24 @@ class ScanCompositionSpec(CheckedModel):
         if self.partitioner is not None:
             names.setdefault(self.partitioner.core)
         for lane in self.lanes:
-            if lane.partition is not None:
-                names.setdefault(lane.partition.core)
-            for stage in lane.chain:
-                names.setdefault(stage.core)
-            names.setdefault(lane.sink.core)
+            for core_spec in lane.tree_cores():
+                names.setdefault(core_spec.core)
         return tuple(names)
 
+    def result_windows(self) -> tuple[ResultWindow, ...]:
+        """Every sink's result window, in register-block order: dispatched
+        lane major, then the lane's sinks depth-first (see
+        :class:`ResultWindow`). A design whose lanes do not branch has one
+        window per lane."""
+        windows = [(index, path, sink) for index, lane in enumerate(self.lanes) for path, sink in _lane_windows(lane)]
+        return tuple(ResultWindow(index=position, lane=lane, branch=path, sink=sink) for position, (lane, path, sink) in enumerate(windows))
 
-def lane_result_bytes(lane: LaneSpec) -> int | None:
+
+def lane_result_bytes(lane: LaneSpec | ResultWindow) -> int | None:
     """The most bytes one job writes as ``lane``'s result: its sink's
     declared bound, or ``None`` when the sink declares none. A host sizes the
-    lane's output window by it."""
+    lane's output window by it; a branched lane has a window per sink, so
+    pass each of :meth:`ScanCompositionSpec.result_windows`."""
     words = lane.sink.definition().max_result_words(lane.sink.params)
     return None if words is None else words * STREAM_WORD_BYTES
 
@@ -775,12 +896,21 @@ def stream_shape_mismatches(spec: ScanCompositionSpec) -> tuple[str, ...]:
         compare(front, spec.partitioner, "front feed")
 
     lane_feed = spec.partitioner if spec.partitioner is not None else front
+
+    def walk(feed: CoreSpec | None, segment: LaneSpec, location: str) -> None:
+        # a split hands every branch what left the trunk, so each branch head
+        # reads the trunk's last core (or the lane's feed, with no trunk)
+        if segment.cores:
+            if feed is not None:
+                compare(feed, segment.cores[0], f"{location} feed")
+            for producer, consumer in pairwise(segment.cores):
+                compare(producer, consumer, location)
+            feed = segment.cores[-1]
+        for branch_index, branch in enumerate(segment.branches):
+            walk(feed, branch, f"{location} branch {branch_index}")
+
     for index, lane in enumerate(spec.lanes):
-        stages = [*([] if lane.partition is None else [lane.partition]), *lane.chain, lane.sink]
-        if lane_feed is not None:
-            compare(lane_feed, stages[0], f"lane {index} feed")
-        for producer, consumer in pairwise(stages):
-            compare(producer, consumer, f"lane {index}")
+        walk(lane_feed, lane, f"lane {index}")
 
     return tuple(mismatches)
 
@@ -881,6 +1011,10 @@ def config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]:
     for a composition that is not reconfigurable."""
     if not spec.reconfigurable:
         return ()
+    # a register is addressed by its lane and its place in the lane's cores,
+    # which a split does not have, and the lane enable is one bit per lane
+    if any(lane.branches for lane in spec.lanes):
+        raise CompositionError("a reconfigurable composition cannot hold a branched lane: its config registers are addressed by lane and core")
     cores: list[tuple[int | None, int, CoreSpec, Sequence[str]]] = []
     if spec.front_unpack is not None:
         job_config = spec.front_unpack.definition().job_config
@@ -1013,6 +1147,28 @@ def throughput_breakdown(spec: ScanCompositionSpec, *, stage_pass_fractions: Map
     lane_rates = []
     lane_binders = []
     for index, lane in enumerate(spec.lanes):
+        if lane.branches:
+            # every record leaving a split reaches every branch, and the
+            # broadcast waits for the slowest, so a branched lane runs at its
+            # slowest core anywhere in the tree. Selectivity is not modeled
+            # through a split: each branch sees what its trunk passes
+            if index in supplied:
+                raise CompositionError(f"lane {index} branches; stage_pass_fractions apply to a linear lane")
+            limits = []
+            if lane.partition is not None:
+                stages.append(StageRate("lane partition", lane.partition.core, index, _core_rate(lane.partition, f"lane {index} partition")))
+                limits.append((stages[-1].rows_per_cycle, len(stages) - 1))
+            for segment in _segments(lane):
+                for core_spec in segment.chain:
+                    stages.append(StageRate("lane chain stage", core_spec.core, index, _core_rate(core_spec, f"lane {index} chain stage")))
+                    limits.append((stages[-1].rows_per_cycle, len(stages) - 1))
+                if not segment.branches:
+                    stages.append(StageRate("lane terminal", segment.sink.core, index, _core_rate(segment.sink, f"lane {index} terminal")))
+                    limits.append((stages[-1].rows_per_cycle, len(stages) - 1))
+            lane_rate = min(limits, key=lambda limit: limit[0])
+            lane_rates.append(lane_rate[0])
+            lane_binders.append(lane_rate[1])
+            continue
         # one reach fraction per chain stage PLUS one for the terminal (what
         # LEAVES the final stage), so a chain ending in a filter is not
         # charged the terminal at the wrong point
@@ -1129,14 +1285,16 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
         # a stream job's records leave through its job core, so there is no
         # per-lane record writer to price. Pricing one anyway inflated every
         # stream job by a writer plus a broadcast and could fail the fit gate
-        # on a design that fits.
+        # on a design that fits. A branched lane has a writer per sink and a
+        # stream broadcast at each split.
         if spec.stream_job is None:
-            add(core_of_role(CoreRole.SCAN_RECORD_WRITER).name)
-        if lane.partition is not None:
-            add(lane.partition.core, lane.partition.params)
-        for stage in lane.chain:
-            add(stage.core, stage.params)
-        add(lane.sink.core, lane.sink.params)
+            for _ in lane.sinks:
+                add(core_of_role(CoreRole.SCAN_RECORD_WRITER).name)
+        for segment in _segments(lane):
+            if segment.branches:
+                add(core_of_role(CoreRole.SCAN_BROADCAST).name)
+        for core_spec in lane.tree_cores():
+            add(core_spec.core, core_spec.params)
     return ResourceEnvelope(lut=lut, ff=ff, bram36=bram, dsp=dsp)
 
 
@@ -1173,6 +1331,11 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 #      can name a core this registry cannot resolve (2026-08-24)
 #   6: handle_table_capacity joined the canonical form (a table is hardware,
 #      so it is design identity, 2026-08-14)
+#
+# A lane's ``branches`` did NOT move it: the field is written only when a lane
+# branches, so every text a version-13 reader wrote still reads the same and
+# keeps its hash, and a branched text is refused by a reader that predates it
+# (the models forbid unknown fields) rather than misread as a linear lane.
 SPEC_CANONICAL_VERSION = "13"
 
 

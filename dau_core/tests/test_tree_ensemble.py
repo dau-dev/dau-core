@@ -7,7 +7,7 @@ import pytest
 
 from dau_core.cores import LoadImageKind
 from dau_core.registry import core
-from dau_core.tree_ensemble import TreeEnsembleModel, TreeEnsembleShape, tree_ensemble_margins
+from dau_core.tree_ensemble import NO_THRESHOLD, TreeEnsembleModel, TreeEnsembleShape, tree_ensemble_margins
 from dau_core.tree_ensemble_generator import TreeEnsembleCoreGenerator
 
 SMALL = TreeEnsembleShape(trees=2, depth=2, features=3, feature_bits=4, leaf_bits=8)
@@ -33,12 +33,17 @@ def test_a_row_goes_left_below_its_threshold_and_sums_the_leaves() -> None:
     assert tree_ensemble_margins(model, [(4, 2, 8), (5, 0, 0)]) == [6, 29]
 
 
-def test_the_image_is_each_tree_nodes_then_leaves() -> None:
-    image = _small_model().image()
-    assert len(image) == SMALL.image_entries == 2 * (3 + 4)
-    assert image[:3] == ((0 << 16) | 5, (1 << 16) | 3, (2 << 16) | 9)
-    assert image[3:7] == (10, 20, 30, 40)
-    assert image[10:] == tuple(v & 0xFFFF_FFFF for v in (-1, -2, -3, -4))
+def test_the_image_is_the_threshold_then_each_tree_nodes_then_leaves() -> None:
+    image = _small_model().image(-7)
+    assert len(image) == SMALL.image_entries == 1 + 2 * (3 + 4)
+    assert image[0] == -7 & 0xFFFF_FFFF
+    assert image[1:4] == ((0 << 16) | 5, (1 << 16) | 3, (2 << 16) | 9)
+    assert image[4:8] == (10, 20, 30, 40)
+    assert image[11:] == tuple(v & 0xFFFF_FFFF for v in (-1, -2, -3, -4))
+    # a new threshold changes the first entry and nothing else
+    assert _small_model().image(NO_THRESHOLD)[1:] == image[1:]
+    with pytest.raises(ValueError, match="signed 32-bit"):
+        _small_model().image(1 << 31)
 
 
 @pytest.mark.parametrize(
@@ -89,10 +94,11 @@ def test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models() -> 
 
 def test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port() -> None:
     baked = TreeEnsembleCoreGenerator(shape=SMALL, slots=1, memory_backed=False, model=_small_model()).render().text
-    assert "cfg_load" not in baked
+    assert "cfg_load" not in baked and "cfg_threshold" in baked
     assert "THR_1 [TREES][2] = '{'{3, 9}, '{8, 8}}" in baked.replace("4'h", "")
     memory = TreeEnsembleCoreGenerator(shape=SMALL, slots=1).render().text
-    assert "cfg_load" in memory and "THR_" not in memory
+    # the margin threshold arrives in the image, so the port is gone
+    assert "cfg_load" in memory and "THR_" not in memory and "cfg_threshold" not in memory
 
 
 def test_a_baked_level_is_one_stage_and_a_memory_level_three() -> None:

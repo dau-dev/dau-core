@@ -255,7 +255,8 @@ score:
   name: score
   kind: map
   description: Scores each row with a tree ensemble trained on encoded columns. The result is the integer margin, the
-    exact sum of the leaves the row reaches, so a calibrated probability threshold is one compare on it.
+    exact sum of the leaves the row reaches, so a calibrated probability threshold is one compare on it. The core makes
+    that compare itself against a threshold loaded with the model.
   arguments: [model]
   expressions:
     - expression: pl.struct(pl.col("features")).map_batches(model)
@@ -265,7 +266,7 @@ score:
         features: {source: row-features}
         model: {source: load-image}
       output: {name: margin, ports: [cfg_dst_field]}
-      config: {cfg_filter: 0, cfg_threshold: 0, cfg_load: load_phase}
+      config: {cfg_load: load_phase}
 
 sum:
   _target_: dau_core.tiles.TileDefinition
@@ -539,6 +540,23 @@ effective-spread:
     - core: int32-record-gather
       inputs: {}
       output: {name: spread, ports: [cfg_sel8, cfg_sel9]}
+lee-ready-sign:
+  _target_: dau_core.tiles.TileDefinition
+  name: lee-ready-sign
+  kind: map
+  description: A matched trade's Lee-Ready sign, +1 above the exact quote midpoint and -1 below it, and at it the sign of
+    the last nonzero price change of its key, 0 before the key's first change. The trades are staged in key and time
+    order.
+  expressions:
+    - expression: pl.when((2 * pl.col("price") - pl.col("bid") - pl.col("ask")).sign() != 0).then((2 * pl.col("price") -
+        pl.col("bid") - pl.col("ask")).sign()).otherwise(pl.when(pl.col("price").diff().sign() != 0).then(pl.col("price").diff().sign()).forward_fill().over("key").fill_null(0))
+  cores:
+    - core: market-feature
+      inputs: {price: {source: joined}, bid: {source: joined}, ask: {source: joined}, key: {source: joined}}
+      params: {SIGN_RULE: "1, the Lee-Ready rule"}
+    - core: int32-record-gather
+      inputs: {}
+      output: {name: side, ports: [cfg_sel5]}
       params: {IN_WORDS: the feature record's words, OUT_WORDS: the time-bar row's words}
 
 time-bars:
