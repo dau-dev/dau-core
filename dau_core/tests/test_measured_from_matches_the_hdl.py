@@ -73,10 +73,7 @@ def _resolve(name: str):
 # default coordinate on both parts (and the drifted ones at 10 ns too),
 # every digest matched the tree, and the registry was stamped and corrected
 # from what came back.
-# market-feature left the stamped set 2026-12-14 when it gained SIGN_RULE,
-# OUTPUT_WORDS and an overlapped ingest; its numbers are the pre-change
-# default build's until the core is re-measured.
-UNSTAMPED_ENVELOPES: frozenset[str] = frozenset({"market-feature"})
+UNSTAMPED_ENVELOPES: frozenset[str] = frozenset()
 
 
 def _measured_own_cores() -> tuple[CoreDefinition, ...]:

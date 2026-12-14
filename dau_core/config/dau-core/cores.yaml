@@ -804,46 +804,80 @@ market-feature:
     before its fourth word is ERR_STREAM, reported after the rows ahead of it emit.'
   golden: dau_core.temporal:market_features
   bench: dau_core.tests.cocotb_benches.dau_market_feature_tb
-  # OOC xc7a200tfbg484-2, Vivado 2025.2, 8 ns met (WNS +0.680). Measured on
-  # the RTL before SIGN_RULE/OUTPUT_WORDS and the overlapped ingest, so the
-  # stamp is dropped until the core is re-measured (UNSTAMPED_ENVELOPES).
+  measured_from: 1:aa090d0160eb4cd423a82e2a307f2110825e287473a24452fe6ac00829f4b5f5
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
-      lut: 480
-      ff: 528
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 0.68
+      wns_ns: 3.155
     - part: xc7a200tfbg484-2
       clock_ns: 10.0
       params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
-      lut: 480
-      ff: 528
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 2.68
+      wns_ns: 5.155
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
+      lut: 578
+      ff: 959
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 9}
+      lut: 577
+      ff: 959
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 1, OUTPUT_WORDS: 7}
+      lut: 625
+      ff: 962
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 1, OUTPUT_WORDS: 9}
+      lut: 623
+      ff: 962
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
     - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
-      lut: 480
-      ff: 528
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 2.401
+      wns_ns: 3.892
     - part: xc7k325tffg900-2
       clock_ns: 10.0
       params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
-      lut: 480
-      ff: 528
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 4.401
+      wns_ns: 5.892
   count_port: feature_count
   contract_kind: row-stream
   record_words: 4
