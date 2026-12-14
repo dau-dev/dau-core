@@ -5417,6 +5417,194 @@ wide-field-sum-aggregation:
   unit_kind: aggregation
   success_close_out: true
 
+tree-ensemble:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble
+  kind: operator
+  module: dau_tree_ensemble
+  source: dau_tree_ensemble.sv
+  description: 'Tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 6 over 28 unsigned
+    16-bit features at the low bits of the row, 18-bit signed leaves. The exact leaf sum (the margin) is written into a
+    configured 32-bit field; with cfg_filter a row whose margin is below cfg_threshold becomes the all-ones pad, so a
+    calibrated probability threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and
+    threshold) and per-tree leaf memories are written by a LOAD batch, so a retrained model of this shape or smaller is
+    a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 MHz; the rendered source is the closure.
+  # 12,274 of the LUTs are distributed RAM (the node memories) and 50 of the
+  # BRAM36 the leaf memories, which synthesis moved into block RAM with the
+  # leaf register; the other 7.5 are the output FIFO.
+  measured_from: 1:4deb9afa033aeca84a785fe5df110124529168a6ad305c40fa21edb3a7ed3fb4
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 97969
+      ff: 42202
+      bram36: 57.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.583
+  contract_kind: wide-row-stream
+  record_words: 8
+  ingest:
+    rows: 1
+    per_cycles: 1
+  load_image: tree-ensemble
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble
+    memory_backed: true
+    slots: 4
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 6
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
+tree-ensemble-d4:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble-d4
+  kind: operator
+  module: dau_tree_ensemble_d4
+  source: dau_tree_ensemble_d4.sv
+  description: 'Tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 4 over 28 unsigned
+    16-bit features at the low bits of the row, 18-bit signed leaves. The exact leaf sum (the margin) is written into a
+    configured 32-bit field; with cfg_filter a row whose margin is below cfg_threshold becomes the all-ones pad, so a
+    calibrated probability threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and
+    threshold) and per-tree leaf memories are written by a LOAD batch, so a retrained model of this shape or smaller is
+    a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 MHz; the rendered source is the closure.
+  # Two thirds of the depth-6 core for two thirds of its levels: a level costs
+  # the same feature mux per tree at any depth. The 7.5 BRAM36 are the output
+  # FIFO; 16-deep leaf memories stay in distributed RAM.
+  measured_from: 1:0fbb2df1d6bc41d093e41c44b980bb3b2369d7b78ebb56cff519c6cffce0bb31
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 66471
+      ff: 31335
+      bram36: 7.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.583
+  contract_kind: wide-row-stream
+  record_words: 8
+  ingest:
+    rows: 1
+    per_cycles: 1
+  load_image: tree-ensemble
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble_d4
+    memory_backed: true
+    slots: 4
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 4
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
+tree-ensemble-baked:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble-baked
+  kind: operator
+  module: dau_tree_ensemble_baked
+  source: dau_tree_ensemble_baked.sv
+  description: 'Tree-ensemble scorer, BAKED: the same pipeline as tree-ensemble with the model''s features, thresholds and leaves
+    rendered as constants, so each level compares against constants in one stage and a new model is a rebuild. 100 full
+    trees of depth 6 over 28 unsigned 16-bit features, 18-bit leaves. The registered point renders the random model of
+    seed 0, the characterization stand-in for a trained one of the same shape.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 MHz; the rendered source is the closure.
+  # A fifth of the memory-backed core's LUTs: comparisons against constants
+  # need no feature mux. The leaf tables are ROMs that synthesis placed in 50
+  # BRAM36 beside the FIFO's 7.5.
+  measured_from: 1:1bbd46f81e606f7d7b8da1bcee3bc9a91a3ab4c3104a8ee2f8c99cbf48d960a1
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 18720
+      ff: 6771
+      bram36: 57.5
+      dsp: 0
+      timing: met
+      wns_ns: 2.680
+  contract_kind: wide-row-stream
+  record_words: 8
+  ingest:
+    rows: 1
+    per_cycles: 1
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble_baked
+    memory_backed: false
+    slots: 4
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 6
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
+tree-ensemble-baked-d4:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble-baked-d4
+  kind: operator
+  module: dau_tree_ensemble_baked_d4
+  source: dau_tree_ensemble_baked_d4.sv
+  description: 'Tree-ensemble scorer, BAKED: the same pipeline as tree-ensemble-d4 with the model''s features, thresholds and
+    leaves rendered as constants, so each level compares against constants in one stage and a new model is a rebuild.
+    100 full trees of depth 4 over 28 unsigned 16-bit features, 18-bit leaves. The registered point renders the random
+    model of seed 0, the characterization stand-in for a trained one of the same shape.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 MHz; the rendered source is the closure.
+  # The 7.5 BRAM36 are the output FIFO; the 16-entry leaf ROMs stay in LUTs.
+  measured_from: 1:151c199270159304fdc71a6ec8432198f017a198d4e9eba596b0e6ec697afeba
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 8391
+      ff: 7184
+      bram36: 7.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.583
+  contract_kind: wide-row-stream
+  record_words: 8
+  ingest:
+    rows: 1
+    per_cycles: 1
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble_baked_d4
+    memory_backed: false
+    slots: 4
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 4
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
 identity-axil:
   _target_: dau_core.cores.CoreDefinition
   name: identity-axil
