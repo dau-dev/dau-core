@@ -67,6 +67,9 @@ class InputSource(Enum):
     ROW_VALUE = "row-value"  # the row's value field
     LOAD_IMAGE = "load-image"  # streamed to the core in the LOAD phase, before the scan
     PREDICATE = "predicate"  # configured by whichever filter tile answers the condition
+    ROW_TIME = "row-time"  # the time word of a record that carries one
+    MERGED = "merged"  # rows of a second table the host merges into the stream, in key and time order
+    JOINED = "joined"  # a field the join before it placed in the row
 
 
 class TileInput(CheckedModel):

@@ -55,14 +55,14 @@ A shape is polars source text, in one of two forms.
 
 An input arrives one way:
 
-| Form                                     | Meaning                                                                                                                                                       |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cfg_field0`                             | One config port: a field select for a column, a value port for a literal.                                                                                     |
-| `[cfg_field0, cfg_field1]`               | Several ports, for a column tested more than once or a literal list.                                                                                          |
-| `{mask: cfg_field_mask}`                 | A config port with one bit per row field.                                                                                                                     |
-| `{ports: [...], shift: ..., width: ...}` | A column packed into a field with others: the port taking its bit offset and the parameter fixing its width, beside the field select when the core has one.   |
-| `{parameter: WINDOW}`                    | A module parameter the value fixes when the design is built.                                                                                                  |
-| `{source: row-key}`                      | No config port: `row-key`, `row-value`, `load-image` (streamed in the LOAD phase) or `predicate` (configured by whichever filter tile answers the condition). |
+| Form                                     | Meaning                                                                                                                                                                                                                                                                                       |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cfg_field0`                             | One config port: a field select for a column, a value port for a literal.                                                                                                                                                                                                                     |
+| `[cfg_field0, cfg_field1]`               | Several ports, for a column tested more than once or a literal list.                                                                                                                                                                                                                          |
+| `{mask: cfg_field_mask}`                 | A config port with one bit per row field.                                                                                                                                                                                                                                                     |
+| `{ports: [...], shift: ..., width: ...}` | A column packed into a field with others: the port taking its bit offset and the parameter fixing its width, beside the field select when the core has one.                                                                                                                                   |
+| `{parameter: WINDOW}`                    | A module parameter the value fixes when the design is built.                                                                                                                                                                                                                                  |
+| `{source: row-key}`                      | No config port: `row-key`, `row-value`, `row-time`, `load-image` (streamed in the LOAD phase), `merged` (a second table the host merges into the stream), `joined` (a field the join before it placed in the row) or `predicate` (configured by whichever filter tile answers the condition). |
 
 ## Accessors
 
@@ -80,7 +80,7 @@ print(len(loaded_tiles()))
 ['row-map-alu', 'row-predicate-filter']
 {'row-map-alu': {'cfg_op': 'SUB'}, 'row-predicate-filter': {'cfg_constant0': 0, 'cfg_op0': 'LT'}}
 ('left', 'right')
-23
+26
 ```
 
 `contributed_tiles()` returns the tiles declared outside dau-core's own
