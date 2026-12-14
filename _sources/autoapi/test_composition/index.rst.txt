@@ -63,6 +63,7 @@ Functions
    test_composition.test_spec_canonical_round_trip_and_hash_stability
    test_composition.test_spec_hash_is_config_order_insensitive_and_content_sensitive
    test_composition.test_spec_hash_pinned_fixture
+   test_composition.test_spec_hash_moves_with_the_rtl
    test_composition.test_spec_from_canonical_revalidates
    test_composition.test_a_build_id_names_the_board_as_well_as_the_spec
    test_composition.test_canonical_version_reads_the_prefix_a_recorded_hash_carries
@@ -266,6 +267,16 @@ Module Contents
    default, hash construction — fails HERE, loudly, and must bump
    SPEC_CANONICAL_VERSION deliberately (defaults are included precisely so
    a changed default changes the key instead of colliding).
+
+   The hash also covers the cores' RTL, which moves with every HDL edit, so
+   the pin is on the canonical text's digest and the version prefix.
+
+
+.. py:function:: test_spec_hash_moves_with_the_rtl(monkeypatch) -> None
+
+   A core's RTL edited after a build must file the rebuilt design under a
+   new key: the old bitstream otherwise answers a lookup for the new RTL,
+   and its BUILD_ID tells a flash the board already runs it.
 
 
 .. py:function:: test_spec_from_canonical_revalidates() -> None

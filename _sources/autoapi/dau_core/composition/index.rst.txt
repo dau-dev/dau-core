@@ -74,6 +74,7 @@ Functions
    dau_core.composition.sort_passes
    dau_core.composition.estimated_resources
    dau_core.composition.canonical_spec_json
+   dau_core.composition.design_hdl_closure
    dau_core.composition.spec_hash
    dau_core.composition.build_id
    dau_core.composition.canonical_version
@@ -602,7 +603,7 @@ Module Contents
 
 
 .. py:data:: SPEC_CANONICAL_VERSION
-   :value: '12'
+   :value: '13'
 
 
 .. py:function:: canonical_spec_json(spec: ScanCompositionSpec) -> str
@@ -616,13 +617,26 @@ Module Contents
    that evolution is the explicit job of SPEC_CANONICAL_VERSION.
 
 
+.. py:function:: design_hdl_closure(spec: ScanCompositionSpec) -> tuple[tuple[str, str], ...]
+
+   Every HDL source the design's cores read, with its sha256: the union
+   of :meth:`CoreDefinition.hdl_closure` over
+   :meth:`ScanCompositionSpec.core_names`, sorted by source.
+
+
 .. py:function:: spec_hash(spec: ScanCompositionSpec) -> str
 
    The content hash of a composition spec: sha256 over the canonical
-   form, prefixed with the canonical-form version so a deliberate change
-   to the canonicalization is distinguishable from a different design.
-   This is the design-cache key: a planner-emitted design and a resident
-   built design that elaborate to the same spec share one hash.
+   form and the design's HDL closure (:func:`design_hdl_closure`),
+   prefixed with the canonical-form version so a deliberate change to the
+   canonicalization is distinguishable from a different design. This is
+   the design-cache key: a planner-emitted design and a resident built
+   design that elaborate to the same spec on the same RTL share one hash.
+
+   The RTL is in it because the spec alone names a design's structure, not
+   the hardware built from it. Without it, a core retimed after a build
+   left the old bitstream filed under the key the new RTL computes, so the
+   cache returned it and a flash was skipped as already done.
 
 
 .. py:function:: build_id(spec_hash: str, platform: str) -> int
@@ -654,9 +668,10 @@ Module Contents
    rather than as a design identity.
 
    KNOW WHAT THIS DOES NOT IDENTIFY. It names the design's inputs and its
-   board, not the image built from them. Two bitstreams built from the same
-   spec for the same board at different times — different RTL, generator,
-   constraints or toolchain — carry the SAME id. That is the right
+   board, not the image built from them. The spec hash covers the cores'
+   RTL, but two bitstreams built from the same spec and RTL for the same
+   board at different times — a different shell-top generator, constraints
+   or toolchain — carry the SAME id. That is the right
    granularity for "did my flash take" (the alternative resident image is a
    different design) and the wrong one for "is this the exact artifact I
    validated", which only the bitstream digest answers.
