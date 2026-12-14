@@ -529,3 +529,23 @@ time-bars:
       inputs: {value: {source: row-value}}
   result: one eleven-word record per key and window; the host picks the statistics, recovers the key and labels each
     window with its start. The host stages time so each window starts on a power of two.
+
+realized-variance:
+  _target_: dau_core.tiles.TileDefinition
+  name: realized-variance
+  kind: grouped-aggregate
+  description: Per key, the sum of squared changes of a + b sampled on an evenly spaced time grid, where each grid point
+    takes the key's latest row at or before it, and the number of changes summed. A change needs both points sampled.
+  arguments: [interval, points]
+  expressions:
+    - frame: >-
+        frame.select("key").unique(maintain_order=True).join(pl.LazyFrame({"time": pl.int_range(0, points, eager=True)
+        * interval}), how="cross", maintain_order="left_right").join_asof(frame, on="time", by="key").group_by("key",
+        maintain_order=True).agg(((pl.col("a") + pl.col("b")).diff() ** 2).sum().alias("total"), (pl.col("a") +
+        pl.col("b")).diff().count().alias("count"))
+  cores:
+    - core: grid-sampled-variance
+      inputs: {key: {source: row-key}, time: {source: row-time}, a: {source: row-value}, b: {source: row-value}, interval: [cfg_shift],
+        points: [cfg_last]}
+  result: one two-word record per key, its count of changes and their sum of squares. The host stages time so the grid
+    starts at zero and its interval is a power of two.
