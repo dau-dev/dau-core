@@ -22,11 +22,12 @@ protocol level), never in ``opcodes``.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import Field
 
-from .composition import CoreSpec, ScanCompositionSpec
+from .composition import CoreSpec, LaneSpec, ScanCompositionSpec
 from .cores import ContractKind, CoreRole
 from .design import DauDesign, OperatorUnit, UnitKind
 from .models import CheckedModel
@@ -122,30 +123,93 @@ class CoreCapability(CheckedModel):
 class LaneCapability(CheckedModel):
     """One scan lane: its cores in stream order. The last is the ``sink``;
     a first core with the ``lane-partition`` role is the lane's
-    ``partition`` filter; the cores between them are the ``chain``."""
+    ``partition`` filter; the cores between them are the ``chain``.
 
-    cores: tuple[CoreCapability, ...] = Field(min_length=1)
+    A lane with ``branches`` splits after its cores (the trunk), each
+    branch a lane of its own shape, as ``dau_core.composition.LaneSpec``
+    states it. Its sinks are its ``leaves``' sinks, one result window
+    each."""
+
+    cores: tuple[CoreCapability, ...] = ()
+    branches: tuple[LaneCapability, ...] = ()
+
+    def model_post_init(self, context) -> None:
+        super().model_post_init(context)
+        if not self.cores and not self.branches:
+            raise ValueError("a lane capability needs at least one core")
 
     @property
     def sink(self) -> CoreCapability:
+        if self.branches:
+            raise ValueError("a branched lane has one sink per branch; read sinks")
         return self.cores[-1]
 
     @property
     def partition(self) -> CoreCapability | None:
+        if not self.cores:
+            return None
         first = self.cores[0]
-        return first if len(self.cores) > 1 and first.role is CoreRole.LANE_PARTITION else None
+        return first if first.role is CoreRole.LANE_PARTITION and (len(self.cores) > 1 or self.branches) else None
 
     @property
     def chain(self) -> tuple[CoreCapability, ...]:
-        return self.cores[1:-1] if self.partition is not None else self.cores[:-1]
+        stages = self.cores[1:] if self.partition is not None else self.cores
+        return stages if self.branches else stages[:-1]
+
+    @property
+    def leaves(self) -> tuple[LaneCapability, ...]:
+        """The sink segments, depth-first: the lane itself when it does not
+        branch."""
+        if not self.branches:
+            return (self,)
+        return tuple(leaf for branch in self.branches for leaf in branch.leaves)
+
+    @property
+    def sinks(self) -> tuple[CoreCapability, ...]:
+        return tuple(leaf.cores[-1] for leaf in self.leaves)
+
+    @property
+    def stages(self) -> tuple[CoreCapability, ...]:
+        """Every core of the lane but its partition filter: the cores whose
+        opcodes the lane executes."""
+        trunk = self.cores[1:] if self.partition is not None else self.cores
+        return (*trunk, *(stage for branch in self.branches for stage in branch.stages))
 
     def to_mapping(self) -> dict[str, Any]:
-        return {"cores": [capability.to_mapping() for capability in self.cores]}
+        # written only for a lane that branches, so a linear lane's mapping
+        # is the one manifests already on disk carry
+        mapping: dict[str, Any] = {"cores": [capability.to_mapping() for capability in self.cores]}
+        if self.branches:
+            mapping["branches"] = [branch.to_mapping() for branch in self.branches]
+        return mapping
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, Any]) -> LaneCapability:
-        mapping = _exact_keys(mapping, frozenset(cls.model_fields), "lane capability")
-        return cls(cores=tuple(CoreCapability.from_mapping(capability) for capability in mapping["cores"]))
+        keys = frozenset({"cores", "branches"} if "branches" in mapping else {"cores"})
+        mapping = _exact_keys(mapping, keys, "lane capability")
+        return cls(
+            cores=tuple(CoreCapability.from_mapping(capability) for capability in mapping["cores"]),
+            branches=tuple(cls.from_mapping(branch) for branch in mapping.get("branches", ())),
+        )
+
+
+@dataclass(frozen=True)
+class ResultWindowCapability:
+    """One result window of a contract, as
+    ``dau_core.composition.ResultWindow`` states it: its register block
+    ``index``, the dispatched ``lane`` it belongs to, the ``branch`` path to
+    its sink (empty for a linear lane) and the sink."""
+
+    index: int
+    lane: int
+    branch: tuple[int, ...]
+    sink: CoreCapability
+
+
+def _windows(lane: LaneCapability, path: tuple[int, ...] = ()) -> tuple[tuple[tuple[int, ...], CoreCapability], ...]:
+    if not lane.branches:
+        return ((path, lane.sink),)
+    return tuple(window for index, branch in enumerate(lane.branches) for window in _windows(branch, (*path, index)))
 
 
 class CapabilityContract(CheckedModel):
@@ -178,20 +242,36 @@ class CapabilityContract(CheckedModel):
 
     @property
     def lane_count(self) -> int:
+        """The result windows: the NoC lane register blocks the shell
+        decodes and advertises in LANE_COUNT, one per sink. Equal to the
+        dispatched lanes unless a lane branches."""
+        return len(self.result_windows)
+
+    @property
+    def dispatched_lane_count(self) -> int:
+        """The lanes a shared dispatcher routes records over: each holds
+        one or more result windows (:attr:`result_windows`)."""
         return len(self.lanes)
+
+    @property
+    def result_windows(self) -> tuple[ResultWindowCapability, ...]:
+        """Every result window in register-block order: dispatched lane
+        major, then the lane's sinks depth-first."""
+        windows = [(index, path, sink) for index, lane in enumerate(self.lanes) for path, sink in _windows(lane)]
+        return tuple(ResultWindowCapability(index=position, lane=lane, branch=path, sink=sink) for position, (lane, path, sink) in enumerate(windows))
 
     @property
     def hardware_opcodes(self) -> tuple[OperationCode, ...]:
         """Union of the lanes' HDL opcodes (terminal cores and chain
         stages), ordered by opcode value."""
-        opcodes = {opcode for lane in self.lanes for capability in (lane.sink, *lane.chain) for opcode in capability.opcodes}
+        opcodes = {opcode for lane in self.lanes for capability in lane.stages for opcode in capability.opcodes}
         return tuple(sorted(opcodes, key=int))
 
     @property
     def host_opcodes(self) -> tuple[OperationCode, ...]:
         """Protocol-level opcodes derivable host-side (AVERAGE when a core
         provides both SUM and COUNT); explicitly not hardware opcodes."""
-        opcodes = {opcode for lane in self.lanes for capability in (lane.sink, *lane.chain) for opcode in capability.host_opcodes}
+        opcodes = {opcode for lane in self.lanes for capability in lane.stages for opcode in capability.host_opcodes}
         return tuple(sorted(opcodes, key=int))
 
     @property
@@ -204,26 +284,26 @@ class CapabilityContract(CheckedModel):
 
     @property
     def sort_capacity(self) -> int:
-        capacities = [lane.sink.row_capacity or 0 for lane in self.lanes if lane.sink.unit_kind == UnitKind.SORT]
+        capacities = [sink.row_capacity or 0 for lane in self.lanes for sink in lane.sinks if sink.unit_kind == UnitKind.SORT]
         return max(capacities, default=0)
 
     def to_design(self) -> DauDesign:
         """The operator inventory this contract advertises: identical lane
         cores that contribute a design unit collapse into one counted unit."""
         counts: dict[CoreCapability, int] = {}
-        for lane in self.lanes:
-            if lane.sink.unit_kind is None:
+        for sink in (sink for lane in self.lanes for sink in lane.sinks):
+            if sink.unit_kind is None:
                 continue
             key = CoreCapability(
-                core=lane.sink.core,
-                module=lane.sink.module,
-                contract_kind=lane.sink.contract_kind,
-                count_port=lane.sink.count_port,
-                role=lane.sink.role,
-                opcodes=lane.sink.opcodes,
-                input_types=lane.sink.input_types,
-                unit_kind=lane.sink.unit_kind,
-                row_capacity=lane.sink.row_capacity,
+                core=sink.core,
+                module=sink.module,
+                contract_kind=sink.contract_kind,
+                count_port=sink.count_port,
+                role=sink.role,
+                opcodes=sink.opcodes,
+                input_types=sink.input_types,
+                unit_kind=sink.unit_kind,
+                row_capacity=sink.row_capacity,
             )
             counts[key] = counts.get(key, 0) + 1
         unit_list: list[OperatorUnit] = []
@@ -301,9 +381,15 @@ def capability_contract(spec: ScanCompositionSpec) -> CapabilityContract:
     (:func:`dau_core.composition.config_registers`) and the ``config`` each
     core capability lists is what they reset to."""
     spec = spec.check()
+
+    def lane_capability(lane: LaneSpec) -> LaneCapability:
+        return LaneCapability(
+            cores=tuple(core_capability(core_spec) for core_spec in lane.cores), branches=tuple(map(lane_capability, lane.branches))
+        )
+
     return CapabilityContract(
         name=spec.name,
-        lanes=tuple(LaneCapability(cores=tuple(core_capability(core_spec) for core_spec in lane.cores)) for lane in spec.lanes),
+        lanes=tuple(map(lane_capability, spec.lanes)),
         partitioner=core_capability(spec.partitioner) if spec.partitioner is not None else None,
         reconfigurable=spec.reconfigurable,
         front_unpack=core_capability(spec.front_unpack) if spec.front_unpack is not None else None,
