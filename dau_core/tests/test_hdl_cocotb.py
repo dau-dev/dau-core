@@ -255,6 +255,16 @@ def test_rolling_moments_runs_real_cocotb_against_systemverilog(tmp_path: Path) 
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+def test_grid_sampled_variance_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_grid_sampled_variance.sv",),
+        hdl_toplevel="dau_grid_sampled_variance",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_grid_sampled_variance_tb",
+        tmp_path=tmp_path,
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 @pytest.mark.parametrize("value_width", [32, 64])
 @pytest.mark.parametrize("find_max", [1, 0])
 def test_rolling_extremum_matches_golden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value_width: int, find_max: int) -> None:

@@ -966,6 +966,85 @@ time-bucket-key:
       # only int32 is MEASURED; the RTL elaborates the whole declared range
       choices: [int32]
 
+grid-sampled-variance:
+  _target_: dau_core.cores.CoreDefinition
+  name: grid-sampled-variance
+  kind: operator
+  module: dau_grid_sampled_variance
+  source: dau_grid_sampled_variance.sv
+  description: 'Generic per-key realized variance on a fixed time grid. Reads the asof-backward record stream unchanged
+    -- (key, time)-sorted 3-word records w0={rec_type, key} (rec_type bit0: 0=build/1=probe), w1=time[63:0], w2={payload_b,
+    payload_a} -- samples BUILD records only and skips probes, the sampled value being payload_a + payload_b as a 33-bit
+    sum (quotes {bid, ask} give twice the midpoint, so nothing rounds). Grid g_i = i * 2**cfg_shift for i in [0, cfg_last]
+    on the host-rebased time axis; point i takes the value of the key''s last build with time <= g_i (a build exactly on
+    a grid point counts for it), undefined before the first build, the last build carrying to every later point up to
+    cfg_last, and builds past g_last moving nothing. Per run of equal keys (opened by any record) one 2-word record r0={count[31:0],
+    key[31:0]}, r1=total[63:0]: total = sum of (v_i - v_{i-1})**2 over consecutive grid points both defined, count = the
+    number of such pairs (unchanged steps included). Bounded state reset on key change, one pass, no per-key table: a record
+    resolves the grid points strictly before it with the carried value, so it adds at most one square, and count is closed
+    form from the first defined point. A sum of squares past INT64 is ERR_RANGE (never a wrap; the batch drains and is
+    invalid), a record torn before w2 is ERR_STREAM.'
+  golden: dau_core.temporal:grid_sampled_variance
+  bench: dau_core.tests.cocotb_benches.dau_grid_sampled_variance_tb
+  measured_from: 1:e105a53402b640aaee43554b363795aa4c39c0f37e2d9ea35895f4fb7fbeabb8
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 2.551
+    - part: xc7a200tfbg484-2
+      clock_ns: 10.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 4.551
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 3.892
+    - part: xc7k325tffg900-2
+      clock_ns: 10.0
+      params: {}
+      lut: 1007
+      ff: 1161
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 5.892
+  count_port: record_count
+  contract_kind: row-stream
+  record_words: 3
+  output_record_words: 2
+  # one 3-word record per three 64-bit beats, measured by the bench's rate
+  # probe at one key per record (the worst case for the output queue): the
+  # pipeline behind intake never stalls a ready sink
+  ingest:
+    rows: 1
+    per_cycles: 3
+  success_close_out: true
+
 int32-record-gather:
   _target_: dau_core.cores.CoreDefinition
   name: int32-record-gather
