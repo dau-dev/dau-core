@@ -5426,10 +5426,10 @@ tree-ensemble:
   description: 'Tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 6 over 28 unsigned
     16-bit features in fields 2 to 15, behind the row''s key and value, 18-bit signed leaves. It hands on slot 0 with the
     exact leaf sum (the margin) in a configured field and the other slots padded, so the wide cores behind it see one
-    quad row a beat; with cfg_filter a row whose margin is below cfg_threshold becomes a pad beat, so a calibrated
-    probability threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and
-    threshold) and per-tree leaf memories are written by a LOAD batch, so a retrained model of this shape or smaller is
-    a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
+    quad row a beat; a row whose margin is below the threshold becomes a pad beat, so a calibrated probability
+    threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and threshold), per-tree
+    leaf memories and the margin threshold are written by a LOAD batch, so a retrained model of this shape or smaller,
+    or a new threshold, is a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
   golden: dau_core.tree_ensemble:tree_ensemble_margins
   bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
   # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
@@ -5492,10 +5492,10 @@ tree-ensemble-d4:
   description: 'Tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 4 over 28 unsigned
     16-bit features in fields 2 to 15, behind the row''s key and value, 18-bit signed leaves. It hands on slot 0 with the
     exact leaf sum (the margin) in a configured field and the other slots padded, so the wide cores behind it see one
-    quad row a beat; with cfg_filter a row whose margin is below cfg_threshold becomes a pad beat, so a calibrated
-    probability threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and
-    threshold) and per-tree leaf memories are written by a LOAD batch, so a retrained model of this shape or smaller is
-    a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
+    quad row a beat; a row whose margin is below the threshold becomes a pad beat, so a calibrated probability
+    threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and threshold), per-tree
+    leaf memories and the margin threshold are written by a LOAD batch, so a retrained model of this shape or smaller,
+    or a new threshold, is a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
   golden: dau_core.tree_ensemble:tree_ensemble_margins
   bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
   # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
