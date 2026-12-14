@@ -348,7 +348,8 @@ grouped-field-aggregation:
   source: dau_grouped_field_aggregation.sv
   description: 'Generic multi-field ordered close-out grouped aggregation: over quad rows (key, v0, v1, v2) grouped by consecutive-equal
     key, computes first/last/min/max/sum (INT64) for EACH of the three data fields in one pass, plus the row count — the
-    N-field generalization of grouped-aggregation. Workload-agnostic: OHLCV bars are a field/stat SELECTION over the
+    N-field generalization of grouped-aggregation. SUM_FIELDS signed 64-bit words may follow the quad row; each is summed
+    alone (wrapping, like an INT64 sum) and its sum appended to the record after the count. Workload-agnostic: OHLCV bars are a field/stat SELECTION over the
     11-word record (open/high/low/close = field0 first/max/min/last, volume = sum field1, ...) via dau_core.operators.bars_from_field_aggregate,
     so the finance column assignment lives in the host/select, not the core. A reappearing key opens a new partial group
     (host-merged, the partial-group contract); a row torn by input_last on w0 is ERR_STREAM.'
@@ -359,7 +360,7 @@ grouped-field-aggregation:
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {FIELD_WIDTH: int32}
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
       lut: 807
       ff: 878
       bram36: 0.0
@@ -368,7 +369,7 @@ grouped-field-aggregation:
       wns_ns: 3.846
     - part: xc7a200tfbg484-2
       clock_ns: 10.0
-      params: {FIELD_WIDTH: int32}
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
       lut: 807
       ff: 878
       bram36: 0.0
@@ -377,7 +378,7 @@ grouped-field-aggregation:
       wns_ns: 5.846
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {FIELD_WIDTH: int32}
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
       lut: 807
       ff: 878
       bram36: 0.0
@@ -386,7 +387,7 @@ grouped-field-aggregation:
       wns_ns: 5.242
     - part: xc7k325tffg900-2
       clock_ns: 10.0
-      params: {FIELD_WIDTH: int32}
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
       lut: 807
       ff: 878
       bram36: 0.0
@@ -395,8 +396,14 @@ grouped-field-aggregation:
       wns_ns: 7.242
   count_port: group_count
   contract_kind: row-stream
+  # the quad row and the record, then SUM_FIELDS words after each
   record_words: 2
+  record_words_param: SUM_FIELDS
   output_record_words: 11
+  output_record_words_param: SUM_FIELDS
+  # a row's words arrive one a cycle, so a SUM_FIELDS build sustains one row
+  # per 2 + SUM_FIELDS cycles; declared at the default, which a fixed rate
+  # cannot state
   ingest:
     rows: 1
     per_cycles: 2
@@ -417,6 +424,12 @@ grouped-field-aggregation:
       maximum: 32
       # only int32 is MEASURED; the RTL elaborates the whole declared range
       choices: [int32]
+    SUM_FIELDS:
+      # the 64-bit fields after the quad row, each summed alone; 0 is the
+      # quad-row core
+      default: 0
+      minimum: 0
+      maximum: 16
 
 bar-aggregation:
   _target_: dau_core.cores.CoreDefinition
@@ -914,7 +927,8 @@ time-bucket-key:
     (partition, time)); the downstream recovers partition = key >>> BUCKET_BITS. Contract: the partition id fits PART_BITS
     bits and the host-rebased bucket fits BUCKET_BITS, so they never collide — ENFORCED by the core (a partition or bucket
     that overflows its width is ERR_RANGE, never a silent alias). A mid-lane transform: silent on success (1:1 rows, output_last
-    rides the last row), status on a torn row (ERR_STREAM) or an out-of-range key (ERR_RANGE); payload passes through.'
+    rides the last row), status on a torn row (ERR_STREAM) or an out-of-range key (ERR_RANGE); payload passes through,
+    PAYLOAD_WORDS 64-bit words of it after the time word passed on one a cycle behind the quad row.'
   golden: dau_core.operators:time_bucket_key_rows
   bench: dau_core.tests.cocotb_benches.dau_time_bucket_key_tb
   # OOC BUCKET_BITS=16 xc7a200tfbg484-2, Vivado 2025.2, 8 ns met (WNS +2.175)
@@ -923,7 +937,7 @@ time-bucket-key:
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {BUCKET_BITS: 16, KEY_WIDTH: int32}
+      params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 0}
       lut: 245
       ff: 305
       bram36: 0.0
@@ -932,7 +946,7 @@ time-bucket-key:
       wns_ns: 2.085
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {BUCKET_BITS: 16, KEY_WIDTH: int32}
+      params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 0}
       lut: 245
       ff: 305
       bram36: 0.0
@@ -940,9 +954,15 @@ time-bucket-key:
       timing: met
       wns_ns: 3.706
   contract_kind: row-stream
+  # the row and the quad row, then PAYLOAD_WORDS words after each
   record_words: 3
+  record_words_param: PAYLOAD_WORDS
   output_record_words: 2
-  # bench measured 256 rows / 1788 cycles = 6.98 cycles/row (2026-07-31)
+  output_record_words_param: PAYLOAD_WORDS
+  # bench measured 256 rows / 1788 cycles = 6.98 cycles/row (2026-07-31). A
+  # trailing word costs a cycle, so a PAYLOAD_WORDS build sustains one row per
+  # 7 + PAYLOAD_WORDS cycles; declared at the default, which a fixed rate
+  # cannot state
   ingest:
     rows: 1
     per_cycles: 7
@@ -965,6 +985,12 @@ time-bucket-key:
       maximum: 32
       # only int32 is MEASURED; the RTL elaborates the whole declared range
       choices: [int32]
+    PAYLOAD_WORDS:
+      # 64-bit payload words after the time word, passed through behind the
+      # quad row
+      default: 0
+      minimum: 0
+      maximum: 16
 
 grid-sampled-variance:
   _target_: dau_core.cores.CoreDefinition

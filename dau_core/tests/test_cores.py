@@ -232,7 +232,7 @@ def test_every_selectable_operator_declares_its_contract_kind() -> None:
 
 def test_every_selectable_operator_declares_its_record_words() -> None:
     for definition in cores_of_kind(CoreKind.OPERATOR):
-        assert (definition.record_words is None) != (definition.record_words_param is None), definition.name
+        assert definition.record_words is not None or definition.record_words_param is not None, definition.name
         assert definition.effective_record_words({}) >= 1
 
 
@@ -272,6 +272,13 @@ def test_parameterized_record_words_resolve_from_defaults_and_overrides() -> Non
     assert gather.effective_output_record_words({}) == 1
     assert gather.effective_record_words({"IN_WORDS": 7, "OUT_WORDS": 3}) == 7
     assert gather.effective_output_record_words({"IN_WORDS": 7, "OUT_WORDS": 3}) == 3
+    # a fixed width beside the parameter: the parameter's words trail it
+    bars = core("grouped-field-aggregation")
+    assert (bars.effective_record_words({}), bars.effective_output_record_words({})) == (2, 11)
+    assert (bars.effective_record_words({"SUM_FIELDS": 2}), bars.effective_output_record_words({"SUM_FIELDS": 2})) == (4, 13)
+    bucket = core("time-bucket-key")
+    assert (bucket.effective_record_words({}), bucket.effective_output_record_words({})) == (3, 2)
+    assert (bucket.effective_record_words({"PAYLOAD_WORDS": 2}), bucket.effective_output_record_words({"PAYLOAD_WORDS": 2})) == (5, 4)
 
     feature = core("market-feature")
     assert feature.effective_output_record_words({}) == 7

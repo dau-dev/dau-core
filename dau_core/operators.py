@@ -156,6 +156,11 @@ def _wrap_int32(value: int) -> int:
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _wrap_int64(value: int) -> int:
+    value &= _STREAM_WORD_MASK
+    return value - (1 << 64) if value >= (1 << 63) else value
+
+
 def filter_rows(rows: Iterable[tuple[int, int]], predicate: FilterPredicate, *, on_key: bool = False) -> list[tuple[int, int]]:
     """Golden semantics for the keyed predicate-filter core: the predicate is
     evaluated on the value lane (or the key lane with ``on_key``) and whole
@@ -1219,12 +1224,15 @@ class FieldStats:
 class GroupedFieldAggregate:
     """One closed group from the GENERIC multi-field aggregator: per-field
     first/last/min/max/sum over the three data fields of a quad row, plus the
-    row count. A workload-agnostic superset — OHLCV bars (and other grouped
-    reductions) are a field/stat SELECTION over it, not a baked-in core."""
+    row count, and the wrapping int64 sum of each 64-bit field after the quad
+    row (``sums``, empty without them). A workload-agnostic superset — OHLCV
+    bars (and other grouped reductions) are a field/stat SELECTION over it,
+    not a baked-in core."""
 
     key: int
     fields: tuple[FieldStats, FieldStats, FieldStats]
     count: int
+    sums: tuple[int, ...] = ()
 
 
 def filter_bar_rows_by_key(rows: Iterable[tuple[int, int, int, int]], *, key_mask: int, key_match: int) -> list[tuple[int, int, int, int]]:
@@ -1494,23 +1502,24 @@ def streaming_top_k(rows: Iterable[tuple[int, int, int, int]], *, k: int) -> lis
     return [row for _, row in indexed[:k]]
 
 
-def time_bucket_key_rows(rows: Iterable[tuple[int, int, int, int, int]], *, bucket_shift: int, bucket_bits: int) -> list[tuple[int, int, int, int]]:
+def time_bucket_key_rows(rows: Iterable[tuple[int, ...]], *, bucket_shift: int, bucket_bits: int) -> list[tuple[int, ...]]:
     """Golden semantics for the generic time-bucket key core: rewrite each row's
     partition key into a composite ``(partition, time-bucket)`` group key so a
     downstream key-grouped aggregator produces fixed-width time-windowed groups
     per partition. Window = ``2**bucket_shift``; key =
     ``(partition[:PART_BITS] << bucket_bits) | (time >> bucket_shift)[:bucket_bits]``
     with ``PART_BITS = 32 - bucket_bits``. Input rows are
-    ``(partition, payload_hi, time, payload2, payload3)``; output the aggregator's
-    quad rows ``(key, payload_hi, payload2, payload3)``. Workload-agnostic — any
+    ``(partition, payload_hi, time, payload2, payload3, *payload)``; output the
+    aggregator's quad rows ``(key, payload_hi, payload2, payload3, *payload)``,
+    the trailing 64-bit payload words passed through. Workload-agnostic — any
     time-windowed aggregation composes it before the generic aggregator."""
     part_bits = 32 - bucket_bits
     part_mask = (1 << part_bits) - 1
     bucket_mask = (1 << bucket_bits) - 1
-    out: list[tuple[int, int, int, int]] = []
-    for partition, payload_hi, time, payload2, payload3 in rows:
+    out: list[tuple[int, ...]] = []
+    for partition, payload_hi, time, payload2, payload3, *payload in rows:
         key = ((partition & part_mask) << bucket_bits) | ((time >> bucket_shift) & bucket_mask)
-        out.append((key, payload_hi, payload2, payload3))
+        out.append((key, payload_hi, payload2, payload3, *payload))
     return out
 
 
@@ -1549,25 +1558,35 @@ def gather_records(words: list[int], *, in_words: int, out_words: int, selectors
     return output
 
 
-def grouped_field_aggregate_rows(rows: Iterable[tuple[int, int, int, int]]) -> list[GroupedFieldAggregate]:
+def grouped_field_aggregate_rows(rows: Iterable[tuple[int, ...]]) -> list[GroupedFieldAggregate]:
     """Golden semantics for the generic multi-field grouped aggregator (ordered
     close-out): consecutive rows with equal keys form a group; each of the three
     data fields ``(v0, v1, v2)`` gets its first/last/min/max/sum in one pass, plus
-    the row count. A reappearing key opens a NEW group (partials merged host-side,
-    the partial-group contract) — workload-agnostic; OHLCV bars are a selection
-    over it (see :func:`bars_from_field_aggregate`)."""
+    the row count, and each 64-bit field after them (a row is
+    ``(key, v0, v1, v2, *s)``) its sum, wrapped to int64. A reappearing key
+    opens a NEW group (partials merged host-side, the partial-group contract) —
+    workload-agnostic; OHLCV bars are a selection over it (see
+    :func:`bars_from_field_aggregate`)."""
     results: list[GroupedFieldAggregate] = []
     key0 = 0  # the open group's key; meaningful only while stats is not None
     stats: list[list[int]] | None = None  # per field: [first, last, min, max, total]
+    sums: list[int] = []
     count = 0
-    for key, v0, v1, v2 in rows:
+
+    def close() -> GroupedFieldAggregate:
+        assert stats is not None
+        wrapped = tuple(_wrap_int64(total) for total in sums)
+        return GroupedFieldAggregate(
+            key=key0, fields=(FieldStats(*stats[0]), FieldStats(*stats[1]), FieldStats(*stats[2])), count=count, sums=wrapped
+        )
+
+    for key, v0, v1, v2, *wide in rows:
         values = (v0, v1, v2)
         if stats is None or key != key0:
             if stats is not None:
-                results.append(
-                    GroupedFieldAggregate(key=key0, fields=(FieldStats(*stats[0]), FieldStats(*stats[1]), FieldStats(*stats[2])), count=count)
-                )
+                results.append(close())
             stats = [[v, v, v, v, v] for v in values]
+            sums = list(wide)
             count = 1
             key0 = key
         else:
@@ -1576,9 +1595,10 @@ def grouped_field_aggregate_rows(rows: Iterable[tuple[int, int, int, int]]) -> l
                 field[2] = min(field[2], value)
                 field[3] = max(field[3], value)
                 field[4] += value  # total
+            sums = [total + value for total, value in zip(sums, wide, strict=True)]
             count += 1
     if stats is not None:
-        results.append(GroupedFieldAggregate(key=key0, fields=(FieldStats(*stats[0]), FieldStats(*stats[1]), FieldStats(*stats[2])), count=count))
+        results.append(close())
     return results
 
 

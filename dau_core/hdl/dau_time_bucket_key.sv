@@ -23,14 +23,19 @@
 // rides the last row; the terminal aggregator closes the lane out), status only
 // on a torn row. The payload words pass through opaquely.
 //
-// Input row (3 words, atomic; input_last only legal on w2), two KEY_WIDTH
-// lanes tiling each word except the time axis:
+// Input row (3 + PAYLOAD_WORDS words, atomic; input_last only legal on its
+// last word), two KEY_WIDTH lanes tiling each word except the time axis and
+// the trailing payload words:
 //   w0 = {payload_hi, partition}
 //   w1 = time[63:0]                            (signed INT64)
 //   w2 = {payload3, payload2}
-// Output row (2 words — the aggregator's quad-row input):
+//   w3+j = payload word j                      (64 bits, passed through)
+// Output row (2 + PAYLOAD_WORDS words — the aggregator's quad-row input and
+// the 64-bit fields after it):
 //   o0 = {payload_hi, key}
 //   o1 = {payload3, payload2}
+//   o2+j = payload word j
+// A trailing word goes out as it comes in, one a cycle.
 module dau_time_bucket_key #(
     parameter int BUCKET_BITS = 16,
     // The ELEMENT TYPE of the partition id, the composite key it becomes and
@@ -44,7 +49,9 @@ module dau_time_bucket_key #(
     // word, because nanosecond timestamps need one, and it stays 64 bits at
     // every key width. cfg_bucket_shift shifts that axis and is a shift
     // amount, not an element, so it keeps its own 6 bits.
-    parameter int KEY_WIDTH = `DAU_TYPE_INT32
+    parameter int KEY_WIDTH = `DAU_TYPE_INT32,
+    // 64-bit payload words after w2, passed through behind o1
+    parameter int PAYLOAD_WORDS = 0
 ) (
     input  wire logic        clk,
     input  wire logic        rst,
@@ -69,6 +76,11 @@ module dau_time_bucket_key #(
     localparam int PART_BITS = KEY_BITS - BUCKET_BITS;
     localparam logic [7:0] ERR_STREAM = 8'd2;
     localparam logic [7:0] ERR_RANGE = 8'd3;
+    localparam int PAYLOAD_INDEX_BITS = (PAYLOAD_WORDS > 1) ? $clog2(PAYLOAD_WORDS) : 1;
+
+    if (PAYLOAD_WORDS < 0 || PAYLOAD_WORDS > 16) begin : g_payload_words_check
+        $error("PAYLOAD_WORDS must be in [0, 16]");
+    end
 
     // the registry offers int32 only, where the key is 32 bits and this is
     // the whole bound; the relation guard below is what holds at any other
@@ -103,6 +115,7 @@ module dau_time_bucket_key #(
         STATE_COMPUTE,
         STATE_EMIT_O0,
         STATE_EMIT_O1,
+        STATE_PAYLOAD,
         STATE_STATUS
     } state_t;
 
@@ -114,6 +127,7 @@ module dau_time_bucket_key #(
     logic [KEY_BITS-1:0]        row_payload2;
     logic [KEY_BITS-1:0]        row_payload3;
     logic               row_last;
+    logic [PAYLOAD_INDEX_BITS-1:0] payload_index;  // the row's next trailing word
     logic [KEY_BITS-1:0]        row_key;   // the composite (partition, bucket) key
 
     logic               cfg_latched;   // the bucket shift is latched at batch start
@@ -127,8 +141,9 @@ module dau_time_bucket_key #(
     logic               part_overflow;   // partition exceeds PART_BITS -> would alias
     logic               bucket_overflow; // bucket exceeds BUCKET_BITS -> would alias
 
-    assign input_ready = ((state == STATE_W0) || (state == STATE_W1) || (state == STATE_W2))
-        && !output_valid && !status_valid;
+    // a trailing word moves into the output register as the one there leaves
+    assign input_ready = (((state == STATE_W0) || (state == STATE_W1) || (state == STATE_W2)) && !output_valid && !status_valid)
+        || ((state == STATE_PAYLOAD) && (!output_valid || output_ready));
     assign input_fire = input_valid && input_ready;
     assign output_fire = output_valid && output_ready;
     assign status_fire = status_valid && status_ready;
@@ -176,10 +191,14 @@ module dau_time_bucket_key #(
                 end
                 STATE_W2: begin
                     if (input_fire) begin
-                        row_payload2 <= input_data[KEY_BITS-1:0];
-                        row_payload3 <= input_data[KEY_BITS +: KEY_BITS];
-                        row_last <= input_last;
-                        state <= STATE_COMPUTE;
+                        if (PAYLOAD_WORDS > 0 && input_last) begin
+                            start_error_status(ERR_STREAM);  // the trailing words are missing
+                        end else begin
+                            row_payload2 <= input_data[KEY_BITS-1:0];
+                            row_payload3 <= input_data[KEY_BITS +: KEY_BITS];
+                            row_last <= input_last;
+                            state <= STATE_COMPUTE;
+                        end
                     end
                 end
                 STATE_COMPUTE: begin
@@ -201,7 +220,29 @@ module dau_time_bucket_key #(
                         output_valid <= 1'b1;
                         output_data <= 64'({row_payload3, row_payload2});
                         output_last <= row_last;   // silent on success; last rides the row
-                        state <= row_last ? STATE_STATUS : STATE_W0;
+                        if (PAYLOAD_WORDS > 0) begin
+                            payload_index <= '0;
+                            state <= STATE_PAYLOAD;
+                        end else begin
+                            state <= row_last ? STATE_STATUS : STATE_W0;
+                        end
+                    end
+                end
+                STATE_PAYLOAD: begin
+                    if (input_fire) begin
+                        if (int'(payload_index) == PAYLOAD_WORDS - 1) begin
+                            output_valid <= 1'b1;
+                            output_data <= input_data;
+                            output_last <= input_last;
+                            state <= input_last ? STATE_STATUS : STATE_W0;
+                        end else if (input_last) begin
+                            start_error_status(ERR_STREAM);
+                        end else begin
+                            output_valid <= 1'b1;
+                            output_data <= input_data;
+                            output_last <= 1'b0;
+                            payload_index <= payload_index + 1'b1;
+                        end
                     end
                 end
                 STATE_STATUS: begin
@@ -261,6 +302,7 @@ module dau_time_bucket_key #(
             row_payload2 <= '0;
             row_payload3 <= '0;
             row_last <= 1'b0;
+            payload_index <= '0;
             row_key <= '0;
         end
     endtask

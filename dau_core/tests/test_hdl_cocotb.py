@@ -143,13 +143,16 @@ def test_asof_backward_runs_real_cocotb_against_systemverilog(tmp_path: Path) ->
     )
 
 
+@pytest.mark.parametrize("payload_words", [0, 2])
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_time_bucket_key_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
+def test_time_bucket_key_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, payload_words: int) -> None:
+    monkeypatch.setenv("DAU_PAYLOAD_WORDS", str(payload_words))
     _run_cocotb_verilator(
         sources=(DAU_HDL_INCLUDE_DIR / "dau_time_bucket_key.sv",),
         hdl_toplevel="dau_time_bucket_key",
         test_module=f"{_COCOTB_BENCH_PREFIX}.dau_time_bucket_key_tb",
         tmp_path=tmp_path,
+        parameters={"PAYLOAD_WORDS": payload_words},
     )
 
 
@@ -914,13 +917,16 @@ def test_wide_grouped_field_sum_aggregation_runs_real_cocotb_against_systemveril
     )
 
 
+@pytest.mark.parametrize("sum_fields", [0, 2])
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_grouped_field_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
+def test_grouped_field_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sum_fields: int) -> None:
+    monkeypatch.setenv("DAU_SUM_FIELDS", str(sum_fields))
     _run_cocotb_verilator(
         sources=(DAU_HDL_INCLUDE_DIR / "dau_grouped_field_aggregation.sv",),
         hdl_toplevel="dau_grouped_field_aggregation",
         test_module=f"{_COCOTB_BENCH_PREFIX}.dau_grouped_field_aggregation_tb",
         tmp_path=tmp_path,
+        parameters={"SUM_FIELDS": sum_fields},
     )
 
 

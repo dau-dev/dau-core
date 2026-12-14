@@ -1009,6 +1009,19 @@ def test_grouped_field_aggregate_per_field_stats() -> None:
     assert group.fields[2] == FieldStats(first=-1, last=4, minimum=-3, maximum=4, total=0)
 
 
+def test_grouped_field_aggregate_sums_trailing_fields_as_int64() -> None:
+    from dau_core.operators import grouped_field_aggregate_rows, time_bucket_key_rows
+
+    big = (1 << 63) - 1
+    rows = [(7, 1, 2, 3, big, -5), (7, 1, 2, 3, 1, -6), (8, 1, 2, 3, 4, 5)]
+    first, second = grouped_field_aggregate_rows(rows)
+    assert first.sums == (-(1 << 63), -11)  # wraps as an INT64 sum does
+    assert second.sums == (4, 5)
+    assert grouped_field_aggregate_rows([row[:4] for row in rows])[0].sums == ()
+    # the bucket core passes the trailing words through behind the quad row
+    assert time_bucket_key_rows([(1, 2, 9, 3, 4, big, -5)], bucket_shift=3, bucket_bits=16) == [((1 << 16) | 1, 2, 3, 4, big, -5)]
+
+
 def test_finance_asof_is_the_generic_keyed_asof_join() -> None:
     # the as-of decomposition: the temporal-finance backward as-of (quote=build
     # {bid,ask}, trade=probe {price,size}) is exactly the generic keyed as-of
