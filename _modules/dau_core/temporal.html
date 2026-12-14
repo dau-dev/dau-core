@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dau_core.temporal &#8212; dau core v0.20.2</title>
+    <title>dau_core.temporal &#8212; dau core v0.21.0</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../_static/fuma-code.css?v=a950e949" />
@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../_static/documentation_options.js?v=26ac6f1e"></script>
+    <script src="../../_static/documentation_options.js?v=c4f92b34"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -453,7 +453,7 @@ window.runMermaid = runMermaid;</script>
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.20.2</span>
+    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.21.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -468,7 +468,7 @@ window.runMermaid = runMermaid;</script>
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.20.2</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau core v0.21.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -842,6 +842,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/cocotb_benches/dau_fixed_point_sqrt_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_fixed_point_sqrt_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/cocotb_benches/dau_grid_sampled_variance_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_grid_sampled_variance_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1351,6 +1356,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">groupby</span><span class="p">,</span> <span class="n">pairwise</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span>
 
 <span class="n">_T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_T"</span><span class="p">)</span>
@@ -1898,6 +1904,80 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    integers right up to the single divide.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">moment_var</span><span class="p">(</span><span class="n">moment</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="n">ddof</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="GridVarianceErrorCode">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.GridVarianceErrorCode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridVarianceErrorCode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Status codes for the grid-sampled-variance core; the values are its</span>
+<span class="sd">    ``status_error_code`` wire encoding."""</span>
+
+    <span class="n">OK</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">STREAM</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># hardware only: a record torn by input_last before its third word</span>
+    <span class="n">RANGE</span> <span class="o">=</span> <span class="mi">3</span>  <span class="c1"># a key's sum of squared steps left INT64</span></div>
+
+
+
+<div class="viewcode-block" id="GridVariance">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.GridVariance">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GridVariance</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One key's realized variance on the grid: the sum of squared steps</span>
+<span class="sd">    between consecutive defined grid points and the number of such steps</span>
+<span class="sd">    (unchanged steps included, so the host divides by ``count``)."""</span>
+
+    <span class="n">key</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">total</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span></div>
+
+
+
+<div class="viewcode-block" id="grid_sampled_variance">
+<a class="viewcode-back" href="../../autoapi/dau_core/temporal/index.html#dau_core.temporal.grid_sampled_variance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">grid_sampled_variance</span><span class="p">(</span>
+    <span class="n">records</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span> <span class="o">*</span><span class="p">,</span> <span class="n">shift</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">last</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">GridVariance</span><span class="p">],</span> <span class="n">GridVarianceErrorCode</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the grid-sampled-variance core: realized variance</span>
+<span class="sd">    of each key's BUILD records sampled on a fixed time grid.</span>
+
+<span class="sd">    ``records`` are ``(rec_type, key, time, a, b)`` in the as-of core's</span>
+<span class="sd">    format (``rec_type`` bit0: 0 = build, 1 = probe), sorted by</span>
+<span class="sd">    ``(key, time)``. Probes are skipped; a build's value is ``a + b``. The</span>
+<span class="sd">    grid is ``g_i = i &lt;&lt; shift`` for ``i`` in ``[0, last]``; point ``i``</span>
+<span class="sd">    takes the value of the key's last build with ``time &lt;= g_i`` (undefined</span>
+<span class="sd">    before the first build), so a build exactly on a grid point counts for</span>
+<span class="sd">    it, empty cells carry the previous value, the last build carries to</span>
+<span class="sd">    ``g_last``, and builds after ``g_last`` move nothing.</span>
+
+<span class="sd">    One record per run of equal keys (any record type opens it, so a</span>
+<span class="sd">    reappearing key is a second record, as in the as-of core): ``total`` is</span>
+<span class="sd">    the sum of ``(v_i - v_{i-1})**2`` over consecutive grid points that are</span>
+<span class="sd">    both defined, ``count`` the number of such pairs. A ``total`` past INT64</span>
+<span class="sd">    is ``RANGE`` and returns no records: an error close-out invalidates the</span>
+<span class="sd">    batch. For quotes ``{bid, ask}`` the value is twice the midpoint, so the</span>
+<span class="sd">    host scales ``total`` by 1/4."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">shift</span> <span class="o">&lt;=</span> <span class="mi">63</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"shift must be in [0, 63], got </span><span class="si">{</span><span class="n">shift</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">last</span> <span class="o">&lt;=</span> <span class="mh">0xFFFF_FFFF</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"last must fit 32 bits unsigned, got </span><span class="si">{</span><span class="n">last</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">GridVariance</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">groupby</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">record</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="n">builds</span> <span class="o">=</span> <span class="p">[(</span><span class="n">time</span><span class="p">,</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">rec_type</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">group</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">rec_type</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">mids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">cursor</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">last</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">while</span> <span class="n">cursor</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">builds</span><span class="p">)</span> <span class="ow">and</span> <span class="n">builds</span><span class="p">[</span><span class="n">cursor</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">index</span> <span class="o">&lt;&lt;</span> <span class="n">shift</span><span class="p">:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">builds</span><span class="p">[</span><span class="n">cursor</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">cursor</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">mids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">pairwise</span><span class="p">(</span><span class="n">mids</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">b</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">step</span> <span class="o">*</span> <span class="n">step</span> <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="n">INT64_MAX</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[],</span> <span class="n">GridVarianceErrorCode</span><span class="o">.</span><span class="n">RANGE</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">GridVariance</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">total</span><span class="o">=</span><span class="n">total</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">out</span><span class="p">,</span> <span class="n">GridVarianceErrorCode</span><span class="o">.</span><span class="n">OK</span></div>
 
 
 

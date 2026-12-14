@@ -56,6 +56,8 @@ Classes
    dau_core.temporal.MarketFeatures
    dau_core.temporal.TemporalBar
    dau_core.temporal.RollingMoment
+   dau_core.temporal.GridVarianceErrorCode
+   dau_core.temporal.GridVariance
    dau_core.temporal.MarketStream
 
 
@@ -92,6 +94,7 @@ Functions
    dau_core.temporal.moment_mean
    dau_core.temporal.moment_var
    dau_core.temporal.moment_std
+   dau_core.temporal.grid_sampled_variance
    dau_core.temporal.ewma
    dau_core.temporal.deltas
    dau_core.temporal.gaps
@@ -455,6 +458,74 @@ Module Contents
    On device this is where the divide and sqrt cores land -- variance
    divides before it roots -- which is why the numerator stays exact
    integers right up to the single divide.
+
+
+.. py:class:: GridVarianceErrorCode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Status codes for the grid-sampled-variance core; the values are its
+   ``status_error_code`` wire encoding.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: OK
+      :value: 0
+
+
+
+   .. py:attribute:: STREAM
+      :value: 2
+
+
+
+   .. py:attribute:: RANGE
+      :value: 3
+
+
+
+.. py:class:: GridVariance
+
+   One key's realized variance on the grid: the sum of squared steps
+   between consecutive defined grid points and the number of such steps
+   (unchanged steps included, so the host divides by ``count``).
+
+
+   .. py:attribute:: key
+      :type:  int
+
+
+   .. py:attribute:: total
+      :type:  int
+
+
+   .. py:attribute:: count
+      :type:  int
+
+
+.. py:function:: grid_sampled_variance(records: collections.abc.Iterable[tuple[int, int, int, int, int]], *, shift: int, last: int) -> tuple[list[GridVariance], GridVarianceErrorCode]
+
+   Golden semantics for the grid-sampled-variance core: realized variance
+   of each key's BUILD records sampled on a fixed time grid.
+
+   ``records`` are ``(rec_type, key, time, a, b)`` in the as-of core's
+   format (``rec_type`` bit0: 0 = build, 1 = probe), sorted by
+   ``(key, time)``. Probes are skipped; a build's value is ``a + b``. The
+   grid is ``g_i = i << shift`` for ``i`` in ``[0, last]``; point ``i``
+   takes the value of the key's last build with ``time <= g_i`` (undefined
+   before the first build), so a build exactly on a grid point counts for
+   it, empty cells carry the previous value, the last build carries to
+   ``g_last``, and builds after ``g_last`` move nothing.
+
+   One record per run of equal keys (any record type opens it, so a
+   reappearing key is a second record, as in the as-of core): ``total`` is
+   the sum of ``(v_i - v_{i-1})**2`` over consecutive grid points that are
+   both defined, ``count`` the number of such pairs. A ``total`` past INT64
+   is ``RANGE`` and returns no records: an error close-out invalidates the
+   batch. For quotes ``{bid, ask}`` the value is twice the midpoint, so the
+   host scales ``total`` by 1/4.
 
 
 .. py:function:: ewma(values: collections.abc.Iterable[tuple[int, int]], *, alpha: float) -> list[float]

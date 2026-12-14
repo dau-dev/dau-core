@@ -117,6 +117,21 @@ Module Contents
 
 
 
+   .. py:attribute:: ROW_TIME
+      :value: 'row-time'
+
+
+
+   .. py:attribute:: MERGED
+      :value: 'merged'
+
+
+
+   .. py:attribute:: JOINED
+      :value: 'joined'
+
+
+
 .. py:class:: TileInput(/, **data: Any)
 
    Bases: :py:obj:`dau_core.models.CheckedModel`

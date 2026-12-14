@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dau_core.temporal &#8212; dau core v0.20.2</title>
+    <title>dau_core.temporal &#8212; dau core v0.21.0</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
@@ -16,7 +16,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../../_static/documentation_options.js?v=26ac6f1e"></script>
+    <script src="../../../_static/documentation_options.js?v=c4f92b34"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -49,7 +49,7 @@
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.20.2</span>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.21.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -64,7 +64,7 @@
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.20.2</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.21.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -438,6 +438,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_fixed_point_sqrt_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_fixed_point_sqrt_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_grid_sampled_variance_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_grid_sampled_variance_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1107,6 +1112,33 @@
     <a href="#dau_core.temporal.moment_std">moment_std()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.GridVarianceErrorCode">GridVarianceErrorCode</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVarianceErrorCode.OK">GridVarianceErrorCode.OK</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVarianceErrorCode.STREAM">GridVarianceErrorCode.STREAM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVarianceErrorCode.RANGE">GridVarianceErrorCode.RANGE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.GridVariance">GridVariance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVariance.key">GridVariance.key</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVariance.total">GridVariance.total</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVariance.count">GridVariance.count</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.grid_sampled_variance">grid_sampled_variance()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.temporal.ewma">ewma()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1211,6 +1243,12 @@ cores and the as-of / windowed-stat cores byte-compare against them.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.RollingMoment" title="dau_core.temporal.RollingMoment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RollingMoment</span></code></a></p></td>
 <td><p>The exact integer accumulators of one full rolling window — mean and</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.GridVarianceErrorCode" title="dau_core.temporal.GridVarianceErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></a></p></td>
+<td><p>Status codes for the grid-sampled-variance core; the values are its</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.GridVariance" title="dau_core.temporal.GridVariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVariance</span></code></a></p></td>
+<td><p>One key's realized variance on the grid: the sum of squared steps</p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.MarketStream" title="dau_core.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
 <td><p>A deterministic (seeded) quote/trade fixture in the encoded domain, both</p></td>
 </tr>
@@ -1305,16 +1343,19 @@ cores and the as-of / windowed-stat cores byte-compare against them.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.moment_std" title="dau_core.temporal.moment_std"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_std</span></code></a>(moment, *[, ddof]) → float</p></td>
 <td><p>Sample standard deviation from a rolling moment.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.ewma" title="dau_core.temporal.ewma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ewma</span></code></a>(values, *, alpha) → list[float]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.grid_sampled_variance" title="dau_core.temporal.grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid_sampled_variance</span></code></a>(records, *, shift, last) → tuple[list[GridVariance], GridVarianceErrorCode]</p></td>
+<td><p>Golden semantics for the grid-sampled-variance core: realized variance</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.ewma" title="dau_core.temporal.ewma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ewma</span></code></a>(values, *, alpha) → list[float]</p></td>
 <td><p>Per-symbol exponentially weighted moving average, non-adjusted recursion</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.deltas" title="dau_core.temporal.deltas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">deltas</span></code></a>(values) → list[int | None]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.deltas" title="dau_core.temporal.deltas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">deltas</span></code></a>(values) → list[int | None]</p></td>
 <td><p>Per-symbol first difference (<code class="docutils literal notranslate"><span class="pre">value[i]</span> <span class="pre">-</span> <span class="pre">value[i-1]</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.gaps" title="dau_core.temporal.gaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaps</span></code></a>(times, *, max_gap) → list[bool]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.gaps" title="dau_core.temporal.gaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaps</span></code></a>(times, *, max_gap) → list[bool]</p></td>
 <td><p>Per-symbol gap flags: <code class="docutils literal notranslate"><span class="pre">True</span></code> where <code class="docutils literal notranslate"><span class="pre">time[i]</span> <span class="pre">-</span> <span class="pre">time[i-1]</span> <span class="pre">&gt;</span> <span class="pre">max_gap</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.temporal.generate_market_stream" title="dau_core.temporal.generate_market_stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_market_stream</span></code></a>(*, seed[, num_symbols, ...]) → MarketStream</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.temporal.generate_market_stream" title="dau_core.temporal.generate_market_stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_market_stream</span></code></a>(*, seed[, num_symbols, ...]) → MarketStream</p></td>
 <td><p>Generate a deterministic quote/trade fixture: per symbol, a random-walk</p></td>
 </tr>
 </tbody>
@@ -1740,6 +1781,75 @@ divides before it roots – which is why the numerator stays exact
 integers right up to the single divide.</p>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVarianceErrorCode">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">GridVarianceErrorCode</span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#GridVarianceErrorCode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.GridVarianceErrorCode" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>Status codes for the grid-sampled-variance core; the values are its
+<code class="docutils literal notranslate"><span class="pre">status_error_code</span></code> wire encoding.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVarianceErrorCode.OK">
+<span class="sig-name descname"><span class="pre">OK</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_core.temporal.GridVarianceErrorCode.OK" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVarianceErrorCode.STREAM">
+<span class="sig-name descname"><span class="pre">STREAM</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#dau_core.temporal.GridVarianceErrorCode.STREAM" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVarianceErrorCode.RANGE">
+<span class="sig-name descname"><span class="pre">RANGE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#dau_core.temporal.GridVarianceErrorCode.RANGE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVariance">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">GridVariance</span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#GridVariance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.GridVariance" title="Link to this definition">¶</a></dt>
+<dd><p>One key’s realized variance on the grid: the sum of squared steps
+between consecutive defined grid points and the number of such steps
+(unchanged steps included, so the host divides by <code class="docutils literal notranslate"><span class="pre">count</span></code>).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVariance.key">
+<span class="sig-name descname"><span class="pre">key</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.temporal.GridVariance.key" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVariance.total">
+<span class="sig-name descname"><span class="pre">total</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.temporal.GridVariance.total" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.temporal.GridVariance.count">
+<span class="sig-name descname"><span class="pre">count</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.temporal.GridVariance.count" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.temporal.grid_sampled_variance">
+<span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">grid_sampled_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">records</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">shift</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.temporal.GridVariance" title="dau_core.temporal.GridVariance"><span class="pre">GridVariance</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.temporal.GridVarianceErrorCode" title="dau_core.temporal.GridVarianceErrorCode"><span class="pre">GridVarianceErrorCode</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#grid_sampled_variance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.grid_sampled_variance" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the grid-sampled-variance core: realized variance
+of each key’s BUILD records sampled on a fixed time grid.</p>
+<p><code class="docutils literal notranslate"><span class="pre">records</span></code> are <code class="docutils literal notranslate"><span class="pre">(rec_type,</span> <span class="pre">key,</span> <span class="pre">time,</span> <span class="pre">a,</span> <span class="pre">b)</span></code> in the as-of core’s
+format (<code class="docutils literal notranslate"><span class="pre">rec_type</span></code> bit0: 0 = build, 1 = probe), sorted by
+<code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">time)</span></code>. Probes are skipped; a build’s value is <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">+</span> <span class="pre">b</span></code>. The
+grid is <code class="docutils literal notranslate"><span class="pre">g_i</span> <span class="pre">=</span> <span class="pre">i</span> <span class="pre">&lt;&lt;</span> <span class="pre">shift</span></code> for <code class="docutils literal notranslate"><span class="pre">i</span></code> in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">last]</span></code>; point <code class="docutils literal notranslate"><span class="pre">i</span></code>
+takes the value of the key’s last build with <code class="docutils literal notranslate"><span class="pre">time</span> <span class="pre">&lt;=</span> <span class="pre">g_i</span></code> (undefined
+before the first build), so a build exactly on a grid point counts for
+it, empty cells carry the previous value, the last build carries to
+<code class="docutils literal notranslate"><span class="pre">g_last</span></code>, and builds after <code class="docutils literal notranslate"><span class="pre">g_last</span></code> move nothing.</p>
+<p>One record per run of equal keys (any record type opens it, so a
+reappearing key is a second record, as in the as-of core): <code class="docutils literal notranslate"><span class="pre">total</span></code> is
+the sum of <code class="docutils literal notranslate"><span class="pre">(v_i</span> <span class="pre">-</span> <span class="pre">v_{i-1})**2</span></code> over consecutive grid points that are
+both defined, <code class="docutils literal notranslate"><span class="pre">count</span></code> the number of such pairs. A <code class="docutils literal notranslate"><span class="pre">total</span></code> past INT64
+is <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> and returns no records: an error close-out invalidates the
+batch. For quotes <code class="docutils literal notranslate"><span class="pre">{bid,</span> <span class="pre">ask}</span></code> the value is twice the midpoint, so the
+host scales <code class="docutils literal notranslate"><span class="pre">total</span></code> by 1/4.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_core.temporal.ewma">
 <span class="sig-prename descclassname"><span class="pre">dau_core.temporal.</span></span><span class="sig-name descname"><span class="pre">ewma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/temporal.html#ewma"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.temporal.ewma" title="Link to this definition">¶</a></dt>
@@ -2034,6 +2144,33 @@ produces at least one miss as well as matches.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.temporal.moment_std">moment_std()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.GridVarianceErrorCode">GridVarianceErrorCode</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVarianceErrorCode.OK">GridVarianceErrorCode.OK</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVarianceErrorCode.STREAM">GridVarianceErrorCode.STREAM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVarianceErrorCode.RANGE">GridVarianceErrorCode.RANGE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.GridVariance">GridVariance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVariance.key">GridVariance.key</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVariance.total">GridVariance.total</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.temporal.GridVariance.count">GridVariance.count</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.temporal.grid_sampled_variance">grid_sampled_variance()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.temporal.ewma">ewma()</a>

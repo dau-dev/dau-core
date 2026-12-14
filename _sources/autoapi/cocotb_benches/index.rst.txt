@@ -34,6 +34,7 @@ Submodules
    /autoapi/cocotb_benches/dau_fixed_point_exp_tb/index
    /autoapi/cocotb_benches/dau_fixed_point_ln_tb/index
    /autoapi/cocotb_benches/dau_fixed_point_sqrt_tb/index
+   /autoapi/cocotb_benches/dau_grid_sampled_variance_tb/index
    /autoapi/cocotb_benches/dau_grouped_aggregation_tb/index
    /autoapi/cocotb_benches/dau_grouped_field_aggregation_tb/index
    /autoapi/cocotb_benches/dau_grouped_field_sum_aggregation_tb/index

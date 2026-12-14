@@ -35,6 +35,7 @@ Functions
    test_hdl_cocotb.test_market_feature_parameters_match_golden
    test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_rolling_moments_runs_real_cocotb_against_systemverilog
+   test_hdl_cocotb.test_grid_sampled_variance_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_rolling_extremum_matches_golden
    test_hdl_cocotb.test_rolling_extremum_window_eight
    test_hdl_cocotb.test_rolling_moments_window_two
@@ -157,6 +158,8 @@ Module Contents
 .. py:function:: test_asof_feature_chain_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 
 .. py:function:: test_rolling_moments_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_grid_sampled_variance_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 
 .. py:function:: test_rolling_extremum_matches_golden(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, value_width: int, find_max: int) -> None
 

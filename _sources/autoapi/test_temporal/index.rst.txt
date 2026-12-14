@@ -31,6 +31,11 @@ Functions
    test_temporal.test_rolling_moments_and_derived_mean_variance
    test_temporal.test_moment_var_is_exact_at_fixed_point_magnitudes
    test_temporal.test_rolling_moments_refuses_a_window_that_overflows_the_cores_sum_of_squares
+   test_temporal.test_grid_sampled_variance_samples_the_last_build_at_or_before_each_point
+   test_temporal.test_grid_sampled_variance_counts_pairs_from_the_first_defined_point
+   test_temporal.test_grid_sampled_variance_restarts_on_a_reappearing_key
+   test_temporal.test_grid_sampled_variance_refuses_a_total_past_int64
+   test_temporal.test_grid_sampled_variance_rejects_config_the_core_cannot_hold
    test_temporal.test_moment_var_rejects_underdetermined_window
    test_temporal.test_ewma_non_adjusted_recursion_per_symbol
    test_temporal.test_ewma_rejects_out_of_range_alpha
@@ -92,6 +97,20 @@ Module Contents
    golden answered anyway the two would disagree over exactly the inputs the
    contract excludes, so it refuses instead.
 
+
+.. py:function:: test_grid_sampled_variance_samples_the_last_build_at_or_before_each_point() -> None
+
+.. py:function:: test_grid_sampled_variance_counts_pairs_from_the_first_defined_point() -> None
+
+.. py:function:: test_grid_sampled_variance_restarts_on_a_reappearing_key() -> None
+
+.. py:function:: test_grid_sampled_variance_refuses_a_total_past_int64() -> None
+
+   The core reports ERR_RANGE rather than wrap; the golden returns the
+   same code and no records, because the error invalidates the batch.
+
+
+.. py:function:: test_grid_sampled_variance_rejects_config_the_core_cannot_hold() -> None
 
 .. py:function:: test_moment_var_rejects_underdetermined_window() -> None
 

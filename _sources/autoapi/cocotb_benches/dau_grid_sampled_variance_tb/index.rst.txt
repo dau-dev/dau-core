@@ -1,0 +1,110 @@
+cocotb_benches.dau_grid_sampled_variance_tb
+===========================================
+
+.. py:module:: cocotb_benches.dau_grid_sampled_variance_tb
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_grid_sampled_variance_tb._RECORDS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_matches_golden
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_reappearing_key_is_a_new_record
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_single_grid_point_has_no_steps
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_int64_time_axis
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_random_streams_match_golden
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_random_backpressure_and_gaps
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_full_range_payloads_overflow_or_match
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_overflow_is_range_error_then_rearms
+   cocotb_benches.dau_grid_sampled_variance_tb.grid_variance_torn_record_is_stream_error
+   cocotb_benches.dau_grid_sampled_variance_tb.sustained_ingest_meets_registry_floor
+   cocotb_benches.dau_grid_sampled_variance_tb._random_records
+   cocotb_benches.dau_grid_sampled_variance_tb._start
+   cocotb_benches.dau_grid_sampled_variance_tb._run
+   cocotb_benches.dau_grid_sampled_variance_tb._words
+   cocotb_benches.dau_grid_sampled_variance_tb._send_words
+   cocotb_benches.dau_grid_sampled_variance_tb._collect
+   cocotb_benches.dau_grid_sampled_variance_tb._accept_status
+   cocotb_benches.dau_grid_sampled_variance_tb._signed32
+
+
+Module Contents
+---------------
+
+.. py:data:: _RECORDS
+
+.. py:function:: grid_variance_matches_golden(dut)
+   :async:
+
+
+.. py:function:: grid_variance_reappearing_key_is_a_new_record(dut)
+   :async:
+
+
+.. py:function:: grid_variance_single_grid_point_has_no_steps(dut)
+   :async:
+
+
+.. py:function:: grid_variance_int64_time_axis(dut)
+   :async:
+
+
+.. py:function:: grid_variance_random_streams_match_golden(dut)
+   :async:
+
+
+.. py:function:: grid_variance_random_backpressure_and_gaps(dut)
+   :async:
+
+
+.. py:function:: grid_variance_full_range_payloads_overflow_or_match(dut)
+   :async:
+
+
+.. py:function:: grid_variance_overflow_is_range_error_then_rearms(dut)
+   :async:
+
+
+.. py:function:: grid_variance_torn_record_is_stream_error(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
+.. py:function:: _random_records(rng, *, shift, last, magnitude, keys=None)
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _run(dut, records, *, shift, last, ready_pattern=(1, ), valid_pattern=(1, ))
+   :async:
+
+
+.. py:function:: _words(records)
+
+.. py:function:: _send_words(dut, words, valid_pattern=(1, )) -> None
+   :async:
+
+
+.. py:function:: _collect(dut, ready_pattern)
+   :async:
+
+
+.. py:function:: _accept_status(dut)
+   :async:
+
+
+.. py:function:: _signed32(value: int) -> int
+
