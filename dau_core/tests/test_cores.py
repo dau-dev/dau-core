@@ -190,6 +190,12 @@ def test_every_selectable_operator_declares_its_ingest_rate() -> None:
         "wide-grouped-field-sum-aggregation",
         "wide-streaming-top-k",
         "record-gearbox",
+        # a free-running pipeline behind an output FIFO sized for the rows in
+        # flight; the bench measures one row per cycle at every variant
+        "tree-ensemble",
+        "tree-ensemble-d4",
+        "tree-ensemble-baked",
+        "tree-ensemble-baked-d4",
     }
     # a rate that scales with a module parameter must name a declared one
     for definition in cores_of_kind(CoreKind.OPERATOR):
@@ -266,6 +272,10 @@ def test_parameterized_record_words_resolve_from_defaults_and_overrides() -> Non
     assert gather.effective_output_record_words({}) == 1
     assert gather.effective_record_words({"IN_WORDS": 7, "OUT_WORDS": 3}) == 7
     assert gather.effective_output_record_words({"IN_WORDS": 7, "OUT_WORDS": 3}) == 3
+
+    feature = core("market-feature")
+    assert feature.effective_output_record_words({}) == 7
+    assert feature.effective_output_record_words({"OUTPUT_WORDS": 9}) == 9
 
     dispatcher = core("key-mask-dispatcher")
     assert dispatcher.effective_record_words({}) == 2
@@ -458,6 +468,10 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "streaming-top-k",
         "stride-distributor",
         "time-bucket-key",
+        "tree-ensemble",
+        "tree-ensemble-baked",
+        "tree-ensemble-baked-d4",
+        "tree-ensemble-d4",
         "wide-field-sum-aggregation",
         "wide-group-table-sum",
         "wide-grouped-field-sum-aggregation",
@@ -679,6 +693,10 @@ def test_silent_on_success_operator_set_is_pinned() -> None:
         "wide-row-map-alu",
         "record-gearbox",
         "streaming-merge-sorter",
+        "tree-ensemble",
+        "tree-ensemble-d4",
+        "tree-ensemble-baked",
+        "tree-ensemble-baked-d4",
     }
     # the grouped multi-sum core emits many group records but exactly ONE
     # success close-out per batch (after the final group) — terminal-legal

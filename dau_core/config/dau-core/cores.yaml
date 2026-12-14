@@ -789,63 +789,116 @@ market-feature:
   kind: operator
   module: dau_market_feature
   source: dau_market_feature.sv
-  description: 'Market-feature map (the derive stage of the temporal workflow): a stateless per-row map from an aligned
-    market row (as-of core output, 4 words: time, {price, symbol}, {ask, bid}, {_, size}) to a 7-word feature record — midpoint
-    = (bid+ask)>>1 (33-bit sum, no int32 overflow), spread = ask-bid (INT64, the int32 range can overflow), quote-rule trade_sign
-    (+1 above midpoint / -1 below / 0 at), signed_volume = trade_sign*size (INT64), dollar_volume = price*size (INT64, the
-    VWAP numerator). One output row per input row; matches dau_core.temporal.market_features. In the fused datapath this
-    is a chain stage between the as-of core and the bar core — its signed_volume is the value the bar core accumulates.
-    A row torn by input_last before its fourth word is ERR_STREAM.'
+  description: 'Market-feature map (the derive stage of the temporal workflow): a per-row map from an aligned market row
+    (as-of core output, 4 words: time, {price, symbol}, {ask, bid}, {_, size}) to a feature record — time, {price, symbol},
+    {trade_sign, midpoint}, {_, size}, spread, signed_volume, dollar_volume — with midpoint = (bid+ask)>>1 (33-bit sum, no
+    int32 overflow), spread = ask-bid (INT64, the int32 range can overflow), signed_volume = trade_sign*size (INT64),
+    dollar_volume = price*size (INT64, the VWAP numerator). SIGN_RULE picks trade_sign: 0 = quote rule against the floored
+    midpoint (+1 above / -1 below / 0 at); 1 = Lee-Ready, 2*price against bid+ask exactly with the tick test on a tie (the
+    sign of the last nonzero price change within the symbol, 0 before the symbol''s first change; tick state resets on a
+    symbol change and at every batch, so the stream must be symbol-grouped, as the as-of core emits it). OUTPUT_WORDS = 9
+    appends two INT64 spread products signed by the same trade_sign: effective = trade_sign*(2*price-bid-ask)*size and quoted
+    = (ask-bid)*size, the per-trade numerators of the size-weighted effective and quoted spreads. One output row per input
+    row; matches dau_core.temporal.market_features (sign_rule, spread_products). In the fused datapath this is a chain stage
+    between the as-of core and the bar core — its signed_volume is the value the bar core accumulates. A row torn by input_last
+    before its fourth word is ERR_STREAM, reported after the rows ahead of it emit.'
   golden: dau_core.temporal:market_features
   bench: dau_core.tests.cocotb_benches.dau_market_feature_tb
-  # OOC xc7a200tfbg484-2, Vivado 2025.2, 8 ns met (WNS +0.680)
-  measured_from: 1:44c2438106018362004c2c3d0b0239b8becfc6718c58cbd64b352f31ca9c08ac
+  measured_from: 1:aa090d0160eb4cd423a82e2a307f2110825e287473a24452fe6ac00829f4b5f5
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
-      params: {}
-      lut: 480
-      ff: 528
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 0.68
+      wns_ns: 3.155
     - part: xc7a200tfbg484-2
       clock_ns: 10.0
-      params: {}
-      lut: 480
-      ff: 528
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 2.68
+      wns_ns: 5.155
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
+      lut: 578
+      ff: 959
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 9}
+      lut: 577
+      ff: 959
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 1, OUTPUT_WORDS: 7}
+      lut: 625
+      ff: 962
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SIGN_RULE: 1, OUTPUT_WORDS: 9}
+      lut: 623
+      ff: 962
+      bram36: 0.0
+      dsp: 12
+      timing: met
+      wns_ns: 2.559
     - part: xc7k325tffg900-2
       clock_ns: 8.0
-      params: {}
-      lut: 480
-      ff: 528
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 2.401
+      wns_ns: 3.892
     - part: xc7k325tffg900-2
       clock_ns: 10.0
-      params: {}
-      lut: 480
-      ff: 528
+      params: {SIGN_RULE: 0, OUTPUT_WORDS: 7}
+      lut: 578
+      ff: 959
       bram36: 0.0
-      dsp: 4
+      dsp: 12
       timing: met
-      wns_ns: 4.401
+      wns_ns: 5.892
   count_port: feature_count
   contract_kind: row-stream
   record_words: 4
-  output_record_words: 7
-  # static bound: 7 output words per input row gate the 64-bit stream; a bench-measured tighter floor may raise it
+  output_record_words_param: OUTPUT_WORDS
+  # a row is collected while the previous one emits, so the output words gate
+  # the stream: the bench sustains one row per OUTPUT_WORDS cycles. Declared at
+  # the default 7; an OUTPUT_WORDS = 9 build runs at 1 row per 9 cycles, which
+  # a fixed rate cannot state
   ingest:
     rows: 1
     per_cycles: 7
   success_close_out: true
+  parameters:
+    SIGN_RULE:
+      # enumerated, not a count: 0 = floored-midpoint quote rule, 1 = Lee-Ready
+      choices: [0, 1]
+      default: 0
+    OUTPUT_WORDS:
+      # 9 appends the effective and quoted spread products
+      choices: [7, 9]
+      default: 7
 
 time-bucket-key:
   _target_: dau_core.cores.CoreDefinition
@@ -5180,6 +5233,61 @@ wide-group-table-sum:
       dsp: 0
       timing: met
       wns_ns: 3.556
+    # smaller tables, measured 2026-12-14: the banks shrink, the slot logic stays
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, GROUP_BITS: 3}
+      lut: 5155
+      ff: 1682
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.22
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 3}
+      lut: 5155
+      ff: 1682
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.553
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, GROUP_BITS: 4}
+      lut: 5268
+      ff: 1685
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.184
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 4}
+      lut: 5268
+      ff: 1685
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.517
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, GROUP_BITS: 5}
+      lut: 5401
+      ff: 1707
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.218
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 5}
+      lut: 5401
+      ff: 1707
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.551
     # eight slots, measured 2026-12-07: a bank a slot, so twice four
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
@@ -5495,6 +5603,260 @@ wide-field-sum-aggregation:
   - 12
   unit_kind: aggregation
   success_close_out: true
+
+tree-ensemble:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble
+  kind: operator
+  module: dau_tree_ensemble
+  source: dau_tree_ensemble.sv
+  description: 'Tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 6 over 28 unsigned
+    16-bit features in fields 2 to 15, behind the row''s key and value, 18-bit signed leaves. It hands on slot 0 with the
+    exact leaf sum (the margin) in a configured field and the other slots padded, so the wide cores behind it see one
+    quad row a beat; with cfg_filter a row whose margin is below cfg_threshold becomes a pad beat, so a calibrated
+    probability threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and
+    threshold) and per-tree leaf memories are written by a LOAD batch, so a retrained model of this shape or smaller is
+    a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 and 125 MHz; the rendered source is the closure.
+  # 50 of the BRAM36 are the leaf memories, which synthesis moved into block
+  # RAM with the leaf register, and 3.5 the output FIFO, which holds one quad
+  # row a beat; the node memories are distributed RAM.
+  measured_from: 1:7654096d860d325ae0ad51e0da11337e53b23b210018e2a70771fb708fbb3c0b
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4}
+      lut: 97059
+      ff: 41799
+      bram36: 53.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.624
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4}
+      lut: 97059
+      ff: 41799
+      bram36: 53.5
+      dsp: 0
+      timing: met
+      wns_ns: 4.957
+  contract_kind: wide-row-stream
+  record_words: 8
+  output_record_words: 2
+  ingest:
+    rows: 1
+    per_cycles: 1
+  parameters:
+    SLOTS:
+      # rendered for one beat; a wide lane passes its own SLOTS
+      default: 4
+      choices: [4]
+  load_image: tree-ensemble
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble
+    memory_backed: true
+    slots: 4
+    feature_field: 2
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 6
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
+tree-ensemble-d4:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble-d4
+  kind: operator
+  module: dau_tree_ensemble_d4
+  source: dau_tree_ensemble_d4.sv
+  description: 'Tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 4 over 28 unsigned
+    16-bit features in fields 2 to 15, behind the row''s key and value, 18-bit signed leaves. It hands on slot 0 with the
+    exact leaf sum (the margin) in a configured field and the other slots padded, so the wide cores behind it see one
+    quad row a beat; with cfg_filter a row whose margin is below cfg_threshold becomes a pad beat, so a calibrated
+    probability threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and
+    threshold) and per-tree leaf memories are written by a LOAD batch, so a retrained model of this shape or smaller is
+    a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_core.tree_ensemble.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 and 125 MHz; the rendered source is the closure.
+  # Two thirds of the depth-6 core for two thirds of its levels: a level costs
+  # the same feature mux per tree at any depth. The 3.5 BRAM36 are the output
+  # FIFO; 16-deep leaf memories stay in distributed RAM.
+  measured_from: 1:a3bbac82377f7509787f9b7cb553250cc4a839813977aade6cc1f54ecf0cfe30
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4}
+      lut: 65689
+      ff: 30952
+      bram36: 3.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.937
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4}
+      lut: 65689
+      ff: 30952
+      bram36: 3.5
+      dsp: 0
+      timing: met
+      wns_ns: 5.270
+  contract_kind: wide-row-stream
+  record_words: 8
+  output_record_words: 2
+  ingest:
+    rows: 1
+    per_cycles: 1
+  parameters:
+    SLOTS:
+      # rendered for one beat; a wide lane passes its own SLOTS
+      default: 4
+      choices: [4]
+  load_image: tree-ensemble
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble_d4
+    memory_backed: true
+    slots: 4
+    feature_field: 2
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 4
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
+tree-ensemble-baked:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble-baked
+  kind: operator
+  module: dau_tree_ensemble_baked
+  source: dau_tree_ensemble_baked.sv
+  description: 'Tree-ensemble scorer, BAKED: the same pipeline as tree-ensemble with the model''s features, thresholds and leaves
+    rendered as constants, so each level compares against constants in one stage and a new model is a rebuild. 100 full
+    trees of depth 6 over 28 unsigned 16-bit features in fields 2 to 15, 18-bit leaves. The registered point renders the random model of
+    seed 0, the characterization stand-in for a trained one of the same shape.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 and 125 MHz; the rendered source is the closure.
+  # A fifth of the memory-backed core's LUTs: comparisons against constants
+  # need no feature mux. The leaf tables are ROMs that synthesis placed in 50
+  # BRAM36 beside the FIFO's 3.5.
+  measured_from: 1:61cbbef11b5f545525e3b15bde527ec2ed9eade3de2638c10f941ea632a7b9e7
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4}
+      lut: 18557
+      ff: 6385
+      bram36: 53.5
+      dsp: 0
+      timing: met
+      wns_ns: 2.582
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4}
+      lut: 18557
+      ff: 6385
+      bram36: 53.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.915
+  contract_kind: wide-row-stream
+  record_words: 8
+  output_record_words: 2
+  ingest:
+    rows: 1
+    per_cycles: 1
+  parameters:
+    SLOTS:
+      # rendered for one beat; a wide lane passes its own SLOTS
+      default: 4
+      choices: [4]
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble_baked
+    memory_backed: false
+    slots: 4
+    feature_field: 2
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 6
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
+tree-ensemble-baked-d4:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble-baked-d4
+  kind: operator
+  module: dau_tree_ensemble_baked_d4
+  source: dau_tree_ensemble_baked_d4.sv
+  description: 'Tree-ensemble scorer, BAKED: the same pipeline as tree-ensemble-d4 with the model''s features, thresholds and
+    leaves rendered as constants, so each level compares against constants in one stage and a new model is a rebuild.
+    100 full trees of depth 4 over 28 unsigned 16-bit features in fields 2 to 15, 18-bit leaves. The registered point renders the random
+    model of seed 0, the characterization stand-in for a trained one of the same shape.'
+  golden: dau_core.tree_ensemble:tree_ensemble_margins
+  bench: dau_core.tests.cocotb_benches.dau_tree_ensemble_tb
+  # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Kintex at 150 and 125 MHz; the rendered source is the closure.
+  # The 3.5 BRAM36 are the output FIFO; the 16-entry leaf ROMs stay in LUTs.
+  measured_from: 1:1d7ab1ac3e9bbbdd7673e9e356c7552ad374d8a629833476312ef97b9212ceaf
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4}
+      lut: 7529
+      ff: 6784
+      bram36: 3.5
+      dsp: 0
+      timing: met
+      wns_ns: 3.624
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4}
+      lut: 7529
+      ff: 6784
+      bram36: 3.5
+      dsp: 0
+      timing: met
+      wns_ns: 4.957
+  contract_kind: wide-row-stream
+  record_words: 8
+  output_record_words: 2
+  ingest:
+    rows: 1
+    per_cycles: 1
+  parameters:
+    SLOTS:
+      # rendered for one beat; a wide lane passes its own SLOTS
+      default: 4
+      choices: [4]
+  generator:
+    _target_: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble_baked_d4
+    memory_backed: false
+    slots: 4
+    feature_field: 2
+    shape:
+      _target_: dau_core.tree_ensemble.TreeEnsembleShape
+      trees: 100
+      depth: 4
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
 
 identity-axil:
   _target_: dau_core.cores.CoreDefinition
