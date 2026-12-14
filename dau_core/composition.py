@@ -32,7 +32,7 @@ from .element_types import ElementTypeError, element_code
 from .models import CheckedModel, FrozenMapping, ReadOnly
 from .operators import STREAM_WORD_BYTES, DispatchMode
 from .registers import CONFIG_REGISTER_BASE, CONFIG_REGISTER_END
-from .registry import core, core_of_role, cores_of_role
+from .registry import core, core_of_role, cores_of_role, loaded_cores
 
 # THE SHELL INFRASTRUCTURE a composition sits in is selected by ROLE, not by
 # name (see ``CoreRole``): the DDR scan shell reads bursts and fans out to
@@ -1142,7 +1142,8 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 
 # The version of the canonical form, carried as a prefix on every spec hash.
 #
-# It moves for a change to HOW a spec is canonicalized -- and the REGISTRY'S
+# It moves for a change to HOW a spec is canonicalized or to what the hash
+# covers -- and the REGISTRY'S
 # NAMES ARE PART OF THAT. `canonical_spec_json` serializes a spec against the
 # palette that resolves it, so the palette is the text's alphabet, not one of
 # its values: drop a name from the registry and every recorded text spelling
@@ -1156,6 +1157,9 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 # text written under the old rule means what a reader of the new rule would
 # think, and the cheap side of the asymmetry is a cold cache entry.
 #
+#   13: the hash covers the HDL closure of the design's cores beside the
+#       canonical text; a version-12 hash names a design without saying
+#       which RTL it was built from (2026-12-13)
 #   12: the front unpack holds built-in layouts and binds cfg_layout, which
 #       is a register on a reconfigurable design; a version-11 text of a
 #       packed design names hardware without either (2026-12-12)
@@ -1169,7 +1173,7 @@ def estimated_resources(spec: ScanCompositionSpec, *, part: str, clock_ns: float
 #      can name a core this registry cannot resolve (2026-08-24)
 #   6: handle_table_capacity joined the canonical form (a table is hardware,
 #      so it is design identity, 2026-08-14)
-SPEC_CANONICAL_VERSION = "12"
+SPEC_CANONICAL_VERSION = "13"
 
 
 def canonical_spec_json(spec: ScanCompositionSpec) -> str:
@@ -1185,13 +1189,31 @@ def canonical_spec_json(spec: ScanCompositionSpec) -> str:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
 
+def design_hdl_closure(spec: ScanCompositionSpec) -> tuple[tuple[str, str], ...]:
+    """Every HDL source the design's cores read, with its sha256: the union
+    of :meth:`CoreDefinition.hdl_closure` over
+    :meth:`ScanCompositionSpec.core_names`, sorted by source."""
+    resolve = loaded_cores().get
+    entries: dict[str, str] = {}
+    for name in spec.core_names():
+        entries.update(core(name).hdl_closure(resolve))
+    return tuple(sorted(entries.items()))
+
+
 def spec_hash(spec: ScanCompositionSpec) -> str:
     """The content hash of a composition spec: sha256 over the canonical
-    form, prefixed with the canonical-form version so a deliberate change
-    to the canonicalization is distinguishable from a different design.
-    This is the design-cache key: a planner-emitted design and a resident
-    built design that elaborate to the same spec share one hash."""
-    digest = hashlib.sha256(canonical_spec_json(spec).encode()).hexdigest()
+    form and the design's HDL closure (:func:`design_hdl_closure`),
+    prefixed with the canonical-form version so a deliberate change to the
+    canonicalization is distinguishable from a different design. This is
+    the design-cache key: a planner-emitted design and a resident built
+    design that elaborate to the same spec on the same RTL share one hash.
+
+    The RTL is in it because the spec alone names a design's structure, not
+    the hardware built from it. Without it, a core retimed after a build
+    left the old bitstream filed under the key the new RTL computes, so the
+    cache returned it and a flash was skipped as already done."""
+    hdl = "".join(f"{name}\0{digest}\n" for name, digest in design_hdl_closure(spec))
+    digest = hashlib.sha256(f"{canonical_spec_json(spec)}\n{hdl}".encode()).hexdigest()
     return f"{SPEC_CANONICAL_VERSION}:{digest}"
 
 
@@ -1223,9 +1245,10 @@ def build_id(spec_hash: str, platform: str) -> int:
     rather than as a design identity.
 
     KNOW WHAT THIS DOES NOT IDENTIFY. It names the design's inputs and its
-    board, not the image built from them. Two bitstreams built from the same
-    spec for the same board at different times — different RTL, generator,
-    constraints or toolchain — carry the SAME id. That is the right
+    board, not the image built from them. The spec hash covers the cores'
+    RTL, but two bitstreams built from the same spec and RTL for the same
+    board at different times — a different shell-top generator, constraints
+    or toolchain — carry the SAME id. That is the right
     granularity for "did my flash take" (the alternative resident image is a
     different design) and the wrong one for "is this the exact artifact I
     validated", which only the bitstream digest answers.

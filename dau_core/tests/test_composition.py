@@ -979,8 +979,13 @@ def test_spec_hash_pinned_fixture() -> None:
     the canonical form — field ordering, a new or changed spec field or
     default, hash construction — fails HERE, loudly, and must bump
     SPEC_CANONICAL_VERSION deliberately (defaults are included precisely so
-    a changed default changes the key instead of colliding)."""
-    from dau_core.composition import spec_hash
+    a changed default changes the key instead of colliding).
+
+    The hash also covers the cores' RTL, which moves with every HDL edit, so
+    the pin is on the canonical text's digest and the version prefix."""
+    import hashlib
+
+    from dau_core.composition import SPEC_CANONICAL_VERSION, canonical_spec_json, canonical_version, spec_hash
 
     spec = ScanCompositionSpec(
         name="pinned",
@@ -1019,7 +1024,27 @@ def test_spec_hash_pinned_fixture() -> None:
     #
     # canonical version 12: the front unpack holds built-in layouts. This
     # spec has no front, so its text is the same under a new prefix.
-    assert spec_hash(spec) == "12:c23f20a9812fc638ab391f749d559566f8338dc69e57155040c108aa3e136677"
+    #
+    # canonical version 13: the hash covers the RTL as well; the text is
+    # unchanged.
+    assert hashlib.sha256(canonical_spec_json(spec).encode()).hexdigest() == "c23f20a9812fc638ab391f749d559566f8338dc69e57155040c108aa3e136677"
+    assert canonical_version(spec_hash(spec)) == SPEC_CANONICAL_VERSION == "13"
+
+
+def test_spec_hash_moves_with_the_rtl(monkeypatch) -> None:
+    """A core's RTL edited after a build must file the rebuilt design under a
+    new key: the old bitstream otherwise answers a lookup for the new RTL,
+    and its BUILD_ID tells a flash the board already runs it."""
+    from dau_core import composition
+    from dau_core.composition import design_hdl_closure, spec_hash
+
+    spec = bar_noc_spec()
+    closure = design_hdl_closure(spec)
+    assert {name.rsplit("/", 1)[-1] for name, _ in closure} >= {core(name).source for name in spec.core_names()}
+    before = spec_hash(spec)
+    edited = ((closure[0][0], "0" * 64), *closure[1:])
+    monkeypatch.setattr(composition, "design_hdl_closure", lambda _: edited)
+    assert spec_hash(spec) != before
 
 
 def test_spec_from_canonical_revalidates() -> None:
