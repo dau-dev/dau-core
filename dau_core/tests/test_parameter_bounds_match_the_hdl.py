@@ -72,6 +72,13 @@ def _parameterized_cores() -> list[tuple[str, CoreDefinition]]:
     return [(name, definition) for name, definition in loaded_cores().items() if getattr(definition, "parameters", None)]
 
 
+def _source(definition: CoreDefinition) -> str:
+    """The core's SystemVerilog: its file, or what its generator renders."""
+    if definition.generator is not None:
+        return definition.generator.render().text
+    return (_HDL_DIR / definition.source).read_text(encoding="utf-8")
+
+
 def _magnitude(parameter, value: int) -> int:
     """What the core's guard is a bound ON.
 
@@ -89,7 +96,7 @@ def _magnitude(parameter, value: int) -> int:
 def test_declared_bounds_match_the_cores_elaboration_guard() -> None:
     checked: list[str] = []
     for name, definition in _parameterized_cores():
-        source = (_HDL_DIR / definition.source).read_text(encoding="utf-8")
+        source = _source(definition)
         ranges, choices = _guard_bounds(source)
 
         for parameter_name, parameter in definition.parameters.items():

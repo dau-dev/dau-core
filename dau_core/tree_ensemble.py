@@ -113,6 +113,25 @@ class TreeEnsembleModel(CheckedModel):
             leaf=tuple(tuple(rng.randint(low, high) for _ in range(shape.leaves)) for _ in range(shape.trees)),
         )
 
+    def padded(self, shape: TreeEnsembleShape) -> TreeEnsembleModel:
+        """This model at a shape at least as large in every dimension, with the
+        same margin on every row: deeper levels compare feature 0 against 0 and
+        repeat each leaf below it, and extra trees have zero leaves."""
+        s = self.shape
+        smaller = [name for name in TreeEnsembleShape.model_fields if getattr(shape, name) < getattr(s, name)]
+        if smaller:
+            raise ValueError(f"a {s} model does not pad to {shape}: {', '.join(smaller)} would shrink")
+        repeat = 1 << (shape.depth - s.depth)
+        extra_nodes = (0,) * (shape.nodes - s.nodes)
+        empty = (0,) * shape.nodes
+        spare = shape.trees - s.trees
+        return TreeEnsembleModel(
+            shape=shape,
+            feature=tuple(tree + extra_nodes for tree in self.feature) + (empty,) * spare,
+            threshold=tuple(tree + extra_nodes for tree in self.threshold) + (empty,) * spare,
+            leaf=tuple(tuple(v for v in tree for _ in range(repeat)) for tree in self.leaf) + ((0,) * shape.leaves,) * spare,
+        )
+
     def leaf_index(self, tree: int, row: Sequence[int]) -> int:
         node = 0
         for _ in range(self.shape.depth):

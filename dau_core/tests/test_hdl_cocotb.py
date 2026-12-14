@@ -462,20 +462,21 @@ def test_fixed_point_exp_runs_real_cocotb_against_systemverilog(tmp_path: Path, 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 @pytest.mark.parametrize("memory_backed", [True, False])
 @pytest.mark.parametrize(
-    ("trees", "depth", "features", "feature_bits", "slots"),
-    [(5, 3, 6, 8, 1), (4, 2, 28, 16, 4)],
+    ("trees", "depth", "features", "feature_bits", "slots", "feature_field"),
+    [(5, 3, 6, 8, 1, 1), (4, 2, 28, 16, 4, 2)],
 )
 def test_tree_ensemble_runs_real_cocotb_against_systemverilog(
-    tmp_path: Path, monkeypatch, memory_backed: bool, trees: int, depth: int, features: int, feature_bits: int, slots: int
+    tmp_path: Path, monkeypatch, memory_backed: bool, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int
 ) -> None:
     """Small shapes of both variants against the golden: an odd tree count
-    (the adder tree's carried operand) on a 128-bit beat, and the 28
-    16-bit features of a 512-bit row."""
+    (the adder tree's carried operand) on a 128-bit beat, its features inside
+    the quad row, and the 28 16-bit features behind a key and a value that
+    fill a 512-bit row."""
     from dau_core.tree_ensemble import TreeEnsembleShape
     from dau_core.tree_ensemble_generator import TreeEnsembleCoreGenerator
 
     shape = TreeEnsembleShape(trees=trees, depth=depth, features=features, feature_bits=feature_bits, leaf_bits=10)
-    generator = TreeEnsembleCoreGenerator(shape=shape, memory_backed=memory_backed, slots=slots, seed=depth)
+    generator = TreeEnsembleCoreGenerator(shape=shape, memory_backed=memory_backed, slots=slots, feature_field=feature_field, seed=depth)
     monkeypatch.setenv("DAU_TREE_ENSEMBLE_GENERATOR", generator.model_dump_json())
     source = generator.render().write(tmp_path / "rendered")
     _run_cocotb_verilator(

@@ -33,16 +33,14 @@ def _pad(generator: TreeEnsembleCoreGenerator) -> int:
 
 
 def _random_beat(generator: TreeEnsembleCoreGenerator, rng: random.Random) -> int:
-    """Random features under random payload bits."""
-    s = generator.shape
-    feature_bits = s.features * s.feature_bits
-    payload = rng.getrandbits(generator.slots * 128 - feature_bits) if generator.slots * 128 > feature_bits else 0
-    return (payload << feature_bits) | rng.getrandbits(feature_bits)
+    """Random bits everywhere: the row's own fields, the features and any payload."""
+    return rng.getrandbits(generator.slots * 128)
 
 
 def _features(generator: TreeEnsembleCoreGenerator, beat: int) -> list[int]:
     s = generator.shape
-    return [(beat >> (s.feature_bits * f)) & ((1 << s.feature_bits) - 1) for f in range(s.features)]
+    offset = 32 * generator.feature_field
+    return [(beat >> (offset + s.feature_bits * f)) & ((1 << s.feature_bits) - 1) for f in range(s.features)]
 
 
 def _expected(generator: TreeEnsembleCoreGenerator, model: TreeEnsembleModel, beats, *, dst: int, threshold: int, filtered: bool) -> list[int]:
@@ -58,7 +56,8 @@ def _expected(generator: TreeEnsembleCoreGenerator, model: TreeEnsembleModel, be
         if filtered and margin < threshold:
             out.append(pad)
         else:
-            out.append((beat & ~(MASK32 << (32 * dst))) | ((margin & MASK32) << (32 * dst)))
+            row = beat & ((1 << 128) - 1) & ~(MASK32 << (32 * dst))
+            out.append((pad & ~((1 << 128) - 1)) | row | ((margin & MASK32) << (32 * dst)))
     return out
 
 
@@ -143,15 +142,14 @@ def _median_margin(generator: TreeEnsembleCoreGenerator, model: TreeEnsembleMode
 async def random_ensembles_match_golden_under_backpressure(dut):
     await _start(dut)
     generator = _generator()
-    fields = generator.slots * 4
     for seed in (1, 2, 3):
         rng = random.Random(seed)
         model = await _model(dut, seed)
         beats = [_random_beat(generator, rng) for _ in range(97)]
         beats[5] = beats[40] = _pad(generator)
-        await _score(dut, model, beats, dst=fields - 1, ready_pattern=(1, 0, 0))
+        await _score(dut, model, beats, dst=3, ready_pattern=(1, 0, 0))
         threshold = _median_margin(generator, model, beats)
-        output = await _score(dut, model, beats, dst=fields - 1, threshold=threshold, filtered=True, ready_pattern=(1, 1, 0))
+        output = await _score(dut, model, beats, dst=2, threshold=threshold, filtered=True, ready_pattern=(1, 1, 0))
         dropped = sum(beat == _pad(generator) for beat in output) - 2
         assert 0 < dropped < len(beats) - 2, "the threshold keeps some rows and drops others"
 
@@ -162,7 +160,6 @@ async def batches_reuse_the_core_with_their_own_config(dut):
     generator = _generator()
     rng = random.Random(7)
     model = await _model(dut, 7)
-    fields = generator.slots * 4
     batches = [
         [_random_beat(generator, rng)],
         [_pad(generator)] * 3,
@@ -171,7 +168,7 @@ async def batches_reuse_the_core_with_their_own_config(dut):
     ]
     for index, beats in enumerate(batches):
         threshold = _median_margin(generator, model, beats) if any(b != _pad(generator) for b in beats) else 0
-        await _score(dut, model, beats, dst=index % fields, threshold=threshold, filtered=bool(index % 2), ready_pattern=(1, 0))
+        await _score(dut, model, beats, dst=index % 4, threshold=threshold, filtered=bool(index % 2), ready_pattern=(1, 0))
 
 
 @cocotb.test()

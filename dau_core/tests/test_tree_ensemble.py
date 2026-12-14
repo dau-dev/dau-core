@@ -65,9 +65,22 @@ def test_a_random_model_is_a_function_of_its_seed() -> None:
     assert TreeEnsembleModel.random(SMALL, 3) != TreeEnsembleModel.random(SMALL, 4)
 
 
+def test_a_padded_model_scores_every_row_the_same() -> None:
+    model = TreeEnsembleModel.random(SMALL, 9)
+    larger = TreeEnsembleShape(trees=5, depth=4, features=6, feature_bits=8, leaf_bits=12)
+    padded = model.padded(larger)
+    assert padded.shape == larger
+    rows = [[(17 * r + 5 * f) % 16 for f in range(SMALL.features)] for r in range(64)]
+    assert tree_ensemble_margins(padded, [[*row, 255, 0, 7] for row in rows]) == tree_ensemble_margins(model, rows)
+    with pytest.raises(ValueError, match="depth would shrink"):
+        model.padded(SMALL.replace(depth=1))
+
+
 def test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models() -> None:
     with pytest.raises(ValueError, match="do not fit"):
         TreeEnsembleCoreGenerator(shape=TreeEnsembleShape(features=28, feature_bits=16), slots=2)
+    with pytest.raises(ValueError, match="from field 3 do not fit"):
+        TreeEnsembleCoreGenerator(shape=TreeEnsembleShape(features=28, feature_bits=16), slots=4, feature_field=3)
     with pytest.raises(ValueError, match="baked core of its own shape"):
         TreeEnsembleCoreGenerator(shape=SMALL, slots=1, model=_small_model())
     with pytest.raises(ValueError, match="baked core of its own shape"):
@@ -100,6 +113,8 @@ def test_the_registered_points(name: str, depth: int, memory_backed: bool) -> No
     assert isinstance(generator, TreeEnsembleCoreGenerator)
     assert generator.shape == TreeEnsembleShape(trees=100, depth=depth, features=28, feature_bits=16, leaf_bits=18)
     assert generator.memory_backed is memory_backed
+    assert generator.feature_field == 2
     assert generator.module == definition.module
     assert definition.load_image is (LoadImageKind.TREE_ENSEMBLE if memory_backed else None)
     assert definition.record_words == 2 * generator.slots
+    assert definition.output_record_words == 2
