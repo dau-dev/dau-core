@@ -5101,6 +5101,61 @@ wide-group-table-sum:
       dsp: 0
       timing: met
       wns_ns: 3.556
+    # smaller tables, measured 2026-12-14: the banks shrink, the slot logic stays
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, GROUP_BITS: 3}
+      lut: 5155
+      ff: 1682
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.22
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 3}
+      lut: 5155
+      ff: 1682
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.553
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, GROUP_BITS: 4}
+      lut: 5268
+      ff: 1685
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.184
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 4}
+      lut: 5268
+      ff: 1685
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.517
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {SLOTS: 4, GROUP_BITS: 5}
+      lut: 5401
+      ff: 1707
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.218
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 5}
+      lut: 5401
+      ff: 1707
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.551
     # eight slots, measured 2026-12-07: a bank a slot, so twice four
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
