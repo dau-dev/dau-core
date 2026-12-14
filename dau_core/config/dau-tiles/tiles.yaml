@@ -508,6 +508,25 @@ signed-volume:
       output: {name: signed, ports: [cfg_sel5]}
       params: {IN_WORDS: the feature record's words, OUT_WORDS: the time-bar row's words}
 
+lee-ready-sign:
+  _target_: dau_core.tiles.TileDefinition
+  name: lee-ready-sign
+  kind: map
+  description: A matched trade's Lee-Ready sign, +1 above the exact quote midpoint and -1 below it, and at it the sign of
+    the last nonzero price change of its key, 0 before the key's first change. The trades are staged in key and time
+    order.
+  expressions:
+    - expression: pl.when((2 * pl.col("price") - pl.col("bid") - pl.col("ask")).sign() != 0).then((2 * pl.col("price") -
+        pl.col("bid") - pl.col("ask")).sign()).otherwise(pl.when(pl.col("price").diff().sign() != 0).then(pl.col("price").diff().sign()).forward_fill().over("key").fill_null(0))
+  cores:
+    - core: market-feature
+      inputs: {price: {source: joined}, bid: {source: joined}, ask: {source: joined}, key: {source: joined}}
+      params: {SIGN_RULE: "1, the Lee-Ready rule"}
+    - core: int32-record-gather
+      inputs: {}
+      output: {name: side, ports: [cfg_sel5]}
+      params: {IN_WORDS: the feature record's words, OUT_WORDS: the time-bar row's words}
+
 time-bars:
   _target_: dau_core.tiles.TileDefinition
   name: time-bars
