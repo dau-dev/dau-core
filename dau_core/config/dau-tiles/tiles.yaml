@@ -250,6 +250,23 @@ floor-divide:
       output: {name: quotient, ports: [cfg_dst_field]}
       params: {FRACTIONAL_BITS: the denominator's scale less the numerator's}
 
+score:
+  _target_: dau_core.tiles.TileDefinition
+  name: score
+  kind: map
+  description: Scores each row with a tree ensemble trained on encoded columns. The result is the integer margin, the
+    exact sum of the leaves the row reaches, so a calibrated probability threshold is one compare on it.
+  arguments: [model]
+  expressions:
+    - expression: pl.struct(pl.col("features")).map_batches(model)
+  cores:
+    - core: tree-ensemble
+      inputs:
+        features: {source: row-features}
+        model: {source: load-image}
+      output: {name: margin, ports: [cfg_dst_field]}
+      config: {cfg_filter: 0, cfg_threshold: 0, cfg_load: load_phase}
+
 sum:
   _target_: dau_core.tiles.TileDefinition
   name: sum

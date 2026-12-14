@@ -62,7 +62,7 @@ An input arrives one way:
 | `{mask: cfg_field_mask}`                 | A config port with one bit per row field.                                                                                                                                                                                                                                                     |
 | `{ports: [...], shift: ..., width: ...}` | A column packed into a field with others: the port taking its bit offset and the parameter fixing its width, beside the field select when the core has one.                                                                                                                                   |
 | `{parameter: WINDOW}`                    | A module parameter the value fixes when the design is built.                                                                                                                                                                                                                                  |
-| `{source: row-key}`                      | No config port: `row-key`, `row-value`, `row-time`, `load-image` (streamed in the LOAD phase), `merged` (a second table the host merges into the stream), `joined` (a field the join before it placed in the row) or `predicate` (configured by whichever filter tile answers the condition). |
+| `{source: row-key}`                      | No config port: `row-key`, `row-value`, `row-time`, `load-image` (streamed in the LOAD phase), `merged` (a second table the host merges into the stream), `joined` (a field the join before it placed in the row), `row-features` (packed into the row's fields after its own columns, at the offsets the core is built for) or `predicate` (configured by whichever filter tile answers the condition). |
 
 ## Accessors
 
@@ -80,7 +80,7 @@ print(len(loaded_tiles()))
 ['row-map-alu', 'row-predicate-filter']
 {'row-map-alu': {'cfg_op': 'SUB'}, 'row-predicate-filter': {'cfg_constant0': 0, 'cfg_op0': 'LT'}}
 ('left', 'right')
-27
+28
 ```
 
 `contributed_tiles()` returns the tiles declared outside dau-core's own

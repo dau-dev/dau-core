@@ -213,6 +213,22 @@ def test_market_feature_runs_real_cocotb_against_systemverilog(tmp_path: Path) -
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize(("sign_rule", "output_words"), [(1, 9), (1, 7), (0, 9)])
+def test_market_feature_parameters_match_golden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sign_rule: int, output_words: int) -> None:
+    # the Lee-Ready sign and the appended spread products, alone and together;
+    # the default build is the test above
+    monkeypatch.setenv("DAU_MARKET_FEATURE_SIGN_RULE", str(sign_rule))
+    monkeypatch.setenv("DAU_MARKET_FEATURE_OUTPUT_WORDS", str(output_words))
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_market_feature.sv",),
+        hdl_toplevel="dau_market_feature",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_market_feature_tb",
+        tmp_path=tmp_path,
+        parameters={"SIGN_RULE": sign_rule, "OUTPUT_WORDS": output_words},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 def test_asof_feature_chain_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
     # the fused align -> derive datapath: the as-of core streams market rows
     # straight into the feature core (same 4-word record, no reformatting)
@@ -465,6 +481,34 @@ def test_fixed_point_exp_runs_real_cocotb_against_systemverilog(tmp_path: Path, 
         sources=(source,),
         hdl_toplevel=definition.module,
         test_module=f"{_COCOTB_BENCH_PREFIX}.dau_fixed_point_exp_tb",
+        tmp_path=tmp_path,
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize("memory_backed", [True, False])
+@pytest.mark.parametrize(
+    ("trees", "depth", "features", "feature_bits", "slots", "feature_field"),
+    [(5, 3, 6, 8, 1, 1), (4, 2, 28, 16, 4, 2)],
+)
+def test_tree_ensemble_runs_real_cocotb_against_systemverilog(
+    tmp_path: Path, monkeypatch, memory_backed: bool, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int
+) -> None:
+    """Small shapes of both variants against the golden: an odd tree count
+    (the adder tree's carried operand) on a 128-bit beat, its features inside
+    the quad row, and the 28 16-bit features behind a key and a value that
+    fill a 512-bit row."""
+    from dau_core.tree_ensemble import TreeEnsembleShape
+    from dau_core.tree_ensemble_generator import TreeEnsembleCoreGenerator
+
+    shape = TreeEnsembleShape(trees=trees, depth=depth, features=features, feature_bits=feature_bits, leaf_bits=10)
+    generator = TreeEnsembleCoreGenerator(shape=shape, memory_backed=memory_backed, slots=slots, feature_field=feature_field, seed=depth)
+    monkeypatch.setenv("DAU_TREE_ENSEMBLE_GENERATOR", generator.model_dump_json())
+    source = generator.render().write(tmp_path / "rendered")
+    _run_cocotb_verilator(
+        sources=(source,),
+        hdl_toplevel=generator.module,
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_tree_ensemble_tb",
         tmp_path=tmp_path,
     )
 
