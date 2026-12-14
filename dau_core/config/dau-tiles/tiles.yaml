@@ -475,3 +475,57 @@ rolling:
         window: {parameter: WINDOW}
   result: one record per full window with its count, sum and sum of squares; the host divides for the mean, variance
     and standard deviation
+
+asof-join:
+  _target_: dau_core.tiles.TileDefinition
+  name: asof-join
+  kind: join
+  description: Attaches to each row the latest row of a second table with the same key at or before its time, and drops
+    the rows that have none. The host merges the two tables into one stream in key and time order, the second table's
+    row first on a tie.
+  expressions:
+    - frame: frame.join_asof(other, on="time", by="key", strategy="backward").filter(pl.col("payload").is_not_null())
+  cores:
+    - core: asof-backward
+      inputs: {time: {source: row-time}, payload: {source: merged}}
+      config: {cfg_has_tolerance: 0, cfg_tolerance: 0}
+
+signed-volume:
+  _target_: dau_core.tiles.TileDefinition
+  name: signed-volume
+  kind: map
+  description: A matched trade's size signed by the quote rule, positive above the quote midpoint rounded down,
+    negative below it and zero at it.
+  expressions:
+    - expression: ((pl.col("price") > (pl.col("bid") + pl.col("ask")) // 2).cast(pl.Int64) - (pl.col("price") <
+        (pl.col("bid") + pl.col("ask")) // 2).cast(pl.Int64)) * pl.col("size")
+  cores:
+    - core: market-feature
+      inputs: {price: {source: joined}, bid: {source: joined}, ask: {source: joined}, size: {source: joined}}
+    - core: int32-record-gather
+      inputs: {}
+      output: {name: signed, ports: [cfg_sel5]}
+      params: {IN_WORDS: the feature record's words, OUT_WORDS: the time-bar row's words}
+
+time-bars:
+  _target_: dau_core.tiles.TileDefinition
+  name: time-bars
+  kind: grouped-aggregate
+  description: First, last, minimum, maximum and sum of up to three columns, and the row count, per key over fixed-width
+    time windows, for rows staged in key and time order.
+  arguments: [width]
+  expressions:
+    - frame: frame.group_by_dynamic("time", every=f"{width}i", group_by="key").agg(pl.col("value").first())
+    - frame: frame.group_by_dynamic("time", every=f"{width}i", group_by="key").agg(pl.col("value").last())
+    - frame: frame.group_by_dynamic("time", every=f"{width}i", group_by="key").agg(pl.col("value").min())
+    - frame: frame.group_by_dynamic("time", every=f"{width}i", group_by="key").agg(pl.col("value").max())
+    - frame: frame.group_by_dynamic("time", every=f"{width}i", group_by="key").agg(pl.col("value").sum())
+    - frame: frame.group_by_dynamic("time", every=f"{width}i", group_by="key").agg(pl.len())
+  cores:
+    - core: time-bucket-key
+      inputs: {key: {source: row-key}, width: [cfg_bucket_shift]}
+      params: {BUCKET_BITS: the bits the staged windows of a day need}
+    - core: grouped-field-aggregation
+      inputs: {value: {source: row-value}}
+  result: one eleven-word record per key and window; the host picks the statistics, recovers the key and labels each
+    window with its start. The host stages time so each window starts on a power of two.
