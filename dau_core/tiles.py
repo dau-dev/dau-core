@@ -66,6 +66,7 @@ class InputSource(Enum):
     ROW_KEY = "row-key"  # the row's key field; the core has no field select for it
     ROW_VALUE = "row-value"  # the row's value field
     LOAD_IMAGE = "load-image"  # streamed to the core in the LOAD phase, before the scan
+    ROW_FEATURES = "row-features"  # packed into the row's fields after its own columns, at offsets the core is built for
     PREDICATE = "predicate"  # configured by whichever filter tile answers the condition
     ROW_TIME = "row-time"  # the time word of a record that carries one
     MERGED = "merged"  # rows of a second table the host merges into the stream, in key and time order
