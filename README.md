@@ -70,8 +70,7 @@ sources_for("stream-aggregation")    # dependency-closed HDL paths, in order
 
 The palette has 46 operator cores (filters, maps, ordered and hash-mode
 aggregations, joins, membership, sorters, partitioners, dispatchers,
-temporal operators, top-k, fixed-point transcendentals, and the stateful
-group), 5 stream-infrastructure blocks (AXI burst reader, broadcast, record
+top-k, fixed-point transcendentals, and the stateful group), 5 stream-infrastructure blocks (AXI burst reader, broadcast, record
 writer, write mux, row unpacker), 4 shell adapters, 3 shared SV packages,
 and 1 simulation model: 59 entries in all. `loaded_cores()` returns the
 current list. If an application has already composed the registry, with or
@@ -104,10 +103,11 @@ filter_rows_by_predicate(rows, config)   # -> [(2, 25, 0, 0), (3, 11, 0, 0)]
 streaming_top_k(rows, k=2)               # ORDER BY key DESC LIMIT 2, ties by arrival
 ```
 
-`dau_core.temporal` covers the time-series operators (backward as-of join,
-market features, time/volume/dollar/imbalance bars, rolling moments, EWMA)
-in an exact-integer domain: divisions are deferred to the host, so goldens
-and hardware agree bit-for-bit.
+`dau_core.temporal` holds the market-feature golden. The time-series cores
+(backward as-of join, time-bucket key, rolling moments and extrema, grid
+variance) and their goldens live in
+[dau-timeseries](https://github.com/dau-dev/dau-timeseries), which composes
+them into this registry as the `dau-timeseries` group.
 
 ## Composition specs
 

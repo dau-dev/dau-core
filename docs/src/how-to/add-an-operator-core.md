@@ -11,9 +11,8 @@ the final envelope step.
 
 ## 1. Write the golden first
 
-The golden is a pure function in `dau_core/operators.py` (or
-`dau_core/temporal.py` for time-series shapes) that computes what the core
-computes. It is the definition of the core's meaning, so write it before
+The golden is a pure function in `dau_core/operators.py` that computes
+what the core computes. It is the definition of the core's meaning, so write it before
 any HDL exists and settle the semantics there.
 
 Decide these explicitly, since they are the parts prose gets wrong:

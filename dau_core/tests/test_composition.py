@@ -357,12 +357,12 @@ def test_a_type_and_its_width_are_the_same_design() -> None:
     assert spec_hash(spec("int32")) == spec_hash(spec(32))
 
 
-def test_minimum_constraint_mirrors_the_rolling_window_guard() -> None:
-    # the rolling-moment window is >= 2 (a size-1 sample variance is undefined);
-    # rejected at composition time, mirroring the core's RTL elaboration guard
-    ScanCompositionSpec(name="ok", lanes=(LaneSpec(cores=(CoreSpec(core="rolling-moments", params={"WINDOW": 2}),)),))
-    with pytest.raises(CompositionError, match="must be >= 2"):
-        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="rolling-moments", params={"WINDOW": 1}),)),))
+def test_minimum_constraint_mirrors_the_key_space_guard() -> None:
+    # the dedup bitmap is at least 64 keys (one word of bits); rejected at
+    # composition time, mirroring the core's RTL elaboration guard
+    ScanCompositionSpec(name="ok", lanes=(LaneSpec(cores=(CoreSpec(core="streaming-dedup", params={"KEY_SPACE": 64}),)),))
+    with pytest.raises(CompositionError, match="must be >= 64"):
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="streaming-dedup", params={"KEY_SPACE": 32}),)),))
 
 
 def test_a_declared_zero_minimum_admits_zero() -> None:
@@ -394,33 +394,12 @@ def test_a_declared_zero_minimum_admits_zero() -> None:
         )
 
 
-def test_maximum_constraint_mirrors_the_bucket_bits_guard() -> None:
-    # BUCKET_BITS must be in [1, 31] (a chain-stage transform, over a bar lane);
-    # the upper bound mirrors the core's RTL elaboration guard
-    bucket31 = CoreSpec(core="time-bucket-key", params={"BUCKET_BITS": 31})
-    ScanCompositionSpec(
-        name="ok",
-        lanes=(
-            LaneSpec(
-                cores=(
-                    bucket31,
-                    _BAR,
-                )
-            ),
-        ),
-    )
-    with pytest.raises(CompositionError, match="must be <= 31"):
-        ScanCompositionSpec(
-            name="bad",
-            lanes=(
-                LaneSpec(
-                    cores=(
-                        CoreSpec(core="time-bucket-key", params={"BUCKET_BITS": 32}),
-                        _BAR,
-                    )
-                ),
-            ),
-        )
+def test_maximum_constraint_mirrors_the_top_k_guard() -> None:
+    # K must be in [1, 128]; the upper bound mirrors the core's RTL
+    # elaboration guard
+    ScanCompositionSpec(name="ok", lanes=(LaneSpec(cores=(CoreSpec(core="streaming-top-k", params={"K": 128}),)),))
+    with pytest.raises(CompositionError, match="must be <= 128"):
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="streaming-top-k", params={"K": 129}),)),))
 
 
 def test_choices_and_power_of_two_constraints_mirror_the_elaboration_guards() -> None:
@@ -1421,19 +1400,12 @@ def test_wide_row_stream_cores_are_refused_in_the_partitioner_slot() -> None:
 
 
 def test_the_fused_chain_shape_is_declared_not_inferred() -> None:
-    """A terminal-shaped core mid-lane (the temporal hero's as-of join and
-    grouped aggregator) composes only when the spec DECLARES the fused
-    chain: the refusal still catches an aggregator dropped into a chain by
-    accident, while the declaration says the caller accepts that mid-stage
-    close-outs are drained and only their errors reach the lane status."""
-    lane = LaneSpec(
-        cores=(
-            CoreSpec(core="asof-backward"),
-            CoreSpec(core="time-bucket-key"),
-            CoreSpec(core="grouped-field-aggregation"),
-            CoreSpec(core="rolling-moments", params={"WINDOW": 3}),
-        )
-    )
+    """A terminal-shaped core mid-lane (a top-k feeding an aggregator)
+    composes only when the spec DECLARES the fused chain: the refusal still
+    catches an aggregator dropped into a chain by accident, while the
+    declaration says the caller accepts that mid-stage close-outs are
+    drained and only their errors reach the lane status."""
+    lane = LaneSpec(cores=(CoreSpec(core="streaming-top-k"), _BAR))
     with pytest.raises(CompositionError, match="fused_chain=True"):
         ScanCompositionSpec(name="hero", lanes=(lane,))
 
@@ -1482,15 +1454,17 @@ def test_temporal_hero_gathers_reconcile_every_stream_shape() -> None:
 
 
 def test_stream_shape_mismatch_names_both_cores_and_shapes() -> None:
-    assert stream_shape_mismatches(_temporal_hero_spec(include_feature_gather=False)) == (
-        ("lane 0: producer 'market-feature' emits 7-word records, but consumer 'time-bucket-key' expects 3-word records"),
+    gather = CoreSpec(core="int32-record-gather", params={"IN_WORDS": 7, "OUT_WORDS": 3})
+    spec = ScanCompositionSpec(name="mismatch", lanes=(LaneSpec(cores=(gather, CoreSpec(core="grouped-field-aggregation"))),))
+    assert stream_shape_mismatches(spec) == (
+        ("lane 0: producer 'int32-record-gather' emits 3-word records, but consumer 'grouped-field-aggregation' expects 2-word records"),
     )
 
 
 def test_stream_shape_mismatches_include_front_feed_and_partitioner() -> None:
     spec = ScanCompositionSpec(
         name="front-mismatch",
-        lanes=(LaneSpec(cores=(CoreSpec(core="asof-backward"),)),),
+        lanes=(LaneSpec(cores=(CoreSpec(core="grouped-field-aggregation", params={"SUM_FIELDS": 1}),)),),
         front_unpack=CoreSpec(core="row-unpack"),
         partitioner=CoreSpec(core="key-mask-dispatcher", params={"RECORD_WORDS": 3}),
     )

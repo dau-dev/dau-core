@@ -8,9 +8,9 @@ and it is detection-only, so a 152-bit beat wired into a one-word consumer
 would have dropped 11 of the 19 characters with nothing raised.
 
 The guard is deliberately narrow. `output_record_words` counts words in a
-logical RECORD, not bits in a beat, and 35 of the 36 literal-width cores
-declare MORE words than one beat holds -- `rolling-moments` declares 3
-on a 64-bit port and streams them as three consecutive beats. That is the
+logical RECORD, not bits in a beat, and many of the literal-width cores
+declare MORE words than one beat holds -- `grouped-field-aggregation`
+declares 11 on a 64-bit port and streams them as eleven consecutive beats. That is the
 convention and it is fine. The only thing that is never fine is a record
 declared too small to hold a single beat of itself, which is unsatisfiable
 under any beat count.
@@ -77,7 +77,7 @@ def test_a_record_is_wide_enough_for_one_beat_of_itself(name: str, bits: int, wo
 def test_the_guard_actually_inspects_the_rtl() -> None:
     """A parse that silently matched nothing would make every case above vacuous."""
     checked = list(cores_with_literal_output_ports())
-    assert len(checked) > 30, f"only {len(checked)} cores parsed; the port regex has stopped matching"
+    assert len(checked) > 25, f"only {len(checked)} cores parsed; the port regex has stopped matching"
     widths = {bits for _, bits, _ in checked}
     assert widths == {64, 152}, f"unexpected literal port widths {sorted(widths)} -- re-read the convention"
 

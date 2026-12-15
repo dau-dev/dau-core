@@ -133,29 +133,6 @@ def test_bar_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: Path) 
     )
 
 
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_asof_backward_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_asof_backward.sv",),
-        hdl_toplevel="dau_asof_backward",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_asof_backward_tb",
-        tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.parametrize("payload_words", [0, 2])
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_time_bucket_key_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, payload_words: int) -> None:
-    monkeypatch.setenv("DAU_PAYLOAD_WORDS", str(payload_words))
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_time_bucket_key.sv",),
-        hdl_toplevel="dau_time_bucket_key",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_time_bucket_key_tb",
-        tmp_path=tmp_path,
-        parameters={"PAYLOAD_WORDS": payload_words},
-    )
-
-
 @pytest.mark.parametrize(("in_words", "out_words"), [(7, 3), (11, 1), (1, 1)])
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 def test_record_gather_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, in_words: int, out_words: int) -> None:
@@ -185,22 +162,6 @@ def test_hero_datapath_runs_real_cocotb_against_systemverilog(tmp_path: Path) ->
         ),
         hdl_toplevel="dau_hero_datapath",
         test_module=f"{_COCOTB_BENCH_PREFIX}.dau_hero_datapath_tb",
-        tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_bucket_agg_chain_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
-    # the fused, fully-generic bar stage: time-bucket key -> generic aggregator,
-    # selected into OHLCV bars downstream (no finance-specific bar core)
-    _run_cocotb_verilator(
-        sources=(
-            DAU_HDL_INCLUDE_DIR / "dau_time_bucket_key.sv",
-            DAU_HDL_INCLUDE_DIR / "dau_grouped_field_aggregation.sv",
-            _SV_TB_DIR / "dau_bucket_agg_chain.sv",
-        ),
-        hdl_toplevel="dau_bucket_agg_chain",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_bucket_agg_chain_tb",
         tmp_path=tmp_path,
     )
 
@@ -244,77 +205,6 @@ def test_asof_feature_chain_runs_real_cocotb_against_systemverilog(tmp_path: Pat
         hdl_toplevel="dau_asof_feature_chain",
         test_module=f"{_COCOTB_BENCH_PREFIX}.dau_asof_feature_chain_tb",
         tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_rolling_moments_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_rolling_moments.sv",),
-        hdl_toplevel="dau_rolling_moments",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_rolling_moments_tb",
-        tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_grid_sampled_variance_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_grid_sampled_variance.sv",),
-        hdl_toplevel="dau_grid_sampled_variance",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_grid_sampled_variance_tb",
-        tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-@pytest.mark.parametrize("value_width", [32, 64])
-@pytest.mark.parametrize("find_max", [1, 0])
-def test_rolling_extremum_matches_golden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value_width: int, find_max: int) -> None:
-    """Every build of the core against the same golden.
-
-    The point of the parameter sweep is the core's claim: extremum does not
-    depend on the width it is computed in, so ONE implementation serves every
-    signed integer type. If that were wrong, a width would disagree with the
-    golden here rather than on silicon.
-    """
-    monkeypatch.setenv("DAU_EXTREMUM_VALUE_WIDTH", str(value_width))
-    monkeypatch.setenv("DAU_EXTREMUM_FIND_MAX", str(find_max))
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_rolling_extremum.sv",),
-        hdl_toplevel="dau_rolling_extremum",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_rolling_extremum_tb",
-        tmp_path=tmp_path,
-        parameters={"WINDOW": 4, "VALUE_WIDTH": value_width, "FIND_MAX": find_max},
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_rolling_extremum_window_eight(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A second window depth: the Hillis-Steele network gains a stage, and the
-    per-symbol reset has to keep working across it."""
-    monkeypatch.setenv("DAU_EXTREMUM_WINDOW", "8")
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_rolling_extremum.sv",),
-        hdl_toplevel="dau_rolling_extremum",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_rolling_extremum_tb",
-        tmp_path=tmp_path,
-        parameters={"WINDOW": 8},
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_rolling_moments_window_two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # WINDOW=2 is the minimum legal window (a size-1 sample variance is
-    # undefined); the WINDOW-agnostic bench reads the env var to size its
-    # expectations to the DUT.
-    monkeypatch.setenv("DAU_ROLLING_WINDOW", "2")
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_rolling_moments.sv",),
-        hdl_toplevel="dau_rolling_moments",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_rolling_moments_tb",
-        tmp_path=tmp_path,
-        parameters={"WINDOW": 2},
     )
 
 

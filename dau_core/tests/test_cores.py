@@ -276,9 +276,6 @@ def test_parameterized_record_words_resolve_from_defaults_and_overrides() -> Non
     bars = core("grouped-field-aggregation")
     assert (bars.effective_record_words({}), bars.effective_output_record_words({})) == (2, 11)
     assert (bars.effective_record_words({"SUM_FIELDS": 2}), bars.effective_output_record_words({"SUM_FIELDS": 2})) == (4, 13)
-    bucket = core("time-bucket-key")
-    assert (bucket.effective_record_words({}), bucket.effective_output_record_words({})) == (3, 2)
-    assert (bucket.effective_record_words({"PAYLOAD_WORDS": 2}), bucket.effective_output_record_words({"PAYLOAD_WORDS": 2})) == (5, 4)
 
     feature = core("market-feature")
     assert feature.effective_output_record_words({}) == 7
@@ -413,11 +410,16 @@ def test_the_width_named_cores_are_exactly_the_declared_ones() -> None:
 # DEPARTURES ARE NOT: a rename or a removal must bump SPEC_CANONICAL_VERSION
 # in the SAME change, so recorded texts can be refused by version rather than
 # by whatever the registry says about the first departed name a reader meets.
+#
+# A MOVE IS NOT A DEPARTURE. asof-backward, grid-sampled-variance,
+# rolling-extremum, rolling-moments and time-bucket-key left this set for
+# dau-timeseries under the same names and byte-identical HDL; a recorded text
+# spelling them resolves wherever that group is composed, as a design placing
+# them selects it.
 CANONICAL_PALETTE_VERSION = "13"
 CANONICAL_PALETTE: frozenset[str] = frozenset(
     {
         "arrow-lite-stream-aggregation",
-        "asof-backward",
         "axi-burst-reader",
         "axi-ram-sim",
         "axi-random-probe",
@@ -438,7 +440,6 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "fixed-point-ln",
         "fixed-point-ln-light",
         "fixed-point-sqrt",
-        "grid-sampled-variance",
         "grouped-aggregation",
         "grouped-field-aggregation",
         "grouped-field-sum-aggregation",
@@ -459,8 +460,6 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "range-partitioner",
         "record-batch-aggregation",
         "record-gearbox",
-        "rolling-extremum",
-        "rolling-moments",
         "row-map-alu",
         "row-predicate-filter",
         "row-unpack",
@@ -474,7 +473,6 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "streaming-merge-sorter",
         "streaming-top-k",
         "stride-distributor",
-        "time-bucket-key",
         "tree-ensemble",
         "tree-ensemble-baked",
         "tree-ensemble-baked-d4",
@@ -676,7 +674,6 @@ def test_silent_on_success_operator_set_is_pinned() -> None:
     assert silent == {
         "datetime-format",
         "fixed-point-ln-light",
-        "rolling-extremum",
         "pair-key-filter",
         "range-partitioner",
         "key-mask-dispatcher",
@@ -693,7 +690,6 @@ def test_silent_on_success_operator_set_is_pinned() -> None:
         "broadcast-hash-join",
         "row-unpack",
         "int32-record-gather",
-        "time-bucket-key",
         "wide-key-membership-filter",
         "wide-row-predicate-filter",
         "wide-row-predicate-select",
