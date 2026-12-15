@@ -48,7 +48,7 @@ class LoadImageKind(Enum):
 
     BITMAP_64 = "bitmap-64"  # KEY_SPACE/64 little-endian 64-bit words (membership bitmap)
     QUAD_ROWS = "quad-rows"  # 16-byte build rows (hash-join key + payload)
-    TREE_ENSEMBLE = "tree-ensemble"  # 32-bit node and leaf entries, per tree (dau_core.tree_ensemble)
+    TREE_ENSEMBLE = "tree-ensemble"  # 32-bit node and leaf entries, per tree (a tree-ensemble scorer's model)
 
 
 class CoreRole(Enum):
@@ -840,7 +840,7 @@ class CoreDefinition(CheckedModel):
         """Render this core's HDL, returning the written path."""
         if self.generator is None:
             raise ValueError(f"core {self.name!r} is not generated; its source is checked in at {self.source_path()}")
-        return self.generator.render().write(into if into is not None else render_root())
+        return self.generator.render().write(into if into is not None else render_root(self.source_package))
 
     def config_operator(self, port: str) -> type[Enum] | None:
         """The operator enum ``port`` takes, or None for a port that takes a

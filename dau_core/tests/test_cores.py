@@ -190,12 +190,6 @@ def test_every_selectable_operator_declares_its_ingest_rate() -> None:
         "wide-grouped-field-sum-aggregation",
         "wide-streaming-top-k",
         "record-gearbox",
-        # a free-running pipeline behind an output FIFO sized for the rows in
-        # flight; the bench measures one row per cycle at every variant
-        "tree-ensemble",
-        "tree-ensemble-d4",
-        "tree-ensemble-baked",
-        "tree-ensemble-baked-d4",
     }
     # a rate that scales with a module parameter must name a declared one
     for definition in cores_of_kind(CoreKind.OPERATOR):
@@ -475,10 +469,6 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "streaming-top-k",
         "stride-distributor",
         "time-bucket-key",
-        "tree-ensemble",
-        "tree-ensemble-baked",
-        "tree-ensemble-baked-d4",
-        "tree-ensemble-d4",
         "wide-field-sum-aggregation",
         "wide-group-table-sum",
         "wide-grouped-field-sum-aggregation",
@@ -700,10 +690,6 @@ def test_silent_on_success_operator_set_is_pinned() -> None:
         "wide-row-map-alu",
         "record-gearbox",
         "streaming-merge-sorter",
-        "tree-ensemble",
-        "tree-ensemble-d4",
-        "tree-ensemble-baked",
-        "tree-ensemble-baked-d4",
     }
     # the grouped multi-sum core emits many group records but exactly ONE
     # success close-out per batch (after the final group) — terminal-legal
