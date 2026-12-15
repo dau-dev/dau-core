@@ -50,6 +50,7 @@ Functions
    test_measured_from_matches_the_hdl.test_a_generated_core_is_digested_from_its_rendered_text
    test_measured_from_matches_the_hdl.test_a_moved_dependency_moves_every_dependent_cores_digest
    test_measured_from_matches_the_hdl.test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure
+   test_measured_from_matches_the_hdl.test_crlf_line_endings_hash_as_lf
    test_measured_from_matches_the_hdl.test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure
    test_measured_from_matches_the_hdl.test_a_stamp_without_a_measurement_is_refused
    test_measured_from_matches_the_hdl.test_the_shell_register_block_is_stamped_and_its_stamp_matches
@@ -126,6 +127,13 @@ Module Contents
    A closure that quietly dropped a file it could not find would produce a
    digest that is stable across an edit to that file -- the exact failure the
    stamp exists to prevent, dressed as a pass.
+
+
+.. py:function:: test_crlf_line_endings_hash_as_lf(tmp_path, monkeypatch) -> None
+
+   A source and its header checked out with CRLF line endings digest as
+   the LF files do, so a Windows checkout reproduces the stamps and design
+   hashes.
 
 
 .. py:function:: test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure() -> None

@@ -862,6 +862,9 @@
     <a href="#test_measured_from_matches_the_hdl.test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure">test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_measured_from_matches_the_hdl.test_crlf_line_endings_hash_as_lf">test_crlf_line_endings_hash_as_lf()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_measured_from_matches_the_hdl.test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure">test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -947,13 +950,16 @@ TOUCHED, not on the ones somebody remembers to look at.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure" title="test_measured_from_matches_the_hdl.test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure</span></code></a>(...) → None</p></td>
 <td><p>A closure that quietly dropped a file it could not find would produce a</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure" title="test_measured_from_matches_the_hdl.test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_crlf_line_endings_hash_as_lf" title="test_measured_from_matches_the_hdl.test_crlf_line_endings_hash_as_lf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_crlf_line_endings_hash_as_lf</span></code></a>(tmp_path, monkeypatch) → None</p></td>
+<td><p>A source and its header checked out with CRLF line endings digest as</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure" title="test_measured_from_matches_the_hdl.test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure</span></code></a>() → None</p></td>
 <td><p>The same rule one edge out: a package the registry cannot resolve is a</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_a_stamp_without_a_measurement_is_refused" title="test_measured_from_matches_the_hdl.test_a_stamp_without_a_measurement_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_stamp_without_a_measurement_is_refused</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_a_stamp_without_a_measurement_is_refused" title="test_measured_from_matches_the_hdl.test_a_stamp_without_a_measurement_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_stamp_without_a_measurement_is_refused</span></code></a>() → None</p></td>
 <td><p>The stamp says which RTL a measurement describes; without one it says</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_the_shell_register_block_is_stamped_and_its_stamp_matches" title="test_measured_from_matches_the_hdl.test_the_shell_register_block_is_stamped_and_its_stamp_matches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_shell_register_block_is_stamped_and_its_stamp_matches</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_measured_from_matches_the_hdl.test_the_shell_register_block_is_stamped_and_its_stamp_matches" title="test_measured_from_matches_the_hdl.test_the_shell_register_block_is_stamped_and_its_stamp_matches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_shell_register_block_is_stamped_and_its_stamp_matches</span></code></a>() → None</p></td>
 <td><p><cite>identity-registers</cite> is a combinational shell adapter measured on both</p></td>
 </tr>
 </tbody>
@@ -1043,6 +1049,14 @@ stamp on the core alone would miss.</p>
 <dd><p>A closure that quietly dropped a file it could not find would produce a
 digest that is stable across an edit to that file – the exact failure the
 stamp exists to prevent, dressed as a pass.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_measured_from_matches_the_hdl.test_crlf_line_endings_hash_as_lf">
+<span class="sig-prename descclassname"><span class="pre">test_measured_from_matches_the_hdl.</span></span><span class="sig-name descname"><span class="pre">test_crlf_line_endings_hash_as_lf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_measured_from_matches_the_hdl.test_crlf_line_endings_hash_as_lf" title="Link to this definition">¶</a></dt>
+<dd><p>A source and its header checked out with CRLF line endings digest as
+the LF files do, so a Windows checkout reproduces the stamps and design
+hashes.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1141,6 +1155,9 @@ host’s run and must match the RTL this checkout carries.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_measured_from_matches_the_hdl.test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure">test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_measured_from_matches_the_hdl.test_crlf_line_endings_hash_as_lf">test_crlf_line_endings_hash_as_lf()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_measured_from_matches_the_hdl.test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure">test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure()</a>
