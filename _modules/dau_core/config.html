@@ -1314,8 +1314,18 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    through :func:`dau_core.registry.loaded_cores` and pays for it there.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">ccflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">LazyRegistry</span><span class="p">,</span> <span class="n">ModelRegistry</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">omegaconf</span><span class="w"> </span><span class="kn">import</span> <span class="n">OmegaConf</span>
 
     <span class="n">result</span> <span class="o">=</span> <span class="n">compose_config</span><span class="p">(</span><span class="n">overrides</span><span class="p">,</span> <span class="n">config_dir</span><span class="o">=</span><span class="n">config_dir</span><span class="p">,</span> <span class="n">version_base</span><span class="o">=</span><span class="n">version_base</span><span class="p">)</span>
+    <span class="c1"># an override naming a group that is not on the search path composes to</span>
+    <span class="c1"># a plain value (`+name=cores` becomes `name: cores`), which would load</span>
+    <span class="c1"># no cores and raise nothing</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">cfg</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">OmegaConf</span><span class="o">.</span><span class="n">is_dict</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">values</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">values</span><span class="si">}</span><span class="s2"> composed to plain values, not core groups: no config group of that name is on the search path "</span>
+            <span class="s2">"(is the package that ships it installed, with lerna for its hydra.lernaplugins entry point?)"</span>
+        <span class="p">)</span>
     <span class="n">registry</span> <span class="o">=</span> <span class="n">ModelRegistry</span><span class="o">.</span><span class="n">root</span><span class="p">()</span>
     <span class="n">composed</span> <span class="o">=</span> <span class="n">LazyRegistry</span><span class="p">()</span>
     <span class="n">composed</span><span class="o">.</span><span class="n">load_config</span><span class="p">(</span><span class="n">cfg</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">cfg</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>

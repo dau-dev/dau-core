@@ -847,6 +847,9 @@
     <a href="#test_vendor_group_composition.test_selecting_an_option_that_is_not_there_is_hydras_error">test_selecting_an_option_that_is_not_there_is_hydras_error()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_vendor_group_composition.test_selecting_a_group_that_is_not_on_the_search_path_is_refused">test_selecting_a_group_that_is_not_on_the_search_path_is_refused()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_vendor_group_composition.test_a_second_option_cannot_join_the_dau_core_group">test_a_second_option_cannot_join_the_dau_core_group()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -906,13 +909,16 @@ its cores composed at <code class="docutils literal notranslate"><span class="pr
 <tr class="row-even"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_selecting_an_option_that_is_not_there_is_hydras_error" title="test_vendor_group_composition.test_selecting_an_option_that_is_not_there_is_hydras_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_selecting_an_option_that_is_not_there_is_hydras_error</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_a_second_option_cannot_join_the_dau_core_group" title="test_vendor_group_composition.test_a_second_option_cannot_join_the_dau_core_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_second_option_cannot_join_the_dau_core_group</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_selecting_a_group_that_is_not_on_the_search_path_is_refused" title="test_vendor_group_composition.test_selecting_a_group_that_is_not_on_the_search_path_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_selecting_a_group_that_is_not_on_the_search_path_is_refused</span></code></a>(...) → None</p></td>
+<td><p>Without the group, hydra composes <code class="docutils literal notranslate"><span class="pre">+name=cores</span></code> to the string</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_a_second_option_cannot_join_the_dau_core_group" title="test_vendor_group_composition.test_a_second_option_cannot_join_the_dau_core_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_second_option_cannot_join_the_dau_core_group</span></code></a>(...) → None</p></td>
 <td><p>Why another package needs a group of its own.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_a_selected_groups_cores_reach_the_registry_with_their_group" title="test_vendor_group_composition.test_a_selected_groups_cores_reach_the_registry_with_their_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_selected_groups_cores_reach_the_registry_with_their_group</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_a_selected_groups_cores_reach_the_registry_with_their_group" title="test_vendor_group_composition.test_a_selected_groups_cores_reach_the_registry_with_their_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_selected_groups_cores_reach_the_registry_with_their_group</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_a_group_the_application_composed_is_kept" title="test_vendor_group_composition.test_a_group_the_application_composed_is_kept"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_group_the_application_composed_is_kept</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_vendor_group_composition.test_a_group_the_application_composed_is_kept" title="test_vendor_group_composition.test_a_group_the_application_composed_is_kept"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_group_the_application_composed_is_kept</span></code></a>(...) → None</p></td>
 <td><p>A CLI may compose another package's group from its own search path</p></td>
 </tr>
 </tbody>
@@ -963,6 +969,13 @@ its cores composed at <code class="docutils literal notranslate"><span class="pr
 <dt class="sig sig-object py" id="test_vendor_group_composition.test_selecting_an_option_that_is_not_there_is_hydras_error">
 <span class="sig-prename descclassname"><span class="pre">test_vendor_group_composition.</span></span><span class="sig-name descname"><span class="pre">test_selecting_an_option_that_is_not_there_is_hydras_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">search_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_vendor_group_composition.test_selecting_an_option_that_is_not_there_is_hydras_error" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vendor_group_composition.test_selecting_a_group_that_is_not_on_the_search_path_is_refused">
+<span class="sig-prename descclassname"><span class="pre">test_vendor_group_composition.</span></span><span class="sig-name descname"><span class="pre">test_selecting_a_group_that_is_not_on_the_search_path_is_refused</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">search_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_vendor_group_composition.test_selecting_a_group_that_is_not_on_the_search_path_is_refused" title="Link to this definition">¶</a></dt>
+<dd><p>Without the group, hydra composes <code class="docutils literal notranslate"><span class="pre">+name=cores</span></code> to the string
+<code class="docutils literal notranslate"><span class="pre">cores</span></code>; loading that would add no cores and raise nothing.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="test_vendor_group_composition.test_a_second_option_cannot_join_the_dau_core_group">
@@ -1042,6 +1055,9 @@ afterwards must keep that group, not fail adding a second one.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_vendor_group_composition.test_selecting_an_option_that_is_not_there_is_hydras_error">test_selecting_an_option_that_is_not_there_is_hydras_error()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_vendor_group_composition.test_selecting_a_group_that_is_not_on_the_search_path_is_refused">test_selecting_a_group_that_is_not_on_the_search_path_is_refused()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_vendor_group_composition.test_a_second_option_cannot_join_the_dau_core_group">test_a_second_option_cannot_join_the_dau_core_group()</a>
