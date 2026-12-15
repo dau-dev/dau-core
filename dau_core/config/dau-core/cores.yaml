@@ -377,6 +377,15 @@ grouped-field-aggregation:
       timing: met
       wns_ns: 3.846
     - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 3}
+      lut: 1200
+      ff: 1078
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.76
+    - part: xc7a200tfbg484-2
       clock_ns: 10.0
       params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
       lut: 804
@@ -394,6 +403,15 @@ grouped-field-aggregation:
       dsp: 0
       timing: met
       wns_ns: 5.846
+    - part: xc7a200tfbg484-2
+      clock_ns: 10.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 3}
+      lut: 1200
+      ff: 1078
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.76
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
@@ -413,6 +431,15 @@ grouped-field-aggregation:
       timing: met
       wns_ns: 3.910
     - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 3}
+      lut: 1200
+      ff: 1078
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.791
+    - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
       lut: 804
@@ -430,6 +457,15 @@ grouped-field-aggregation:
       dsp: 0
       timing: met
       wns_ns: 5.243
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 3}
+      lut: 1200
+      ff: 1078
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.124
     - part: xc7k325tffg900-2
       clock_ns: 10.0
       params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
@@ -643,6 +679,15 @@ int32-record-gather:
       timing: met
       wns_ns: 5.025
     - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {IN_WORDS: 9, OUT_WORDS: 6}
+      lut: 720
+      ff: 709
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.892
+    - part: xc7a200tfbg484-2
       clock_ns: 10.0
       params: {IN_WORDS: 9, OUT_WORDS: 5}
       lut: 773
@@ -651,6 +696,15 @@ int32-record-gather:
       dsp: 0
       timing: met
       wns_ns: 7.025
+    - part: xc7a200tfbg484-2
+      clock_ns: 10.0
+      params: {IN_WORDS: 9, OUT_WORDS: 6}
+      lut: 720
+      ff: 709
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.892
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {IN_WORDS: 9, OUT_WORDS: 5}
@@ -661,6 +715,15 @@ int32-record-gather:
       timing: met
       wns_ns: 4.527
     - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {IN_WORDS: 9, OUT_WORDS: 6}
+      lut: 720
+      ff: 709
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.423
+    - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {IN_WORDS: 9, OUT_WORDS: 5}
       lut: 773
@@ -669,6 +732,15 @@ int32-record-gather:
       dsp: 0
       timing: met
       wns_ns: 5.860
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {IN_WORDS: 9, OUT_WORDS: 6}
+      lut: 720
+      ff: 709
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.756
   contract_kind: row-stream
   record_words_param: IN_WORDS
   output_record_words_param: OUT_WORDS
