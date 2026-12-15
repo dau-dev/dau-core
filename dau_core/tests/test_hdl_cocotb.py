@@ -148,67 +148,6 @@ def test_record_gather_runs_real_cocotb_against_systemverilog(tmp_path: Path, mo
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_hero_datapath_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
-    # the full fused temporal datapath: as-of -> feature -> bucket -> generic
-    # aggregator -> rolling-moments, golden-equal end to end
-    _run_cocotb_verilator(
-        sources=(
-            DAU_HDL_INCLUDE_DIR / "dau_asof_backward.sv",
-            DAU_HDL_INCLUDE_DIR / "dau_market_feature.sv",
-            DAU_HDL_INCLUDE_DIR / "dau_time_bucket_key.sv",
-            DAU_HDL_INCLUDE_DIR / "dau_grouped_field_aggregation.sv",
-            DAU_HDL_INCLUDE_DIR / "dau_rolling_moments.sv",
-            _SV_TB_DIR / "dau_hero_datapath.sv",
-        ),
-        hdl_toplevel="dau_hero_datapath",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_hero_datapath_tb",
-        tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_market_feature_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_market_feature.sv",),
-        hdl_toplevel="dau_market_feature",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_market_feature_tb",
-        tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-@pytest.mark.parametrize(("sign_rule", "output_words"), [(1, 9), (1, 7), (0, 9)])
-def test_market_feature_parameters_match_golden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sign_rule: int, output_words: int) -> None:
-    # the Lee-Ready sign and the appended spread products, alone and together;
-    # the default build is the test above
-    monkeypatch.setenv("DAU_MARKET_FEATURE_SIGN_RULE", str(sign_rule))
-    monkeypatch.setenv("DAU_MARKET_FEATURE_OUTPUT_WORDS", str(output_words))
-    _run_cocotb_verilator(
-        sources=(DAU_HDL_INCLUDE_DIR / "dau_market_feature.sv",),
-        hdl_toplevel="dau_market_feature",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_market_feature_tb",
-        tmp_path=tmp_path,
-        parameters={"SIGN_RULE": sign_rule, "OUTPUT_WORDS": output_words},
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_asof_feature_chain_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
-    # the fused align -> derive datapath: the as-of core streams market rows
-    # straight into the feature core (same 4-word record, no reformatting)
-    _run_cocotb_verilator(
-        sources=(
-            DAU_HDL_INCLUDE_DIR / "dau_asof_backward.sv",
-            DAU_HDL_INCLUDE_DIR / "dau_market_feature.sv",
-            _SV_TB_DIR / "dau_asof_feature_chain.sv",
-        ),
-        hdl_toplevel="dau_asof_feature_chain",
-        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_asof_feature_chain_tb",
-        tmp_path=tmp_path,
-    )
-
-
-@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 def test_streaming_dedup_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
     _run_cocotb_verilator(
         sources=(DAU_HDL_INCLUDE_DIR / "dau_streaming_dedup.sv",),

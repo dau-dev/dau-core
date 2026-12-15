@@ -1421,38 +1421,6 @@ def test_the_fused_chain_shape_is_declared_not_inferred() -> None:
     assert spec_hash(a) != spec_hash(b)
 
 
-def _temporal_hero_spec(*, include_feature_gather: bool = True) -> ScanCompositionSpec:
-    stages = [
-        CoreSpec(core="asof-backward"),
-        CoreSpec(core="market-feature"),
-    ]
-    if include_feature_gather:
-        stages.append(CoreSpec(core="int32-record-gather", params={"IN_WORDS": 7, "OUT_WORDS": 3}))
-    stages.extend(
-        (
-            CoreSpec(core="time-bucket-key"),
-            CoreSpec(core="grouped-field-aggregation"),
-            CoreSpec(core="int32-record-gather", params={"IN_WORDS": 11, "OUT_WORDS": 1}),
-        )
-    )
-    return ScanCompositionSpec(
-        name="temporal-hero",
-        lanes=(
-            LaneSpec(
-                cores=(
-                    *tuple(stages),
-                    CoreSpec(core="rolling-moments"),
-                )
-            ),
-        ),
-        fused_chain=True,
-    )
-
-
-def test_temporal_hero_gathers_reconcile_every_stream_shape() -> None:
-    assert stream_shape_mismatches(_temporal_hero_spec()) == ()
-
-
 def test_stream_shape_mismatch_names_both_cores_and_shapes() -> None:
     gather = CoreSpec(core="int32-record-gather", params={"IN_WORDS": 7, "OUT_WORDS": 3})
     spec = ScanCompositionSpec(name="mismatch", lanes=(LaneSpec(cores=(gather, CoreSpec(core="grouped-field-aggregation"))),))

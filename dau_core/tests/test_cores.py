@@ -277,10 +277,6 @@ def test_parameterized_record_words_resolve_from_defaults_and_overrides() -> Non
     assert (bars.effective_record_words({}), bars.effective_output_record_words({})) == (2, 11)
     assert (bars.effective_record_words({"SUM_FIELDS": 2}), bars.effective_output_record_words({"SUM_FIELDS": 2})) == (4, 13)
 
-    feature = core("market-feature")
-    assert feature.effective_output_record_words({}) == 7
-    assert feature.effective_output_record_words({"OUTPUT_WORDS": 9}) == 9
-
     dispatcher = core("key-mask-dispatcher")
     assert dispatcher.effective_record_words({}) == 2
     assert dispatcher.effective_output_record_words({"RECORD_WORDS": 3}) == 3
@@ -413,9 +409,9 @@ def test_the_width_named_cores_are_exactly_the_declared_ones() -> None:
 #
 # A MOVE IS NOT A DEPARTURE. asof-backward, grid-sampled-variance,
 # rolling-extremum, rolling-moments and time-bucket-key left this set for
-# dau-timeseries under the same names and byte-identical HDL; a recorded text
-# spelling them resolves wherever that group is composed, as a design placing
-# them selects it.
+# dau-timeseries, and market-feature for dau-finance, under the same names and
+# byte-identical HDL; a recorded text spelling them resolves wherever that
+# group is composed, as a design placing them selects it.
 CANONICAL_PALETTE_VERSION = "13"
 CANONICAL_PALETTE: frozenset[str] = frozenset(
     {
@@ -454,7 +450,6 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "key-mask-dispatcher",
         "key-membership-filter",
         "keyed-state",
-        "market-feature",
         "normal-cdf",
         "pair-key-filter",
         "range-partitioner",

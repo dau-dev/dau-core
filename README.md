@@ -80,7 +80,7 @@ the packaged defaults.
 ## Golden models
 
 Each operator core's behavior is defined by a pure function or small model
-in `dau_core.operators` or `dau_core.temporal`. Core configurations are
+in `dau_core.operators`. Core configurations are
 frozen [pydantic](https://docs.pydantic.dev) models that mirror the core's
 config ports, and the same object drives the golden, the testbench, and
 design emission. Their mapping fields are read-only, `replace()` is a
@@ -103,9 +103,8 @@ filter_rows_by_predicate(rows, config)   # -> [(2, 25, 0, 0), (3, 11, 0, 0)]
 streaming_top_k(rows, k=2)               # ORDER BY key DESC LIMIT 2, ties by arrival
 ```
 
-`dau_core.temporal` holds the market-feature golden. The time-series cores
-(backward as-of join, time-bucket key, rolling moments and extrema, grid
-variance) and their goldens live in
+The time-series cores (backward as-of join, time-bucket key, rolling
+moments and extrema, grid variance) and their goldens live in
 [dau-timeseries](https://github.com/dau-dev/dau-timeseries), which composes
 them into this registry as the `dau-timeseries` group.
 
@@ -191,25 +190,6 @@ print(estimated_resources(spec, part="xc7k325tffg900-2", clock_ns=8.0))
 The rate model predicts rows / SLOTS / clock. At SF1 that is
 6,001,215 / 4 / 125 MHz = 12.0 ms, and the job measures 12.4 ms on
 hardware.
-
-## Workflows and typed results
-
-Multi-stage reference workflows are ccflow `CallableModel`s with typed
-`ResultBase` results, so they can be registered and composed with Hydra
-like the rest of the package. `dau_core.workflows.HeroWorkflow` runs the
-temporal pipeline (as-of align, feature map, time bars, rolling moments)
-over the goldens and records the row count at each stage and a per-stage
-materialization cost (`dau_core.hero`).
-
-```python
-from ccflow import GenericContext
-from dau_core.temporal import generate_market_stream
-from dau_core.workflows import HeroWorkflow
-
-stream = generate_market_stream(seed=7, num_symbols=3)
-result = HeroWorkflow(bar_width=64, roll_window=3)(GenericContext(value=stream))
-print(result.funnel)   # input -> matched -> bars -> rolling row counts
-```
 
 ## Wire contracts
 
