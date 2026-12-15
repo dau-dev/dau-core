@@ -12,6 +12,12 @@ model trained on the encoded columns already is); leaves are signed
 ``leaf_bits`` integers in whatever fixed point the caller chose, and the
 margin is their exact sum. A constant offset (a model's base score) belongs
 in the leaves of one tree: integer addition makes that exact.
+
+The core keeps a row whose margin is at least a signed 32-bit threshold and
+drops the rest; :data:`NO_THRESHOLD` keeps every row. A calibrated
+probability bound is one such threshold, because calibration is monotone.
+The threshold is the query's, not the model's, so it travels in the LOAD
+image beside the model and a new bound is a reload.
 """
 
 from __future__ import annotations
@@ -23,6 +29,7 @@ from .models import CheckedModel
 
 __all__ = (
     "LOAD_ENTRY_BITS",
+    "NO_THRESHOLD",
     "TreeEnsembleModel",
     "TreeEnsembleShape",
     "tree_ensemble_margins",
@@ -31,6 +38,9 @@ __all__ = (
 #: A LOAD image is a sequence of 32-bit entries: a node is
 #: ``feature << 16 | threshold``, a leaf its value in two's complement.
 LOAD_ENTRY_BITS = 32
+#: The smallest margin threshold: every margin fits 32 signed bits, so a
+#: core loaded with it keeps every row.
+NO_THRESHOLD = -(1 << (LOAD_ENTRY_BITS - 1))
 
 
 class TreeEnsembleShape(CheckedModel):
@@ -73,8 +83,9 @@ class TreeEnsembleShape(CheckedModel):
 
     @property
     def image_entries(self) -> int:
-        """Entries in a LOAD image: per tree, its nodes then its leaves."""
-        return self.trees * (self.nodes + self.leaves)
+        """Entries in a LOAD image: the threshold, then per tree its nodes
+        and its leaves."""
+        return 1 + self.trees * (self.nodes + self.leaves)
 
 
 class TreeEnsembleModel(CheckedModel):
@@ -146,12 +157,16 @@ class TreeEnsembleModel(CheckedModel):
             raise ValueError(f"a feature does not fit {self.shape.feature_bits} unsigned bits")
         return sum(self.leaf[t][self.leaf_index(t, row)] for t in range(self.shape.trees))
 
-    def image(self) -> tuple[int, ...]:
-        """The LOAD image: for each tree its nodes breadth first
-        (``feature << 16 | threshold``), then its leaves (two's complement),
-        each an unsigned 32-bit entry."""
+    def image(self, threshold: int) -> tuple[int, ...]:
+        """The LOAD image: the margin ``threshold`` below which a row is
+        dropped (two's complement, :data:`NO_THRESHOLD` to keep every row),
+        then for each tree its nodes breadth first (``feature << 16 |
+        threshold``), then its leaves (two's complement), each an unsigned
+        32-bit entry."""
+        if not NO_THRESHOLD <= threshold < -NO_THRESHOLD:
+            raise ValueError(f"a margin threshold is a signed {LOAD_ENTRY_BITS}-bit integer, got {threshold}")
         mask = (1 << LOAD_ENTRY_BITS) - 1
-        entries: list[int] = []
+        entries: list[int] = [threshold & mask]
         for t in range(self.shape.trees):
             entries.extend((f << 16) | th for f, th in zip(self.feature[t], self.threshold[t], strict=True))
             entries.extend(v & mask for v in self.leaf[t])
