@@ -128,7 +128,6 @@ Functions
    dau_core.operators.group_table_sum_rows
    dau_core.operators.filter_rows_by_membership
    dau_core.operators.count_distinct_rows
-   dau_core.operators.keyed_asof_join_rows
    dau_core.operators.broadcast_hash_join_rows
    dau_core.operators.filter_bar_rows_by_key
    dau_core.operators.range_partition_bar_rows
@@ -143,7 +142,6 @@ Functions
    dau_core.operators.sort_rows_in_runs
    dau_core.operators.merge_sorted_row_runs
    dau_core.operators.streaming_top_k
-   dau_core.operators.time_bucket_key_rows
    dau_core.operators.gather_records
    dau_core.operators.grouped_field_aggregate_rows
    dau_core.operators.bars_from_field_aggregate
@@ -1617,24 +1615,6 @@ Module Contents
    .. py:method:: select(sources: tuple[int, int, int, int, int, int]) -> tuple[int, int, int]
 
 
-.. py:function:: keyed_asof_join_rows(records: collections.abc.Iterable[tuple[int, int, int, int, int]], *, tolerance: int | None = None) -> list[tuple[int, int, int, int, int, int]]
-
-   Golden semantics for the generic keyed backward as-of join core: one
-   host-merged, ``(key, time)``-sorted stream of BUILD and PROBE records
-   (build-before-probe at equal key/time). Each record is
-   ``(rec_type, key, time, a, b)`` — ``rec_type`` bit0: 0 = build, 1 = probe;
-   ``a``/``b`` are two opaque INT32 payload fields. Because the stream is
-   key-grouped, exactly one build is live at a time: a build updates the held
-   ``(time, a, b)`` for its key (reset on key change), and a probe attaches the
-   most recent build with ``build_time <= probe_time`` (within ``tolerance`` on
-   the time axis, ``None`` = unbounded), emitting the joined row
-   ``(key, time, probe_a, probe_b, build_a, build_b)``. A probe with no live
-   build (or one older than tolerance) drops — the core emits matched joins
-   only. Workload-agnostic: the temporal-finance backward as-of (quote = build
-   ``{bid, ask}``, trade = probe ``{price, size}``) is exactly this join, and
-   :func:`dau_core.temporal.asof_backward` on sorted inputs agrees with it.
-
-
 .. py:function:: broadcast_hash_join_rows(build_rows: collections.abc.Iterable[tuple[int, int, int, int]], probe_rows: collections.abc.Iterable[tuple[int, int, int, int]], *, out_sel: BroadcastJoinConfig, key_space: int = 1024) -> list[tuple[int, int, int, int]]
 
    Golden semantics for the broadcast hash join core (the join tier's
@@ -2030,20 +2010,6 @@ Module Contents
    root tie-order is part of the core contract: a key-only min-heap could evict
    an earlier tied row and diverge from this golden. ``k`` is bounded to
    ``[1, TOP_K_MAX]``; the core reports ``BAD_K`` outside that range.
-
-
-.. py:function:: time_bucket_key_rows(rows: collections.abc.Iterable[tuple[int, ...]], *, bucket_shift: int, bucket_bits: int) -> list[tuple[int, ...]]
-
-   Golden semantics for the generic time-bucket key core: rewrite each row's
-   partition key into a composite ``(partition, time-bucket)`` group key so a
-   downstream key-grouped aggregator produces fixed-width time-windowed groups
-   per partition. Window = ``2**bucket_shift``; key =
-   ``(partition[:PART_BITS] << bucket_bits) | (time >> bucket_shift)[:bucket_bits]``
-   with ``PART_BITS = 32 - bucket_bits``. Input rows are
-   ``(partition, payload_hi, time, payload2, payload3, *payload)``; output the
-   aggregator's quad rows ``(key, payload_hi, payload2, payload3, *payload)``,
-   the trailing 64-bit payload words passed through. Workload-agnostic — any
-   time-windowed aggregation composes it before the generic aggregator.
 
 
 .. py:function:: gather_records(words: list[int], *, in_words: int, out_words: int, selectors: tuple[int, ...]) -> list[int]

@@ -26,19 +26,7 @@ Functions
    test_hdl_cocotb.test_wide_ingest_chain_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_arrow_lite_stream_aggregation_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_bar_aggregation_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_asof_backward_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_time_bucket_key_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_record_gather_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_hero_datapath_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_bucket_agg_chain_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_market_feature_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_market_feature_parameters_match_golden
-   test_hdl_cocotb.test_asof_feature_chain_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_rolling_moments_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_grid_sampled_variance_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_rolling_extremum_matches_golden
-   test_hdl_cocotb.test_rolling_extremum_window_eight
-   test_hdl_cocotb.test_rolling_moments_window_two
    test_hdl_cocotb.test_streaming_dedup_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_streaming_top_k_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_streaming_top_k_k_one
@@ -140,43 +128,7 @@ Module Contents
 
 .. py:function:: test_bar_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 
-.. py:function:: test_asof_backward_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
-
-.. py:function:: test_time_bucket_key_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, payload_words: int) -> None
-
 .. py:function:: test_record_gather_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, in_words: int, out_words: int) -> None
-
-.. py:function:: test_hero_datapath_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
-
-.. py:function:: test_bucket_agg_chain_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
-
-.. py:function:: test_market_feature_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
-
-.. py:function:: test_market_feature_parameters_match_golden(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, sign_rule: int, output_words: int) -> None
-
-.. py:function:: test_asof_feature_chain_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
-
-.. py:function:: test_rolling_moments_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
-
-.. py:function:: test_grid_sampled_variance_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
-
-.. py:function:: test_rolling_extremum_matches_golden(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, value_width: int, find_max: int) -> None
-
-   Every build of the core against the same golden.
-
-   The point of the parameter sweep is the core's claim: extremum does not
-   depend on the width it is computed in, so ONE implementation serves every
-   signed integer type. If that were wrong, a width would disagree with the
-   golden here rather than on silicon.
-
-
-.. py:function:: test_rolling_extremum_window_eight(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None
-
-   A second window depth: the Hillis-Steele network gains a stage, and the
-   per-symbol reset has to keep working across it.
-
-
-.. py:function:: test_rolling_moments_window_two(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None
 
 .. py:function:: test_streaming_dedup_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 

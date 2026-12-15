@@ -128,8 +128,6 @@ Functions
    test_operators.test_bars_are_a_selection_over_the_generic_field_aggregate
    test_operators.test_grouped_field_aggregate_per_field_stats
    test_operators.test_grouped_field_aggregate_sums_trailing_fields_as_int64
-   test_operators.test_finance_asof_is_the_generic_keyed_asof_join
-   test_operators.test_keyed_asof_join_holds_one_build_per_key
    test_operators._wrap32
    test_operators._heap_top_k
    test_operators.test_sort_rows_in_runs_sorts_each_run_and_keeps_ties_in_arrival_order
@@ -420,10 +418,6 @@ Module Contents
 .. py:function:: test_grouped_field_aggregate_per_field_stats() -> None
 
 .. py:function:: test_grouped_field_aggregate_sums_trailing_fields_as_int64() -> None
-
-.. py:function:: test_finance_asof_is_the_generic_keyed_asof_join() -> None
-
-.. py:function:: test_keyed_asof_join_holds_one_build_per_key() -> None
 
 .. py:function:: _wrap32(value: int) -> int
 

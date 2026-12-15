@@ -15,9 +15,9 @@ test_output_beat_declarations
    would have dropped 11 of the 19 characters with nothing raised.
 
    The guard is deliberately narrow. `output_record_words` counts words in a
-   logical RECORD, not bits in a beat, and 35 of the 36 literal-width cores
-   declare MORE words than one beat holds -- `rolling-moments` declares 3
-   on a 64-bit port and streams them as three consecutive beats. That is the
+   logical RECORD, not bits in a beat, and many of the literal-width cores
+   declare MORE words than one beat holds -- `grouped-field-aggregation`
+   declares 11 on a 64-bit port and streams them as eleven consecutive beats. That is the
    convention and it is fine. The only thing that is never fine is a record
    declared too small to hold a single beat of itself, which is unsatisfiable
    under any beat count.

@@ -11,8 +11,8 @@ Attributes
 
    test_branched_lanes._PART
    test_branched_lanes._CLOCK_NS
-   test_branched_lanes._VARIANCE
-   test_branched_lanes._ASOF
+   test_branched_lanes._GROUPS
+   test_branched_lanes._TOP
 
 
 Functions
@@ -20,7 +20,7 @@ Functions
 
 .. autoapisummary::
 
-   test_branched_lanes._bars
+   test_branched_lanes._mapped
    test_branched_lanes._tree
    test_branched_lanes._spec
    test_branched_lanes.test_a_linear_lane_writes_no_branches_into_its_canonical_form
@@ -46,18 +46,18 @@ Module Contents
    :value: 8.0
 
 
-.. py:data:: _VARIANCE
+.. py:data:: _GROUPS
 
-.. py:data:: _ASOF
+.. py:data:: _TOP
 
-.. py:function:: _bars(selectors: tuple[int, ...], *, in_words: int = 4) -> dau_core.composition.LaneSpec
+.. py:function:: _mapped(op: int) -> dau_core.composition.LaneSpec
 
-   A gather onto the bar row, the bucket key and the grouped terminal.
+   A map stage and the bar terminal.
 
 
 .. py:function:: _tree() -> dau_core.composition.LaneSpec
 
-   Lane input -> {variance, asof -> {bars A, bars B}}.
+   Lane input -> {groups, top-k -> {map A -> bars, map B -> bars}}.
 
 
 .. py:function:: _spec(lanes: int = 1, **fields) -> dau_core.composition.ScanCompositionSpec

@@ -8,14 +8,12 @@ This page contains auto-generated API reference documentation [#f1]_.
 
    /autoapi/dau_core/index
    /autoapi/conftest/index
-   /autoapi/test_hero/index
    /autoapi/test_docs/index
    /autoapi/test_cores/index
    /autoapi/test_readme/index
    /autoapi/test_design/index
    /autoapi/test_stream/index
    /autoapi/test_records/index
-   /autoapi/test_temporal/index
    /autoapi/test_operators/index
    /autoapi/cocotb_benches/index
    /autoapi/test_hdl_cocotb/index

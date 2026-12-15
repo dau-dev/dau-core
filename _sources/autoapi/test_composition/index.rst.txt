@@ -42,9 +42,9 @@ Functions
    test_composition.test_core_params_validate_declared_names_and_positive_values
    test_composition.test_a_design_may_pick_an_element_type_by_name
    test_composition.test_a_type_and_its_width_are_the_same_design
-   test_composition.test_minimum_constraint_mirrors_the_rolling_window_guard
+   test_composition.test_minimum_constraint_mirrors_the_key_space_guard
    test_composition.test_a_declared_zero_minimum_admits_zero
-   test_composition.test_maximum_constraint_mirrors_the_bucket_bits_guard
+   test_composition.test_maximum_constraint_mirrors_the_top_k_guard
    test_composition.test_choices_and_power_of_two_constraints_mirror_the_elaboration_guards
    test_composition.vendor_core
    test_composition.test_a_role_parameter_resolves_to_the_declared_default
@@ -79,8 +79,6 @@ Functions
    test_composition.test_the_wide_lane_shape_rules_are_enforced
    test_composition.test_wide_row_stream_cores_are_refused_in_the_partitioner_slot
    test_composition.test_the_fused_chain_shape_is_declared_not_inferred
-   test_composition._temporal_hero_spec
-   test_composition.test_temporal_hero_gathers_reconcile_every_stream_shape
    test_composition.test_stream_shape_mismatch_names_both_cores_and_shapes
    test_composition.test_stream_shape_mismatches_include_front_feed_and_partitioner
    test_composition.test_selectivity_reconciles_the_model_with_q6_silicon
@@ -192,11 +190,11 @@ Module Contents
    a design cache that missed on spelling would rebuild an identical shell.
 
 
-.. py:function:: test_minimum_constraint_mirrors_the_rolling_window_guard() -> None
+.. py:function:: test_minimum_constraint_mirrors_the_key_space_guard() -> None
 
 .. py:function:: test_a_declared_zero_minimum_admits_zero() -> None
 
-.. py:function:: test_maximum_constraint_mirrors_the_bucket_bits_guard() -> None
+.. py:function:: test_maximum_constraint_mirrors_the_top_k_guard() -> None
 
 .. py:function:: test_choices_and_power_of_two_constraints_mirror_the_elaboration_guards() -> None
 
@@ -359,16 +357,12 @@ Module Contents
 
 .. py:function:: test_the_fused_chain_shape_is_declared_not_inferred() -> None
 
-   A terminal-shaped core mid-lane (the temporal hero's as-of join and
-   grouped aggregator) composes only when the spec DECLARES the fused
-   chain: the refusal still catches an aggregator dropped into a chain by
-   accident, while the declaration says the caller accepts that mid-stage
-   close-outs are drained and only their errors reach the lane status.
+   A terminal-shaped core mid-lane (a top-k feeding an aggregator)
+   composes only when the spec DECLARES the fused chain: the refusal still
+   catches an aggregator dropped into a chain by accident, while the
+   declaration says the caller accepts that mid-stage close-outs are
+   drained and only their errors reach the lane status.
 
-
-.. py:function:: _temporal_hero_spec(*, include_feature_gather: bool = True) -> dau_core.composition.ScanCompositionSpec
-
-.. py:function:: test_temporal_hero_gathers_reconcile_every_stream_shape() -> None
 
 .. py:function:: test_stream_shape_mismatch_names_both_cores_and_shapes() -> None
 

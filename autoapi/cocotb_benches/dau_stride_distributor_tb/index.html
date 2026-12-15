@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>cocotb_benches.dau_stride_distributor_tb &#8212; dau core v0.22.0</title>
+    <title>cocotb_benches.dau_stride_distributor_tb &#8212; dau core v0.23.0</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
@@ -16,7 +16,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
-    <script src="../../../_static/documentation_options.js?v=5686f5df"></script>
+    <script src="../../../_static/documentation_options.js?v=2753bf86"></script>
     <script src="../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -27,7 +27,7 @@
     <script src="../../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="cocotb_benches.dau_time_bucket_key_tb" href="../dau_time_bucket_key_tb/index.html" />
+    <link rel="next" title="cocotb_benches.dau_wide_field_sum_aggregation_tb" href="../dau_wide_field_sum_aggregation_tb/index.html" />
     <link rel="prev" title="cocotb_benches.dau_streaming_top_k_tb" href="../dau_streaming_top_k_tb/index.html" />
     <script>
       (function () {
@@ -49,7 +49,7 @@
   <div class="fd-subnav-inner">
     <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.22.0</span>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.23.0</span>
 </a>
 
     <div class="fd-nav-actions">
@@ -64,7 +64,7 @@
 
 <aside id="fd-sidebar" aria-label="Documentation">
   <div class="fd-sidebar-header">
-    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.22.0</span>
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau core v0.23.0</span>
 </a>
       <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
     </div>
@@ -213,11 +213,6 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../../dau_core/hero/index.html">
-      <span class="fd-link-text">dau_core.hero</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
     <a class="fd-link" href="../../dau_core/ln_generator/index.html">
       <span class="fd-link-text">dau_core.ln_generator</span>
     </a>
@@ -258,18 +253,8 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../../dau_core/temporal/index.html">
-      <span class="fd-link-text">dau_core.temporal</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
     <a class="fd-link" href="../../dau_core/tiles/index.html">
       <span class="fd-link-text">dau_core.tiles</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../../dau_core/workflows/index.html">
-      <span class="fd-link-text">dau_core.workflows</span>
     </a>
   </li>
 </ul>
@@ -278,11 +263,6 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../conftest/index.html">
       <span class="fd-link-text">conftest</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../../test_hero/index.html">
-      <span class="fd-link-text">test_hero</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -316,11 +296,6 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../../test_temporal/index.html">
-      <span class="fd-link-text">test_temporal</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_operators/index.html">
       <span class="fd-link-text">test_operators</span>
     </a>
@@ -338,16 +313,6 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_arrow_lite_stream_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_arrow_lite_stream_aggregation_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_asof_backward_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_asof_backward_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_asof_feature_chain_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_asof_feature_chain_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -396,11 +361,6 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_bucket_agg_chain_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_bucket_agg_chain_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_datetime_format_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_datetime_format_tb</span>
     </a>
@@ -431,11 +391,6 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_grid_sampled_variance_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_grid_sampled_variance_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_grouped_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_grouped_aggregation_tb</span>
     </a>
@@ -453,11 +408,6 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_hash_grouped_aggregation_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_hash_grouped_aggregation_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_hero_datapath_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_hero_datapath_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -531,11 +481,6 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_market_feature_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_market_feature_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_normal_cdf_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_normal_cdf_tb</span>
     </a>
@@ -558,16 +503,6 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_record_gearbox_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_record_gearbox_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_rolling_extremum_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_rolling_extremum_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_rolling_moments_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_rolling_moments_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -648,11 +583,6 @@
   <li class="fd-tree-item">
     <a class="fd-link fd-current" href="#">
       <span class="fd-link-text">cocotb_benches.dau_stride_distributor_tb</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../dau_time_bucket_key_tb/index.html">
-      <span class="fd-link-text">cocotb_benches.dau_time_bucket_key_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1071,10 +1001,10 @@ runs); here an adversarial all-equal-key stream still spreads evenly.</p>
       <span class="fd-pagination-title">cocotb_benches.dau_streaming_top_k_tb</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="../dau_time_bucket_key_tb/index.html" title="Next: cocotb_benches.dau_time_bucket_key_tb">
+  <a class="fd-pagination-card fd-pagination-next" href="../dau_wide_field_sum_aggregation_tb/index.html" title="Next: cocotb_benches.dau_wide_field_sum_aggregation_tb">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">cocotb_benches.dau_time_bucket_key_tb</span>
+      <span class="fd-pagination-title">cocotb_benches.dau_wide_field_sum_aggregation_tb</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
