@@ -794,6 +794,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_branched_lanes/index.html">
+      <span class="fd-link-text">test_branched_lanes</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_hdl_elaboration/index.html">
       <span class="fd-link-text">test_hdl_elaboration</span>
     </a>
@@ -923,6 +928,9 @@
     <a href="#dau_core.tree_ensemble.LOAD_ENTRY_BITS">LOAD_ENTRY_BITS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.tree_ensemble.NO_THRESHOLD">NO_THRESHOLD</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tree_ensemble.TreeEnsembleShape">TreeEnsembleShape</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1025,11 +1033,19 @@ model trained on the encoded columns already is); leaves are signed
 <code class="docutils literal notranslate"><span class="pre">leaf_bits</span></code> integers in whatever fixed point the caller chose, and the
 margin is their exact sum. A constant offset (a model’s base score) belongs
 in the leaves of one tree: integer addition makes that exact.</p>
+<p>The core keeps a row whose margin is at least a signed 32-bit threshold and
+drops the rest; <a class="reference internal" href="#dau_core.tree_ensemble.NO_THRESHOLD" title="dau_core.tree_ensemble.NO_THRESHOLD"><code class="xref py py-data docutils literal notranslate"><span class="pre">NO_THRESHOLD</span></code></a> keeps every row. A calibrated
+probability bound is one such threshold, because calibration is monotone.
+The threshold is the query’s, not the model’s, so it travels in the LOAD
+image beside the model and a new bound is a reload.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.tree_ensemble.LOAD_ENTRY_BITS" title="dau_core.tree_ensemble.LOAD_ENTRY_BITS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LOAD_ENTRY_BITS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.tree_ensemble.NO_THRESHOLD" title="dau_core.tree_ensemble.NO_THRESHOLD"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NO_THRESHOLD</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1063,6 +1079,11 @@ in the leaves of one tree: integer addition makes that exact.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_core.tree_ensemble.LOAD_ENTRY_BITS">
 <span class="sig-prename descclassname"><span class="pre">dau_core.tree_ensemble.</span></span><span class="sig-name descname"><span class="pre">LOAD_ENTRY_BITS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">32</span></em><a class="headerlink" href="#dau_core.tree_ensemble.LOAD_ENTRY_BITS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_core.tree_ensemble.NO_THRESHOLD">
+<span class="sig-prename descclassname"><span class="pre">dau_core.tree_ensemble.</span></span><span class="sig-name descname"><span class="pre">NO_THRESHOLD</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">-2147483648</span></em><a class="headerlink" href="#dau_core.tree_ensemble.NO_THRESHOLD" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py class">
@@ -1126,7 +1147,8 @@ This is useful if you want to do some validation that requires the entire model 
 <dl class="py property">
 <dt class="sig sig-object py" id="dau_core.tree_ensemble.TreeEnsembleShape.image_entries">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">image_entries</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_core.tree_ensemble.TreeEnsembleShape.image_entries" title="Link to this definition">¶</a></dt>
-<dd><p>per tree, its nodes then its leaves.</p>
+<dd><p>the threshold, then per tree its nodes
+and its leaves.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Entries in a LOAD image</p>
@@ -1201,10 +1223,12 @@ repeat each leaf below it, and extra trees have zero leaves.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_core.tree_ensemble.TreeEnsembleModel.image">
-<span class="sig-name descname"><span class="pre">image</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/tree_ensemble.html#TreeEnsembleModel.image"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.tree_ensemble.TreeEnsembleModel.image" title="Link to this definition">¶</a></dt>
-<dd><p>The LOAD image: for each tree its nodes breadth first
-(<code class="docutils literal notranslate"><span class="pre">feature</span> <span class="pre">&lt;&lt;</span> <span class="pre">16</span> <span class="pre">|</span> <span class="pre">threshold</span></code>), then its leaves (two’s complement),
-each an unsigned 32-bit entry.</p>
+<span class="sig-name descname"><span class="pre">image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_core/tree_ensemble.html#TreeEnsembleModel.image"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.tree_ensemble.TreeEnsembleModel.image" title="Link to this definition">¶</a></dt>
+<dd><p>The LOAD image: the margin <code class="docutils literal notranslate"><span class="pre">threshold</span></code> below which a row is
+dropped (two’s complement, <a class="reference internal" href="#dau_core.tree_ensemble.NO_THRESHOLD" title="dau_core.tree_ensemble.NO_THRESHOLD"><code class="xref py py-data docutils literal notranslate"><span class="pre">NO_THRESHOLD</span></code></a> to keep every row),
+then for each tree its nodes breadth first (<code class="docutils literal notranslate"><span class="pre">feature</span> <span class="pre">&lt;&lt;</span> <span class="pre">16</span> <span class="pre">|</span>
+<span class="pre">threshold</span></code>), then its leaves (two’s complement), each an unsigned
+32-bit entry.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1265,6 +1289,9 @@ each an unsigned 32-bit entry.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tree_ensemble.LOAD_ENTRY_BITS">LOAD_ENTRY_BITS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.tree_ensemble.NO_THRESHOLD">NO_THRESHOLD</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tree_ensemble.TreeEnsembleShape">TreeEnsembleShape</a>

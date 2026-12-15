@@ -1198,6 +1198,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_branched_lanes/index.html">
+      <span class="fd-link-text">test_branched_lanes</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_hdl_elaboration/index.html">
       <span class="fd-link-text">test_hdl_elaboration</span>
     </a>
@@ -1344,11 +1349,12 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.composition</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreSpec</span><span class="p">,</span> <span class="n">ScanCompositionSpec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.composition</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreSpec</span><span class="p">,</span> <span class="n">LaneSpec</span><span class="p">,</span> <span class="n">ScanCompositionSpec</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.cores</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContractKind</span><span class="p">,</span> <span class="n">CoreRole</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.design</span><span class="w"> </span><span class="kn">import</span> <span class="n">DauDesign</span><span class="p">,</span> <span class="n">OperatorUnit</span><span class="p">,</span> <span class="n">UnitKind</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CheckedModel</span>
@@ -1461,36 +1467,108 @@ window.runMermaid = runMermaid;</script>
 <span class="k">class</span><span class="w"> </span><span class="nc">LaneCapability</span><span class="p">(</span><span class="n">CheckedModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One scan lane: its cores in stream order. The last is the ``sink``;</span>
 <span class="sd">    a first core with the ``lane-partition`` role is the lane's</span>
-<span class="sd">    ``partition`` filter; the cores between them are the ``chain``."""</span>
+<span class="sd">    ``partition`` filter; the cores between them are the ``chain``.</span>
 
-    <span class="n">cores</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="sd">    A lane with ``branches`` splits after its cores (the trunk), each</span>
+<span class="sd">    branch a lane of its own shape, as ``dau_core.composition.LaneSpec``</span>
+<span class="sd">    states it. Its sinks are its ``leaves``' sinks, one result window</span>
+<span class="sd">    each."""</span>
+
+    <span class="n">cores</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="n">branches</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">LaneCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+
+<div class="viewcode-block" id="LaneCapability.model_post_init">
+<a class="viewcode-back" href="../../autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.LaneCapability.model_post_init">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">model_post_init</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">model_post_init</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a lane capability needs at least one core"</span><span class="p">)</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoreCapability</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a branched lane has one sink per branch; read sinks"</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoreCapability</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
         <span class="n">first</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="k">return</span> <span class="n">first</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">first</span><span class="o">.</span><span class="n">role</span> <span class="ow">is</span> <span class="n">CoreRole</span><span class="o">.</span><span class="n">LANE_PARTITION</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">first</span> <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">role</span> <span class="ow">is</span> <span class="n">CoreRole</span><span class="o">.</span><span class="n">LANE_PARTITION</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">chain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">partition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">stages</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">partition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span>
+        <span class="k">return</span> <span class="n">stages</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span> <span class="k">else</span> <span class="n">stages</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">leaves</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">LaneCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The sink segments, depth-first: the lane itself when it does not</span>
+<span class="sd">        branch."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="p">,)</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">leaf</span> <span class="k">for</span> <span class="n">branch</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span> <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">branch</span><span class="o">.</span><span class="n">leaves</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sinks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">leaf</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">leaves</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stages</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Every core of the lane but its partition filter: the cores whose</span>
+<span class="sd">        opcodes the lane executes."""</span>
+        <span class="n">trunk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">partition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span>
+        <span class="k">return</span> <span class="p">(</span><span class="o">*</span><span class="n">trunk</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">stage</span> <span class="k">for</span> <span class="n">branch</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span> <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">branch</span><span class="o">.</span><span class="n">stages</span><span class="p">))</span>
 
 <div class="viewcode-block" id="LaneCapability.to_mapping">
 <a class="viewcode-back" href="../../autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.LaneCapability.to_mapping">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_mapping</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"cores"</span><span class="p">:</span> <span class="p">[</span><span class="n">capability</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">]}</span></div>
+        <span class="c1"># written only for a lane that branches, so a linear lane's mapping</span>
+        <span class="c1"># is the one manifests already on disk carry</span>
+        <span class="n">mapping</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cores"</span><span class="p">:</span> <span class="p">[</span><span class="n">capability</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cores</span><span class="p">]}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span><span class="p">:</span>
+            <span class="n">mapping</span><span class="p">[</span><span class="s2">"branches"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">branch</span><span class="o">.</span><span class="n">to_mapping</span><span class="p">()</span> <span class="k">for</span> <span class="n">branch</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">branches</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">mapping</span></div>
 
 
 <div class="viewcode-block" id="LaneCapability.from_mapping">
 <a class="viewcode-back" href="../../autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.LaneCapability.from_mapping">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_mapping</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">mapping</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">LaneCapability</span><span class="p">:</span>
-        <span class="n">mapping</span> <span class="o">=</span> <span class="n">_exact_keys</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">),</span> <span class="s2">"lane capability"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">cores</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">capability</span><span class="p">)</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"cores"</span><span class="p">]))</span></div>
+        <span class="n">keys</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"cores"</span><span class="p">,</span> <span class="s2">"branches"</span><span class="p">}</span> <span class="k">if</span> <span class="s2">"branches"</span> <span class="ow">in</span> <span class="n">mapping</span> <span class="k">else</span> <span class="p">{</span><span class="s2">"cores"</span><span class="p">})</span>
+        <span class="n">mapping</span> <span class="o">=</span> <span class="n">_exact_keys</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="n">keys</span><span class="p">,</span> <span class="s2">"lane capability"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+            <span class="n">cores</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">CoreCapability</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">capability</span><span class="p">)</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="n">mapping</span><span class="p">[</span><span class="s2">"cores"</span><span class="p">]),</span>
+            <span class="n">branches</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">from_mapping</span><span class="p">(</span><span class="n">branch</span><span class="p">)</span> <span class="k">for</span> <span class="n">branch</span> <span class="ow">in</span> <span class="n">mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"branches"</span><span class="p">,</span> <span class="p">())),</span>
+        <span class="p">)</span></div>
 </div>
+
+
+
+<div class="viewcode-block" id="ResultWindowCapability">
+<a class="viewcode-back" href="../../autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract.ResultWindowCapability">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResultWindowCapability</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One result window of a contract, as</span>
+<span class="sd">    ``dau_core.composition.ResultWindow`` states it: its register block</span>
+<span class="sd">    ``index``, the dispatched ``lane`` it belongs to, the ``branch`` path to</span>
+<span class="sd">    its sink (empty for a linear lane) and the sink."""</span>
+
+    <span class="n">index</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">lane</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">branch</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">sink</span><span class="p">:</span> <span class="n">CoreCapability</span></div>
+
+
+
+<div class="viewcode-block" id="_windows">
+<a class="viewcode-back" href="../../autoapi/dau_core/capability_contract/index.html#dau_core.capability_contract._windows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_windows</span><span class="p">(</span><span class="n">lane</span><span class="p">:</span> <span class="n">LaneCapability</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">CoreCapability</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">lane</span><span class="o">.</span><span class="n">branches</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">((</span><span class="n">path</span><span class="p">,</span> <span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="p">),)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">window</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">branch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lane</span><span class="o">.</span><span class="n">branches</span><span class="p">)</span> <span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="n">_windows</span><span class="p">(</span><span class="n">branch</span><span class="p">,</span> <span class="p">(</span><span class="o">*</span><span class="n">path</span><span class="p">,</span> <span class="n">index</span><span class="p">)))</span></div>
 
 
 
@@ -1526,20 +1604,36 @@ window.runMermaid = runMermaid;</script>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">lane_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The result windows: the NoC lane register blocks the shell</span>
+<span class="sd">        decodes and advertises in LANE_COUNT, one per sink. Equal to the</span>
+<span class="sd">        dispatched lanes unless a lane branches."""</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">result_windows</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dispatched_lane_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The lanes a shared dispatcher routes records over: each holds</span>
+<span class="sd">        one or more result windows (:attr:`result_windows`)."""</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lanes</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">result_windows</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ResultWindowCapability</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Every result window in register-block order: dispatched lane</span>
+<span class="sd">        major, then the lane's sinks depth-first."""</span>
+        <span class="n">windows</span> <span class="o">=</span> <span class="p">[(</span><span class="n">index</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">sink</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">lane</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lanes</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">sink</span> <span class="ow">in</span> <span class="n">_windows</span><span class="p">(</span><span class="n">lane</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">ResultWindowCapability</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">position</span><span class="p">,</span> <span class="n">lane</span><span class="o">=</span><span class="n">lane</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="n">sink</span><span class="o">=</span><span class="n">sink</span><span class="p">)</span> <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="p">(</span><span class="n">lane</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">sink</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">windows</span><span class="p">))</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">hardware_opcodes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OperationCode</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Union of the lanes' HDL opcodes (terminal cores and chain</span>
 <span class="sd">        stages), ordered by opcode value."""</span>
-        <span class="n">opcodes</span> <span class="o">=</span> <span class="p">{</span><span class="n">opcode</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="p">,</span> <span class="o">*</span><span class="n">lane</span><span class="o">.</span><span class="n">chain</span><span class="p">)</span> <span class="k">for</span> <span class="n">opcode</span> <span class="ow">in</span> <span class="n">capability</span><span class="o">.</span><span class="n">opcodes</span><span class="p">}</span>
+        <span class="n">opcodes</span> <span class="o">=</span> <span class="p">{</span><span class="n">opcode</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">stages</span> <span class="k">for</span> <span class="n">opcode</span> <span class="ow">in</span> <span class="n">capability</span><span class="o">.</span><span class="n">opcodes</span><span class="p">}</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">opcodes</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="nb">int</span><span class="p">))</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">host_opcodes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OperationCode</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Protocol-level opcodes derivable host-side (AVERAGE when a core</span>
 <span class="sd">        provides both SUM and COUNT); explicitly not hardware opcodes."""</span>
-        <span class="n">opcodes</span> <span class="o">=</span> <span class="p">{</span><span class="n">opcode</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="p">,</span> <span class="o">*</span><span class="n">lane</span><span class="o">.</span><span class="n">chain</span><span class="p">)</span> <span class="k">for</span> <span class="n">opcode</span> <span class="ow">in</span> <span class="n">capability</span><span class="o">.</span><span class="n">host_opcodes</span><span class="p">}</span>
+        <span class="n">opcodes</span> <span class="o">=</span> <span class="p">{</span><span class="n">opcode</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span> <span class="k">for</span> <span class="n">capability</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">stages</span> <span class="k">for</span> <span class="n">opcode</span> <span class="ow">in</span> <span class="n">capability</span><span class="o">.</span><span class="n">host_opcodes</span><span class="p">}</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">opcodes</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="nb">int</span><span class="p">))</span>
 
     <span class="nd">@property</span>
@@ -1552,7 +1646,7 @@ window.runMermaid = runMermaid;</script>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">sort_capacity</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-        <span class="n">capacities</span> <span class="o">=</span> <span class="p">[</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">row_capacity</span> <span class="ow">or</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span> <span class="k">if</span> <span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">unit_kind</span> <span class="o">==</span> <span class="n">UnitKind</span><span class="o">.</span><span class="n">SORT</span><span class="p">]</span>
+        <span class="n">capacities</span> <span class="o">=</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">row_capacity</span> <span class="ow">or</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span> <span class="k">for</span> <span class="n">sink</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">sinks</span> <span class="k">if</span> <span class="n">sink</span><span class="o">.</span><span class="n">unit_kind</span> <span class="o">==</span> <span class="n">UnitKind</span><span class="o">.</span><span class="n">SORT</span><span class="p">]</span>
         <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">capacities</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CapabilityContract.to_design">
@@ -1561,19 +1655,19 @@ window.runMermaid = runMermaid;</script>
 <span class="w">        </span><span class="sd">"""The operator inventory this contract advertises: identical lane</span>
 <span class="sd">        cores that contribute a design unit collapse into one counted unit."""</span>
         <span class="n">counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">CoreCapability</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">unit_kind</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">sink</span> <span class="ow">in</span> <span class="p">(</span><span class="n">sink</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">lanes</span> <span class="k">for</span> <span class="n">sink</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">sinks</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">sink</span><span class="o">.</span><span class="n">unit_kind</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="n">key</span> <span class="o">=</span> <span class="n">CoreCapability</span><span class="p">(</span>
-                <span class="n">core</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">core</span><span class="p">,</span>
-                <span class="n">module</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">module</span><span class="p">,</span>
-                <span class="n">contract_kind</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">contract_kind</span><span class="p">,</span>
-                <span class="n">count_port</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">count_port</span><span class="p">,</span>
-                <span class="n">role</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">role</span><span class="p">,</span>
-                <span class="n">opcodes</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">opcodes</span><span class="p">,</span>
-                <span class="n">input_types</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">input_types</span><span class="p">,</span>
-                <span class="n">unit_kind</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">unit_kind</span><span class="p">,</span>
-                <span class="n">row_capacity</span><span class="o">=</span><span class="n">lane</span><span class="o">.</span><span class="n">sink</span><span class="o">.</span><span class="n">row_capacity</span><span class="p">,</span>
+                <span class="n">core</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">core</span><span class="p">,</span>
+                <span class="n">module</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">module</span><span class="p">,</span>
+                <span class="n">contract_kind</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">contract_kind</span><span class="p">,</span>
+                <span class="n">count_port</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">count_port</span><span class="p">,</span>
+                <span class="n">role</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">role</span><span class="p">,</span>
+                <span class="n">opcodes</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">opcodes</span><span class="p">,</span>
+                <span class="n">input_types</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">input_types</span><span class="p">,</span>
+                <span class="n">unit_kind</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">unit_kind</span><span class="p">,</span>
+                <span class="n">row_capacity</span><span class="o">=</span><span class="n">sink</span><span class="o">.</span><span class="n">row_capacity</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">counts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
         <span class="n">unit_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OperatorUnit</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1664,9 +1758,15 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    (:func:`dau_core.composition.config_registers`) and the ``config`` each</span>
 <span class="sd">    core capability lists is what they reset to."""</span>
     <span class="n">spec</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">lane_capability</span><span class="p">(</span><span class="n">lane</span><span class="p">:</span> <span class="n">LaneSpec</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LaneCapability</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">LaneCapability</span><span class="p">(</span>
+            <span class="n">cores</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">core_capability</span><span class="p">(</span><span class="n">core_spec</span><span class="p">)</span> <span class="k">for</span> <span class="n">core_spec</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">cores</span><span class="p">),</span> <span class="n">branches</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">lane_capability</span><span class="p">,</span> <span class="n">lane</span><span class="o">.</span><span class="n">branches</span><span class="p">))</span>
+        <span class="p">)</span>
+
     <span class="k">return</span> <span class="n">CapabilityContract</span><span class="p">(</span>
         <span class="n">name</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-        <span class="n">lanes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">LaneCapability</span><span class="p">(</span><span class="n">cores</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">core_capability</span><span class="p">(</span><span class="n">core_spec</span><span class="p">)</span> <span class="k">for</span> <span class="n">core_spec</span> <span class="ow">in</span> <span class="n">lane</span><span class="o">.</span><span class="n">cores</span><span class="p">))</span> <span class="k">for</span> <span class="n">lane</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">lanes</span><span class="p">),</span>
+        <span class="n">lanes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">lane_capability</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">lanes</span><span class="p">)),</span>
         <span class="n">partitioner</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">partitioner</span><span class="p">)</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">partitioner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">reconfigurable</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">reconfigurable</span><span class="p">,</span>
         <span class="n">front_unpack</span><span class="o">=</span><span class="n">core_capability</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">front_unpack</span><span class="p">)</span> <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">front_unpack</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>

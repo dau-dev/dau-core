@@ -43,6 +43,7 @@ Classes
 
    dau_core.capability_contract.CoreCapability
    dau_core.capability_contract.LaneCapability
+   dau_core.capability_contract.ResultWindowCapability
    dau_core.capability_contract.CapabilityContract
 
 
@@ -53,6 +54,7 @@ Functions
 
    dau_core.capability_contract._exact_keys
    dau_core.capability_contract.opcode_bitmap
+   dau_core.capability_contract._windows
    dau_core.capability_contract.core_capability
    dau_core.capability_contract.capability_contract
 
@@ -179,6 +181,11 @@ Module Contents
    a first core with the ``lane-partition`` role is the lane's
    ``partition`` filter; the cores between them are the ``chain``.
 
+   A lane with ``branches`` splits after its cores (the trunk), each
+   branch a lane of its own shape, as ``dau_core.composition.LaneSpec``
+   states it. Its sinks are its ``leaves``' sinks, one result window
+   each.
+
    Create a new model by parsing and validating input data from keyword arguments.
 
    Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
@@ -189,6 +196,21 @@ Module Contents
 
    .. py:attribute:: cores
       :type:  tuple[CoreCapability, ...]
+      :value: ()
+
+
+
+   .. py:attribute:: branches
+      :type:  tuple[LaneCapability, ...]
+      :value: ()
+
+
+
+   .. py:method:: model_post_init(context) -> None
+
+      Override this method to perform additional initialization after `__init__` and `model_construct`.
+      This is useful if you want to do some validation that requires the entire model to be initialized.
+
 
 
    .. py:property:: sink
@@ -206,6 +228,31 @@ Module Contents
 
 
 
+   .. py:property:: leaves
+      :type: tuple[LaneCapability, ...]
+
+
+      the lane itself when it does not
+      branch.
+
+      :type: The sink segments, depth-first
+
+
+   .. py:property:: sinks
+      :type: tuple[CoreCapability, ...]
+
+
+
+   .. py:property:: stages
+      :type: tuple[CoreCapability, ...]
+
+
+      the cores whose
+      opcodes the lane executes.
+
+      :type: Every core of the lane but its partition filter
+
+
    .. py:method:: to_mapping() -> dict[str, Any]
 
 
@@ -213,6 +260,32 @@ Module Contents
       :classmethod:
 
 
+
+.. py:class:: ResultWindowCapability
+
+   One result window of a contract, as
+   ``dau_core.composition.ResultWindow`` states it: its register block
+   ``index``, the dispatched ``lane`` it belongs to, the ``branch`` path to
+   its sink (empty for a linear lane) and the sink.
+
+
+   .. py:attribute:: index
+      :type:  int
+
+
+   .. py:attribute:: lane
+      :type:  int
+
+
+   .. py:attribute:: branch
+      :type:  tuple[int, ...]
+
+
+   .. py:attribute:: sink
+      :type:  CoreCapability
+
+
+.. py:function:: _windows(lane: LaneCapability, path: tuple[int, ...] = ()) -> tuple[tuple[tuple[int, ...], CoreCapability], ...]
 
 .. py:class:: CapabilityContract(/, **data: Any)
 
@@ -274,6 +347,32 @@ Module Contents
    .. py:property:: lane_count
       :type: int
 
+
+      the NoC lane register blocks the shell
+      decodes and advertises in LANE_COUNT, one per sink. Equal to the
+      dispatched lanes unless a lane branches.
+
+      :type: The result windows
+
+
+   .. py:property:: dispatched_lane_count
+      :type: int
+
+
+      each holds
+      one or more result windows (:attr:`result_windows`).
+
+      :type: The lanes a shared dispatcher routes records over
+
+
+   .. py:property:: result_windows
+      :type: tuple[ResultWindowCapability, ...]
+
+
+      dispatched lane
+      major, then the lane's sinks depth-first.
+
+      :type: Every result window in register-block order
 
 
    .. py:property:: hardware_opcodes

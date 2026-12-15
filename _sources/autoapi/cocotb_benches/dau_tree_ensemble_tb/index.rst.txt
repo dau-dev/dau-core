@@ -6,7 +6,9 @@ cocotb_benches.dau_tree_ensemble_tb
 .. autoapi-nested-parse::
 
    Tree-ensemble core: every output beat equals the golden's, under backpressure,
-   across batches and, for the memory-backed core, across reloads.
+   across batches and, for the memory-backed core, across reloads. A memory-backed
+   core takes its margin threshold from the LOAD image, a baked one from
+   ``cfg_threshold``.
 
    The rendered generator arrives as JSON in ``DAU_TREE_ENSEMBLE_GENERATOR``, so
    the bench scores with the exact shape (and, for a baked core, the exact model)
@@ -38,9 +40,11 @@ Functions
    cocotb_benches.dau_tree_ensemble_tb._image_beats
    cocotb_benches.dau_tree_ensemble_tb._load
    cocotb_benches.dau_tree_ensemble_tb._model
+   cocotb_benches.dau_tree_ensemble_tb._threshold
    cocotb_benches.dau_tree_ensemble_tb._score
    cocotb_benches.dau_tree_ensemble_tb._median_margin
    cocotb_benches.dau_tree_ensemble_tb.random_ensembles_match_golden_under_backpressure
+   cocotb_benches.dau_tree_ensemble_tb.two_thresholds_on_one_model_drop_the_rows_below_each
    cocotb_benches.dau_tree_ensemble_tb.batches_reuse_the_core_with_their_own_config
    cocotb_benches.dau_tree_ensemble_tb.a_reload_between_batches_replaces_the_model
    cocotb_benches.dau_tree_ensemble_tb.an_image_of_the_wrong_length_reports_a_load_error
@@ -69,38 +73,64 @@ Module Contents
 
 .. py:function:: _features(generator: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator, beat: int) -> list[int]
 
-.. py:function:: _expected(generator: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_core.tree_ensemble.TreeEnsembleModel, beats, *, dst: int, threshold: int, filtered: bool) -> list[int]
+.. py:function:: _expected(generator: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_core.tree_ensemble.TreeEnsembleModel, beats, *, dst: int, threshold: int) -> list[int]
 
-.. py:function:: _drive_config(dut, *, load: bool = False, dst: int = 0, threshold: int = 0, filtered: bool = False) -> None
+.. py:function:: _drive_config(dut, *, load: bool = False, dst: int = 0, threshold: int = NO_THRESHOLD) -> None
+
+   The config ports; ``threshold`` reaches only a baked core, which has
+   no LOAD image to carry it.
+
 
 .. py:function:: _start(dut) -> None
    :async:
 
 
-.. py:function:: _image_beats(generator: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_core.tree_ensemble.TreeEnsembleModel) -> list[int]
+.. py:function:: _image_beats(generator: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_core.tree_ensemble.TreeEnsembleModel, threshold: int) -> list[int]
 
-.. py:function:: _load(dut, model: dau_core.tree_ensemble.TreeEnsembleModel) -> None
+.. py:function:: _load(dut, model: dau_core.tree_ensemble.TreeEnsembleModel, threshold: int) -> None
    :async:
 
 
    Stream the image and take the success close-out; nothing is forwarded.
 
 
-.. py:function:: _model(dut, seed: int) -> dau_core.tree_ensemble.TreeEnsembleModel
+.. py:function:: _model(dut, seed: int, threshold: int = NO_THRESHOLD) -> dau_core.tree_ensemble.TreeEnsembleModel
    :async:
 
 
-   The model the core scores with: loaded when memory-backed, rendered otherwise.
+   The model the core scores with: loaded with ``threshold`` when
+   memory-backed, rendered otherwise.
 
 
-.. py:function:: _score(dut, model, beats, *, dst: int, threshold: int = 0, filtered: bool = False, ready_pattern=(1, )) -> list[int]
+.. py:function:: _threshold(dut, model: dau_core.tree_ensemble.TreeEnsembleModel, threshold: int) -> None
    :async:
+
+
+   Set the margin threshold: a reload of the same model when
+   memory-backed; a baked core takes it with each batch's config.
+
+
+.. py:function:: _score(dut, model, beats, *, dst: int, threshold: int = NO_THRESHOLD, ready_pattern=(1, )) -> list[int]
+   :async:
+
+
+   Score ``beats``; ``threshold`` is the one the core holds (loaded, or
+   driven here on a baked core).
 
 
 .. py:function:: _median_margin(generator: dau_core.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_core.tree_ensemble.TreeEnsembleModel, beats) -> int
 
 .. py:function:: random_ensembles_match_golden_under_backpressure(dut)
    :async:
+
+
+.. py:function:: two_thresholds_on_one_model_drop_the_rows_below_each(dut)
+   :async:
+
+
+   The same model at two thresholds, the second reached by a reload on a
+   memory-backed core: each keeps exactly the rows at or above it, and a
+   threshold holds across batches until the next load.
 
 
 .. py:function:: batches_reuse_the_core_with_their_own_config(dut)

@@ -9,6 +9,8 @@ Attributes
 
 .. autoapisummary::
 
+   cocotb_benches.dau_grouped_field_aggregation_tb.SUM_FIELDS
+   cocotb_benches.dau_grouped_field_aggregation_tb.RECORD_WORDS
    cocotb_benches.dau_grouped_field_aggregation_tb._ROWS
 
 
@@ -17,13 +19,17 @@ Functions
 
 .. autoapisummary::
 
+   cocotb_benches.dau_grouped_field_aggregation_tb._with_sums
    cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_matches_golden
    cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_backpressure
    cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_composes_to_bars
+   cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_batches_reuse_the_core
+   cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_sums_wrap_like_int64
    cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group
    cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_key_change_on_final_row
    cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_int64_sums
    cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error
+   cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_row_torn_before_its_sums_reports_stream_error
    cocotb_benches.dau_grouped_field_aggregation_tb._start
    cocotb_benches.dau_grouped_field_aggregation_tb._run
    cocotb_benches.dau_grouped_field_aggregation_tb._field
@@ -39,6 +45,15 @@ Functions
 Module Contents
 ---------------
 
+.. py:data:: SUM_FIELDS
+
+.. py:data:: RECORD_WORDS
+
+.. py:function:: _with_sums(rows)
+
+   Each quad row followed by SUM_FIELDS 64-bit values, some past int32.
+
+
 .. py:data:: _ROWS
 
 .. py:function:: grouped_field_matches_golden(dut)
@@ -50,6 +65,14 @@ Module Contents
 
 
 .. py:function:: grouped_field_composes_to_bars(dut)
+   :async:
+
+
+.. py:function:: grouped_field_batches_reuse_the_core(dut)
+   :async:
+
+
+.. py:function:: grouped_field_sums_wrap_like_int64(dut)
    :async:
 
 
@@ -66,6 +89,10 @@ Module Contents
 
 
 .. py:function:: grouped_field_truncated_row_reports_stream_error(dut)
+   :async:
+
+
+.. py:function:: grouped_field_row_torn_before_its_sums_reports_stream_error(dut)
    :async:
 
 

@@ -1198,6 +1198,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_branched_lanes/index.html">
+      <span class="fd-link-text">test_branched_lanes</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_hdl_elaboration/index.html">
       <span class="fd-link-text">test_hdl_elaboration</span>
     </a>
@@ -1523,6 +1528,14 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_wrap_int32</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
     <span class="n">value</span> <span class="o">&amp;=</span> <span class="n">_INT32_MASK</span>
     <span class="k">return</span> <span class="n">value</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">32</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">31</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span></div>
+
+
+
+<div class="viewcode-block" id="_wrap_int64">
+<a class="viewcode-back" href="../../autoapi/dau_core/operators/index.html#dau_core.operators._wrap_int64">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_wrap_int64</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">value</span> <span class="o">&amp;=</span> <span class="n">_STREAM_WORD_MASK</span>
+    <span class="k">return</span> <span class="n">value</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">64</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">63</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span></div>
 
 
 
@@ -2819,12 +2832,15 @@ window.runMermaid = runMermaid;</script>
 <span class="k">class</span><span class="w"> </span><span class="nc">GroupedFieldAggregate</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""One closed group from the GENERIC multi-field aggregator: per-field</span>
 <span class="sd">    first/last/min/max/sum over the three data fields of a quad row, plus the</span>
-<span class="sd">    row count. A workload-agnostic superset — OHLCV bars (and other grouped</span>
-<span class="sd">    reductions) are a field/stat SELECTION over it, not a baked-in core."""</span>
+<span class="sd">    row count, and the wrapping int64 sum of each 64-bit field after the quad</span>
+<span class="sd">    row (``sums``, empty without them). A workload-agnostic superset — OHLCV</span>
+<span class="sd">    bars (and other grouped reductions) are a field/stat SELECTION over it,</span>
+<span class="sd">    not a baked-in core."""</span>
 
     <span class="n">key</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">fields</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FieldStats</span><span class="p">,</span> <span class="n">FieldStats</span><span class="p">,</span> <span class="n">FieldStats</span><span class="p">]</span>
-    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span></div>
+    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">sums</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span></div>
 
 
 
@@ -3145,23 +3161,24 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="time_bucket_key_rows">
 <a class="viewcode-back" href="../../autoapi/dau_core/operators/index.html#dau_core.operators.time_bucket_key_rows">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">time_bucket_key_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span> <span class="o">*</span><span class="p">,</span> <span class="n">bucket_shift</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bucket_bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">time_bucket_key_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]],</span> <span class="o">*</span><span class="p">,</span> <span class="n">bucket_shift</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bucket_bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Golden semantics for the generic time-bucket key core: rewrite each row's</span>
 <span class="sd">    partition key into a composite ``(partition, time-bucket)`` group key so a</span>
 <span class="sd">    downstream key-grouped aggregator produces fixed-width time-windowed groups</span>
 <span class="sd">    per partition. Window = ``2**bucket_shift``; key =</span>
 <span class="sd">    ``(partition[:PART_BITS] &lt;&lt; bucket_bits) | (time &gt;&gt; bucket_shift)[:bucket_bits]``</span>
 <span class="sd">    with ``PART_BITS = 32 - bucket_bits``. Input rows are</span>
-<span class="sd">    ``(partition, payload_hi, time, payload2, payload3)``; output the aggregator's</span>
-<span class="sd">    quad rows ``(key, payload_hi, payload2, payload3)``. Workload-agnostic — any</span>
+<span class="sd">    ``(partition, payload_hi, time, payload2, payload3, *payload)``; output the</span>
+<span class="sd">    aggregator's quad rows ``(key, payload_hi, payload2, payload3, *payload)``,</span>
+<span class="sd">    the trailing 64-bit payload words passed through. Workload-agnostic — any</span>
 <span class="sd">    time-windowed aggregation composes it before the generic aggregator."""</span>
     <span class="n">part_bits</span> <span class="o">=</span> <span class="mi">32</span> <span class="o">-</span> <span class="n">bucket_bits</span>
     <span class="n">part_mask</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">part_bits</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
     <span class="n">bucket_mask</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">bucket_bits</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
-    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">partition</span><span class="p">,</span> <span class="n">payload_hi</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">payload2</span><span class="p">,</span> <span class="n">payload3</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">partition</span><span class="p">,</span> <span class="n">payload_hi</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">payload2</span><span class="p">,</span> <span class="n">payload3</span><span class="p">,</span> <span class="o">*</span><span class="n">payload</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
         <span class="n">key</span> <span class="o">=</span> <span class="p">((</span><span class="n">partition</span> <span class="o">&amp;</span> <span class="n">part_mask</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">bucket_bits</span><span class="p">)</span> <span class="o">|</span> <span class="p">((</span><span class="n">time</span> <span class="o">&gt;&gt;</span> <span class="n">bucket_shift</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">bucket_mask</span><span class="p">)</span>
-        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">key</span><span class="p">,</span> <span class="n">payload_hi</span><span class="p">,</span> <span class="n">payload2</span><span class="p">,</span> <span class="n">payload3</span><span class="p">))</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">key</span><span class="p">,</span> <span class="n">payload_hi</span><span class="p">,</span> <span class="n">payload2</span><span class="p">,</span> <span class="n">payload3</span><span class="p">,</span> <span class="o">*</span><span class="n">payload</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
 
@@ -3206,25 +3223,35 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="grouped_field_aggregate_rows">
 <a class="viewcode-back" href="../../autoapi/dau_core/operators/index.html#dau_core.operators.grouped_field_aggregate_rows">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">grouped_field_aggregate_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">GroupedFieldAggregate</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">grouped_field_aggregate_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">GroupedFieldAggregate</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Golden semantics for the generic multi-field grouped aggregator (ordered</span>
 <span class="sd">    close-out): consecutive rows with equal keys form a group; each of the three</span>
 <span class="sd">    data fields ``(v0, v1, v2)`` gets its first/last/min/max/sum in one pass, plus</span>
-<span class="sd">    the row count. A reappearing key opens a NEW group (partials merged host-side,</span>
-<span class="sd">    the partial-group contract) — workload-agnostic; OHLCV bars are a selection</span>
-<span class="sd">    over it (see :func:`bars_from_field_aggregate`)."""</span>
+<span class="sd">    the row count, and each 64-bit field after them (a row is</span>
+<span class="sd">    ``(key, v0, v1, v2, *s)``) its sum, wrapped to int64. A reappearing key</span>
+<span class="sd">    opens a NEW group (partials merged host-side, the partial-group contract) —</span>
+<span class="sd">    workload-agnostic; OHLCV bars are a selection over it (see</span>
+<span class="sd">    :func:`bars_from_field_aggregate`)."""</span>
     <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">GroupedFieldAggregate</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">key0</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># the open group's key; meaningful only while stats is not None</span>
     <span class="n">stats</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># per field: [first, last, min, max, total]</span>
+    <span class="n">sums</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">v0</span><span class="p">,</span> <span class="n">v1</span><span class="p">,</span> <span class="n">v2</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">GroupedFieldAggregate</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">stats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="n">wrapped</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_wrap_int64</span><span class="p">(</span><span class="n">total</span><span class="p">)</span> <span class="k">for</span> <span class="n">total</span> <span class="ow">in</span> <span class="n">sums</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">GroupedFieldAggregate</span><span class="p">(</span>
+            <span class="n">key</span><span class="o">=</span><span class="n">key0</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="p">(</span><span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span> <span class="n">count</span><span class="o">=</span><span class="n">count</span><span class="p">,</span> <span class="n">sums</span><span class="o">=</span><span class="n">wrapped</span>
+        <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">v0</span><span class="p">,</span> <span class="n">v1</span><span class="p">,</span> <span class="n">v2</span><span class="p">,</span> <span class="o">*</span><span class="n">wide</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
         <span class="n">values</span> <span class="o">=</span> <span class="p">(</span><span class="n">v0</span><span class="p">,</span> <span class="n">v1</span><span class="p">,</span> <span class="n">v2</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">stats</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">key</span> <span class="o">!=</span> <span class="n">key0</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">stats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="n">GroupedFieldAggregate</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">key0</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="p">(</span><span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span> <span class="n">count</span><span class="o">=</span><span class="n">count</span><span class="p">)</span>
-                <span class="p">)</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">close</span><span class="p">())</span>
             <span class="n">stats</span> <span class="o">=</span> <span class="p">[[</span><span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>
+            <span class="n">sums</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">wide</span><span class="p">)</span>
             <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span>
             <span class="n">key0</span> <span class="o">=</span> <span class="n">key</span>
         <span class="k">else</span><span class="p">:</span>
@@ -3233,9 +3260,10 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">field</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">field</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">value</span><span class="p">)</span>
                 <span class="n">field</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">field</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">value</span><span class="p">)</span>
                 <span class="n">field</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">+=</span> <span class="n">value</span>  <span class="c1"># total</span>
+            <span class="n">sums</span> <span class="o">=</span> <span class="p">[</span><span class="n">total</span> <span class="o">+</span> <span class="n">value</span> <span class="k">for</span> <span class="n">total</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span> <span class="n">wide</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
             <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="n">stats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">GroupedFieldAggregate</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">key0</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="p">(</span><span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">FieldStats</span><span class="p">(</span><span class="o">*</span><span class="n">stats</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span> <span class="n">count</span><span class="o">=</span><span class="n">count</span><span class="p">))</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">close</span><span class="p">())</span>
     <span class="k">return</span> <span class="n">results</span></div>
 
 

@@ -10,6 +10,7 @@ Attributes
 .. autoapisummary::
 
    cocotb_benches.dau_time_bucket_key_tb.BUCKET_BITS
+   cocotb_benches.dau_time_bucket_key_tb.PAYLOAD_WORDS
    cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT
    cocotb_benches.dau_time_bucket_key_tb._ROWS
 
@@ -19,9 +20,11 @@ Functions
 
 .. autoapisummary::
 
+   cocotb_benches.dau_time_bucket_key_tb._with_payload
    cocotb_benches.dau_time_bucket_key_tb.sustained_ingest_meets_registry_floor
    cocotb_benches.dau_time_bucket_key_tb.bucket_key_matches_golden
    cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure
+   cocotb_benches.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core
    cocotb_benches.dau_time_bucket_key_tb.bucket_key_partition_and_bucket_pack_disjointly
    cocotb_benches.dau_time_bucket_key_tb.bucket_key_single_row
    cocotb_benches.dau_time_bucket_key_tb.bucket_key_truncated_row_reports_stream_error
@@ -32,6 +35,7 @@ Functions
    cocotb_benches.dau_time_bucket_key_tb._send_rows
    cocotb_benches.dau_time_bucket_key_tb._collect_output
    cocotb_benches.dau_time_bucket_key_tb._s32
+   cocotb_benches.dau_time_bucket_key_tb._s64
 
 
 Module Contents
@@ -39,8 +43,15 @@ Module Contents
 
 .. py:data:: BUCKET_BITS
 
+.. py:data:: PAYLOAD_WORDS
+
 .. py:data:: BUCKET_SHIFT
    :value: 3
+
+
+.. py:function:: _with_payload(rows)
+
+   Each row followed by PAYLOAD_WORDS 64-bit words, some negative.
 
 
 .. py:data:: _ROWS
@@ -54,6 +65,10 @@ Module Contents
 
 
 .. py:function:: bucket_key_backpressure(dut)
+   :async:
+
+
+.. py:function:: bucket_key_batches_reuse_the_core(dut)
    :async:
 
 
@@ -83,8 +98,12 @@ Module Contents
 
 .. py:function:: _decode(words)
 
-.. py:function:: _send_rows(dut, rows) -> None
+.. py:function:: _send_rows(dut, rows, *, until: int | None = None) -> None
    :async:
+
+
+   Send the rows' words, or only the first ``until`` of them without the
+   last flag (the core stops reading at an error).
 
 
 .. py:function:: _collect_output(dut, ready_pattern)
@@ -92,4 +111,6 @@ Module Contents
 
 
 .. py:function:: _s32(value: int) -> int
+
+.. py:function:: _s64(value: int) -> int
 

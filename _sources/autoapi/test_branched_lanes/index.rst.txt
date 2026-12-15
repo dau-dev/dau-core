@@ -1,0 +1,84 @@
+test_branched_lanes
+===================
+
+.. py:module:: test_branched_lanes
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_branched_lanes._PART
+   test_branched_lanes._CLOCK_NS
+   test_branched_lanes._VARIANCE
+   test_branched_lanes._ASOF
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_branched_lanes._bars
+   test_branched_lanes._tree
+   test_branched_lanes._spec
+   test_branched_lanes.test_a_linear_lane_writes_no_branches_into_its_canonical_form
+   test_branched_lanes.test_a_branched_spec_round_trips_and_hashes_its_tree
+   test_branched_lanes.test_result_windows_are_lane_major_then_depth_first
+   test_branched_lanes.test_lane_views_of_a_tree
+   test_branched_lanes.test_a_split_places_the_stream_broadcast_even_behind_a_dispatcher
+   test_branched_lanes.test_pricing_counts_every_branch_a_writer_per_sink_and_a_broadcast_per_split
+   test_branched_lanes.test_a_branched_lane_runs_at_its_slowest_core
+   test_branched_lanes.test_record_widths_are_checked_into_every_branch
+   test_branched_lanes.test_tree_shapes_the_shell_cannot_place_are_refused
+   test_branched_lanes.test_the_contract_advertises_windows_per_dispatched_lane
+
+
+Module Contents
+---------------
+
+.. py:data:: _PART
+   :value: 'xc7k325tffg900-2'
+
+
+.. py:data:: _CLOCK_NS
+   :value: 8.0
+
+
+.. py:data:: _VARIANCE
+
+.. py:data:: _ASOF
+
+.. py:function:: _bars(selectors: tuple[int, ...], *, in_words: int = 4) -> dau_core.composition.LaneSpec
+
+   A gather onto the bar row, the bucket key and the grouped terminal.
+
+
+.. py:function:: _tree() -> dau_core.composition.LaneSpec
+
+   Lane input -> {variance, asof -> {bars A, bars B}}.
+
+
+.. py:function:: _spec(lanes: int = 1, **fields) -> dau_core.composition.ScanCompositionSpec
+
+.. py:function:: test_a_linear_lane_writes_no_branches_into_its_canonical_form() -> None
+
+.. py:function:: test_a_branched_spec_round_trips_and_hashes_its_tree() -> None
+
+.. py:function:: test_result_windows_are_lane_major_then_depth_first() -> None
+
+.. py:function:: test_lane_views_of_a_tree() -> None
+
+.. py:function:: test_a_split_places_the_stream_broadcast_even_behind_a_dispatcher() -> None
+
+.. py:function:: test_pricing_counts_every_branch_a_writer_per_sink_and_a_broadcast_per_split() -> None
+
+.. py:function:: test_a_branched_lane_runs_at_its_slowest_core() -> None
+
+.. py:function:: test_record_widths_are_checked_into_every_branch() -> None
+
+.. py:function:: test_tree_shapes_the_shell_cannot_place_are_refused() -> None
+
+.. py:function:: test_the_contract_advertises_windows_per_dispatched_lane() -> None
+

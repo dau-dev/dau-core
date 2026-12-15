@@ -143,7 +143,7 @@ Module Contents
 
 .. py:function:: test_asof_backward_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 
-.. py:function:: test_time_bucket_key_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
+.. py:function:: test_time_bucket_key_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, payload_words: int) -> None
 
 .. py:function:: test_record_gather_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, in_words: int, out_words: int) -> None
 
@@ -299,7 +299,7 @@ Module Contents
 
 .. py:function:: test_wide_grouped_field_sum_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, slots: int, max_groups: int) -> None
 
-.. py:function:: test_grouped_field_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
+.. py:function:: test_grouped_field_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, sum_fields: int) -> None
 
 .. py:function:: test_grouped_field_sum_aggregation_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 

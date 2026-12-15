@@ -794,6 +794,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_branched_lanes/index.html">
+      <span class="fd-link-text">test_branched_lanes</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_hdl_elaboration/index.html">
       <span class="fd-link-text">test_hdl_elaboration</span>
     </a>
@@ -917,6 +922,15 @@
     <a href="#module-contents">Module Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.SUM_FIELDS">SUM_FIELDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.RECORD_WORDS">RECORD_WORDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb._with_sums">_with_sums()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb._ROWS">_ROWS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -929,6 +943,12 @@
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_composes_to_bars">grouped_field_composes_to_bars()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_batches_reuse_the_core">grouped_field_batches_reuse_the_core()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_sums_wrap_like_int64">grouped_field_sums_wrap_like_int64()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group">grouped_field_reappearing_key_opens_a_new_group()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -939,6 +959,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error">grouped_field_truncated_row_reports_stream_error()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_row_torn_before_its_sums_reports_stream_error">grouped_field_row_torn_before_its_sums_reports_stream_error()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb._start">_start()</a>
@@ -996,6 +1019,12 @@
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.SUM_FIELDS" title="cocotb_benches.dau_grouped_field_aggregation_tb.SUM_FIELDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SUM_FIELDS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.RECORD_WORDS" title="cocotb_benches.dau_grouped_field_aggregation_tb.RECORD_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RECORD_WORDS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb._ROWS" title="cocotb_benches.dau_grouped_field_aggregation_tb._ROWS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ROWS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
@@ -1006,25 +1035,37 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_matches_golden" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_matches_golden</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb._with_sums" title="cocotb_benches.dau_grouped_field_aggregation_tb._with_sums"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_with_sums</span></code></a>(rows)</p></td>
+<td><p>Each quad row followed by SUM_FIELDS 64-bit values, some past int32.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_matches_golden" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_matches_golden</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_backpressure" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_backpressure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_backpressure</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_backpressure" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_backpressure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_backpressure</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_composes_to_bars" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_composes_to_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_composes_to_bars</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_composes_to_bars" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_composes_to_bars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_composes_to_bars</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_reappearing_key_opens_a_new_group</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_batches_reuse_the_core" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_batches_reuse_the_core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_batches_reuse_the_core</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_key_change_on_final_row" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_key_change_on_final_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_key_change_on_final_row</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_sums_wrap_like_int64" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_sums_wrap_like_int64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_sums_wrap_like_int64</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_int64_sums" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_int64_sums"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_int64_sums</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_reappearing_key_opens_a_new_group</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_truncated_row_reports_stream_error</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_key_change_on_final_row" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_key_change_on_final_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_key_change_on_final_row</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_int64_sums" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_int64_sums"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_int64_sums</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_truncated_row_reports_stream_error</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_row_torn_before_its_sums_reports_stream_error" title="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_row_torn_before_its_sums_reports_stream_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grouped_field_row_torn_before_its_sums_reports_stream_error</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_grouped_field_aggregation_tb._start" title="cocotb_benches.dau_grouped_field_aggregation_tb._start"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_start</span></code></a>(dut) → None</p></td>
@@ -1063,6 +1104,22 @@
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <dl class="py data">
+<dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb.SUM_FIELDS">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">SUM_FIELDS</span></span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb.SUM_FIELDS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb.RECORD_WORDS">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">RECORD_WORDS</span></span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb.RECORD_WORDS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb._with_sums">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">_with_sums</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb._with_sums" title="Link to this definition">¶</a></dt>
+<dd><p>Each quad row followed by SUM_FIELDS 64-bit values, some past int32.</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb._ROWS">
 <span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">_ROWS</span></span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb._ROWS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1083,6 +1140,16 @@
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_batches_reuse_the_core">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">grouped_field_batches_reuse_the_core</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_batches_reuse_the_core" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_sums_wrap_like_int64">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">grouped_field_sums_wrap_like_int64</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_sums_wrap_like_int64" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group">
 <em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">grouped_field_reappearing_key_opens_a_new_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -1100,6 +1167,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error">
 <em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">grouped_field_truncated_row_reports_stream_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_row_torn_before_its_sums_reports_stream_error">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_grouped_field_aggregation_tb.</span></span><span class="sig-name descname"><span class="pre">grouped_field_row_torn_before_its_sums_reports_stream_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_row_torn_before_its_sums_reports_stream_error" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1198,6 +1270,15 @@
     <a href="#module-contents">Module Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.SUM_FIELDS">SUM_FIELDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.RECORD_WORDS">RECORD_WORDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb._with_sums">_with_sums()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb._ROWS">_ROWS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1210,6 +1291,12 @@
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_composes_to_bars">grouped_field_composes_to_bars()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_batches_reuse_the_core">grouped_field_batches_reuse_the_core()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_sums_wrap_like_int64">grouped_field_sums_wrap_like_int64()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_reappearing_key_opens_a_new_group">grouped_field_reappearing_key_opens_a_new_group()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1220,6 +1307,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_truncated_row_reports_stream_error">grouped_field_truncated_row_reports_stream_error()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_grouped_field_aggregation_tb.grouped_field_row_torn_before_its_sums_reports_stream_error">grouped_field_row_torn_before_its_sums_reports_stream_error()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_grouped_field_aggregation_tb._start">_start()</a>

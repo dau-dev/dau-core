@@ -794,6 +794,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_branched_lanes/index.html">
+      <span class="fd-link-text">test_branched_lanes</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_hdl_elaboration/index.html">
       <span class="fd-link-text">test_hdl_elaboration</span>
     </a>
@@ -920,7 +925,13 @@
     <a href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_BITS">BUCKET_BITS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb.PAYLOAD_WORDS">PAYLOAD_WORDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT">BUCKET_SHIFT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb._with_payload">_with_payload()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb._ROWS">_ROWS</a>
@@ -933,6 +944,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure">bucket_key_backpressure()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core">bucket_key_batches_reuse_the_core()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_partition_and_bucket_pack_disjointly">bucket_key_partition_and_bucket_pack_disjointly()</a>
@@ -964,6 +978,9 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb._s32">_s32()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb._s64">_s64()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -993,10 +1010,13 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_BITS" title="cocotb_benches.dau_time_bucket_key_tb.BUCKET_BITS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BUCKET_BITS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT" title="cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BUCKET_SHIFT</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.PAYLOAD_WORDS" title="cocotb_benches.dau_time_bucket_key_tb.PAYLOAD_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PAYLOAD_WORDS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._ROWS" title="cocotb_benches.dau_time_bucket_key_tb._ROWS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ROWS</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT" title="cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BUCKET_SHIFT</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._ROWS" title="cocotb_benches.dau_time_bucket_key_tb._ROWS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ROWS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1006,13 +1026,19 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.sustained_ingest_meets_registry_floor" title="cocotb_benches.dau_time_bucket_key_tb.sustained_ingest_meets_registry_floor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sustained_ingest_meets_registry_floor</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._with_payload" title="cocotb_benches.dau_time_bucket_key_tb._with_payload"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_with_payload</span></code></a>(rows)</p></td>
+<td><p>Each row followed by PAYLOAD_WORDS 64-bit words, some negative.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.sustained_ingest_meets_registry_floor" title="cocotb_benches.dau_time_bucket_key_tb.sustained_ingest_meets_registry_floor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sustained_ingest_meets_registry_floor</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_matches_golden" title="cocotb_benches.dau_time_bucket_key_tb.bucket_key_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bucket_key_matches_golden</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_matches_golden" title="cocotb_benches.dau_time_bucket_key_tb.bucket_key_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bucket_key_matches_golden</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure" title="cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bucket_key_backpressure</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure" title="cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bucket_key_backpressure</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core" title="cocotb_benches.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bucket_key_batches_reuse_the_core</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_partition_and_bucket_pack_disjointly" title="cocotb_benches.dau_time_bucket_key_tb.bucket_key_partition_and_bucket_pack_disjointly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bucket_key_partition_and_bucket_pack_disjointly</span></code></a>(dut)</p></td>
@@ -1036,13 +1062,16 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._decode" title="cocotb_benches.dau_time_bucket_key_tb._decode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_decode</span></code></a>(words)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._send_rows" title="cocotb_benches.dau_time_bucket_key_tb._send_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_send_rows</span></code></a>(dut, rows) → None</p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._send_rows" title="cocotb_benches.dau_time_bucket_key_tb._send_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_send_rows</span></code></a>(dut, rows, *[, until]) → None</p></td>
+<td><p>Send the rows' words, or only the first <code class="docutils literal notranslate"><span class="pre">until</span></code> of them without the</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._collect_output" title="cocotb_benches.dau_time_bucket_key_tb._collect_output"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_collect_output</span></code></a>(dut, ready_pattern)</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._s32" title="cocotb_benches.dau_time_bucket_key_tb._s32"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_s32</span></code></a>(value) → int</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#cocotb_benches.dau_time_bucket_key_tb._s64" title="cocotb_benches.dau_time_bucket_key_tb._s64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_s64</span></code></a>(value) → int</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -1056,9 +1085,20 @@
 <dd></dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb.PAYLOAD_WORDS">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">PAYLOAD_WORDS</span></span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb.PAYLOAD_WORDS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT">
 <span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">BUCKET_SHIFT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb._with_payload">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">_with_payload</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb._with_payload" title="Link to this definition">¶</a></dt>
+<dd><p>Each row followed by PAYLOAD_WORDS 64-bit words, some negative.</p>
+</dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb._ROWS">
@@ -1078,6 +1118,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure">
 <em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">bucket_key_backpressure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">bucket_key_batches_reuse_the_core</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -1117,8 +1162,10 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb._send_rows">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">_send_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb._send_rows" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">_send_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">until</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb._send_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Send the rows’ words, or only the first <code class="docutils literal notranslate"><span class="pre">until</span></code> of them without the
+last flag (the core stops reading at an error).</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb._collect_output">
@@ -1128,6 +1175,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb._s32">
 <span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">_s32</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb._s32" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_benches.dau_time_bucket_key_tb._s64">
+<span class="sig-prename descclassname"><span class="pre">cocotb_benches.dau_time_bucket_key_tb.</span></span><span class="sig-name descname"><span class="pre">_s64</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#cocotb_benches.dau_time_bucket_key_tb._s64" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </section>
@@ -1179,7 +1231,13 @@
     <a href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_BITS">BUCKET_BITS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb.PAYLOAD_WORDS">PAYLOAD_WORDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb.BUCKET_SHIFT">BUCKET_SHIFT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb._with_payload">_with_payload()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb._ROWS">_ROWS</a>
@@ -1192,6 +1250,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_backpressure">bucket_key_backpressure()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core">bucket_key_batches_reuse_the_core()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb.bucket_key_partition_and_bucket_pack_disjointly">bucket_key_partition_and_bucket_pack_disjointly()</a>
@@ -1222,6 +1283,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#cocotb_benches.dau_time_bucket_key_tb._s32">_s32()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cocotb_benches.dau_time_bucket_key_tb._s64">_s64()</a>
   </li>
 </ul>
 

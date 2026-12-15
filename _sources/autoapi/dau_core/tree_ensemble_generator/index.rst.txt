@@ -13,8 +13,8 @@ dau_core.tree_ensemble_generator
    margin (the exact sum of the leaves the row reaches, see
    :mod:`dau_core.tree_ensemble`) written into one of its four fields and every
    other slot set to the all-ones pad, so the wide cores behind it see one quad
-   row a beat. With ``cfg_filter`` set a row whose margin is below
-   ``cfg_threshold`` becomes a whole pad beat, the wide lane's drop. A
+   row a beat. A row whose margin is below the threshold becomes a whole pad
+   beat, the wide lane's drop; the smallest threshold keeps every row. A
    calibrated probability threshold is one integer compare on the margin
    because calibration is monotone.
 
@@ -23,11 +23,13 @@ dau_core.tree_ensemble_generator
    - memory-backed: every tree level keeps ``(feature, threshold)`` per node in a
      small memory addressed by the node index and every tree its leaves, all
      written by a LOAD batch (``cfg_load``), so a retrained model of the same
-     shape or smaller is a reload, not a rebuild. A level costs three stages:
-     read the node, select the feature, compare.
+     shape or smaller is a reload, not a rebuild. The margin threshold is the
+     image's first entry, so a new probability bound is a reload too. A level
+     costs three stages: read the node, select the feature, compare.
    - baked: the model's features, thresholds and leaves are constants in the
      rendered source, so the comparisons are against constants and a level is
-     one stage. A new model is a new render and a rebuild.
+     one stage. A new model is a new render and a rebuild; the margin threshold
+     is the ``cfg_threshold`` port.
 
    Why generated: the baked variant's constants are the model, and the memory
    variant shares its pipeline, adder tree and output path. The pipeline runs

@@ -107,6 +107,7 @@ Functions
    dau_core.operators._apply_map_op
    dau_core.operators.map_values
    dau_core.operators._wrap_int32
+   dau_core.operators._wrap_int64
    dau_core.operators.filter_rows
    dau_core.operators.map_rows
    dau_core.operators.filter_rows_by_predicate
@@ -432,6 +433,8 @@ Module Contents
 
 
 .. py:function:: _wrap_int32(value: int) -> int
+
+.. py:function:: _wrap_int64(value: int) -> int
 
 .. py:function:: filter_rows(rows: collections.abc.Iterable[tuple[int, int]], predicate: FilterPredicate, *, on_key: bool = False) -> list[tuple[int, int]]
 
@@ -1779,8 +1782,10 @@ Module Contents
 
    One closed group from the GENERIC multi-field aggregator: per-field
    first/last/min/max/sum over the three data fields of a quad row, plus the
-   row count. A workload-agnostic superset — OHLCV bars (and other grouped
-   reductions) are a field/stat SELECTION over it, not a baked-in core.
+   row count, and the wrapping int64 sum of each 64-bit field after the quad
+   row (``sums``, empty without them). A workload-agnostic superset — OHLCV
+   bars (and other grouped reductions) are a field/stat SELECTION over it,
+   not a baked-in core.
 
 
    .. py:attribute:: key
@@ -1793,6 +1798,12 @@ Module Contents
 
    .. py:attribute:: count
       :type:  int
+
+
+   .. py:attribute:: sums
+      :type:  tuple[int, ...]
+      :value: ()
+
 
 
 .. py:function:: filter_bar_rows_by_key(rows: collections.abc.Iterable[tuple[int, int, int, int]], *, key_mask: int, key_match: int) -> list[tuple[int, int, int, int]]
@@ -2021,7 +2032,7 @@ Module Contents
    ``[1, TOP_K_MAX]``; the core reports ``BAD_K`` outside that range.
 
 
-.. py:function:: time_bucket_key_rows(rows: collections.abc.Iterable[tuple[int, int, int, int, int]], *, bucket_shift: int, bucket_bits: int) -> list[tuple[int, int, int, int]]
+.. py:function:: time_bucket_key_rows(rows: collections.abc.Iterable[tuple[int, ...]], *, bucket_shift: int, bucket_bits: int) -> list[tuple[int, ...]]
 
    Golden semantics for the generic time-bucket key core: rewrite each row's
    partition key into a composite ``(partition, time-bucket)`` group key so a
@@ -2029,8 +2040,9 @@ Module Contents
    per partition. Window = ``2**bucket_shift``; key =
    ``(partition[:PART_BITS] << bucket_bits) | (time >> bucket_shift)[:bucket_bits]``
    with ``PART_BITS = 32 - bucket_bits``. Input rows are
-   ``(partition, payload_hi, time, payload2, payload3)``; output the aggregator's
-   quad rows ``(key, payload_hi, payload2, payload3)``. Workload-agnostic — any
+   ``(partition, payload_hi, time, payload2, payload3, *payload)``; output the
+   aggregator's quad rows ``(key, payload_hi, payload2, payload3, *payload)``,
+   the trailing 64-bit payload words passed through. Workload-agnostic — any
    time-windowed aggregation composes it before the generic aggregator.
 
 
@@ -2045,14 +2057,16 @@ Module Contents
    zero-fill, including when the selected half has its sign bit set.
 
 
-.. py:function:: grouped_field_aggregate_rows(rows: collections.abc.Iterable[tuple[int, int, int, int]]) -> list[GroupedFieldAggregate]
+.. py:function:: grouped_field_aggregate_rows(rows: collections.abc.Iterable[tuple[int, ...]]) -> list[GroupedFieldAggregate]
 
    Golden semantics for the generic multi-field grouped aggregator (ordered
    close-out): consecutive rows with equal keys form a group; each of the three
    data fields ``(v0, v1, v2)`` gets its first/last/min/max/sum in one pass, plus
-   the row count. A reappearing key opens a NEW group (partials merged host-side,
-   the partial-group contract) — workload-agnostic; OHLCV bars are a selection
-   over it (see :func:`bars_from_field_aggregate`).
+   the row count, and each 64-bit field after them (a row is
+   ``(key, v0, v1, v2, *s)``) its sum, wrapped to int64. A reappearing key
+   opens a NEW group (partials merged host-side, the partial-group contract) —
+   workload-agnostic; OHLCV bars are a selection over it (see
+   :func:`bars_from_field_aggregate`).
 
 
 .. py:function:: bars_from_field_aggregate(groups: collections.abc.Iterable[GroupedFieldAggregate]) -> list[BarAggregate]

@@ -25,7 +25,7 @@ Functions
 
    test_tree_ensemble._small_model
    test_tree_ensemble.test_a_row_goes_left_below_its_threshold_and_sums_the_leaves
-   test_tree_ensemble.test_the_image_is_each_tree_nodes_then_leaves
+   test_tree_ensemble.test_the_image_is_the_threshold_then_each_tree_nodes_then_leaves
    test_tree_ensemble.test_a_model_refuses_values_its_shape_cannot_hold
    test_tree_ensemble.test_a_shape_refuses_a_margin_wider_than_its_field
    test_tree_ensemble.test_a_random_model_is_a_function_of_its_seed
@@ -45,7 +45,7 @@ Module Contents
 
 .. py:function:: test_a_row_goes_left_below_its_threshold_and_sums_the_leaves() -> None
 
-.. py:function:: test_the_image_is_each_tree_nodes_then_leaves() -> None
+.. py:function:: test_the_image_is_the_threshold_then_each_tree_nodes_then_leaves() -> None
 
 .. py:function:: test_a_model_refuses_values_its_shape_cannot_hold(update, match) -> None
 
