@@ -86,6 +86,30 @@ def test_rendering_writes_the_source_the_entry_names(tmp_path: Path) -> None:
     assert written.read_text(encoding="utf-8").startswith("`default_nettype none")
 
 
+def test_a_generated_core_from_another_package_renders_where_it_is_read(tmp_path: Path, monkeypatch) -> None:
+    """A generated core declared under another package renders beside that
+    package, which is where ``source_path()`` reads it, not into dau-core's
+    own tree."""
+    import sys
+
+    from dau_core.cores import render_root
+
+    package = tmp_path / "vendor_generated" / "hdl"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("")
+    (tmp_path / "vendor_generated" / "__init__.py").write_text("")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    try:
+        core = _definition(source_package="vendor_generated.hdl", generator=ExpCoreGenerator(datapath=EXP_EXACT))
+        written = core.render()
+        assert written == package / "generated" / core.source
+        assert core.source_path() == written
+        assert not written.is_relative_to(render_root())
+    finally:
+        for module in [name for name in sys.modules if name.startswith("vendor_generated")]:
+            del sys.modules[module]
+
+
 def test_a_checked_in_core_refuses_to_be_rendered() -> None:
     """The inverse mistake: rendering over a hand-written core would replace
     reviewed HDL with generated text."""
