@@ -72,8 +72,18 @@ def load_config(
     through :func:`dau_core.registry.loaded_cores` and pays for it there.
     """
     from ccflow import LazyRegistry, ModelRegistry
+    from omegaconf import OmegaConf
 
     result = compose_config(overrides, config_dir=config_dir, version_base=version_base)
+    # an override naming a group that is not on the search path composes to
+    # a plain value (`+name=cores` becomes `name: cores`), which would load
+    # no cores and raise nothing
+    values = {name: value for name, value in result.cfg.items() if not OmegaConf.is_dict(value)}
+    if values:
+        raise ValueError(
+            f"{values} composed to plain values, not core groups: no config group of that name is on the search path "
+            "(is the package that ships it installed, with lerna for its hydra.lernaplugins entry point?)"
+        )
     registry = ModelRegistry.root()
     composed = LazyRegistry()
     composed.load_config(cfg=result.cfg, overwrite=True)
