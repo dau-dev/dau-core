@@ -79,7 +79,6 @@ Submodules
    /autoapi/cocotb_benches/dau_streaming_top_k_tb/index
    /autoapi/cocotb_benches/dau_stride_distributor_tb/index
    /autoapi/cocotb_benches/dau_time_bucket_key_tb/index
-   /autoapi/cocotb_benches/dau_tree_ensemble_tb/index
    /autoapi/cocotb_benches/dau_wide_field_sum_aggregation_tb/index
    /autoapi/cocotb_benches/dau_wide_group_table_sum_tb/index
    /autoapi/cocotb_benches/dau_wide_grouped_field_sum_aggregation_tb/index

@@ -28,7 +28,6 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/test_record_batch/index
    /autoapi/test_core_contract/index
    /autoapi/test_hdl_verilator/index
-   /autoapi/test_tree_ensemble/index
    /autoapi/test_element_types/index
    /autoapi/test_ohlcv_fixtures/index
    /autoapi/test_fixed_point_ln/index

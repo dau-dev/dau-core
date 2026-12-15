@@ -52,7 +52,6 @@ Functions
    test_hdl_cocotb.test_row_predicate_filter_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_normal_cdf_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_fixed_point_exp_runs_real_cocotb_against_systemverilog
-   test_hdl_cocotb.test_tree_ensemble_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_fixed_point_ln_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_fixed_point_divide_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_datetime_format_runs_real_cocotb_against_systemverilog
@@ -218,14 +217,6 @@ Module Contents
    Driven off the registry rather than a hardcoded pair, so a third point
    is covered by adding an entry -- and so the bench can never test a
    datapath the registry does not actually build.
-
-
-.. py:function:: test_tree_ensemble_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch, memory_backed: bool, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int) -> None
-
-   Small shapes of both variants against the golden: an odd tree count
-   (the adder tree's carried operand) on a 128-bit beat, its features inside
-   the quad row, and the 28 16-bit features behind a key and a value that
-   fill a 512-bit row.
 
 
 .. py:function:: test_fixed_point_ln_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
