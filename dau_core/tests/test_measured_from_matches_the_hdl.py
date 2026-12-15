@@ -203,6 +203,28 @@ def test_an_unresolvable_include_refuses_rather_than_digesting_a_partial_closure
         definition.hdl_closure_digest(lambda name: definition if name == definition.name else None)
 
 
+def test_crlf_line_endings_hash_as_lf(tmp_path, monkeypatch) -> None:
+    """A source and its header checked out with CRLF line endings digest as
+    the LF files do, so a Windows checkout reproduces the stamps and design
+    hashes."""
+    monkeypatch.setattr("dau_core.cores.package_root", lambda package: tmp_path)
+    definition = CoreDefinition(
+        name="line-endings",
+        kind=CoreKind.STREAM_INFRA,
+        module="dau_stand_in",
+        source="dau_stand_in.sv",
+        source_package="stand_in.hdl",
+        description="a stand-in whose source includes a header beside it",
+    )
+    digests = []
+    for newline in ("\n", "\r\n"):
+        (tmp_path / "dau_stand_in.sv").write_bytes(f'`include "stand_in.svh"{newline}module dau_stand_in; endmodule{newline}'.encode())
+        (tmp_path / "stand_in.svh").write_bytes(f"`define STAND_IN 1{newline}".encode())
+        digests.append(definition.hdl_closure(lambda name: definition if name == definition.name else None))
+    assert digests[0] == digests[1]
+    assert len(digests[0]) == 2
+
+
 def test_an_unregistered_dependency_refuses_rather_than_digesting_a_partial_closure() -> None:
     """The same rule one edge out: a package the registry cannot resolve is a
     file synthesis would read and the digest would not."""

@@ -810,7 +810,9 @@ class CoreDefinition(CheckedModel):
             key = f"{package}/{name}"
             if key in entries:
                 continue
-            entries[key] = hashlib.sha256(data).hexdigest()
+            # CRLF from a checkout that converts line endings (git on Windows)
+            # is the same source, so it hashes as LF
+            entries[key] = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
             for included in _HDL_INCLUDE.findall(data.decode("utf-8")):
                 for candidate_dir in (directory, *directories):
                     candidate = candidate_dir / included
