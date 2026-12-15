@@ -76,6 +76,14 @@ def test_selecting_an_option_that_is_not_there_is_hydras_error(search_path) -> N
         compose_config(["+vendor-a=absent"], config_dir=path)
 
 
+def test_selecting_a_group_that_is_not_on_the_search_path_is_refused(search_path) -> None:
+    """Without the group, hydra composes ``+name=cores`` to the string
+    ``cores``; loading that would add no cores and raise nothing."""
+    path = search_path("vendor-a")
+    with pytest.raises(ValueError, match="'vendor-absent': 'cores'"):
+        load_config(["+vendor-absent=cores"], config_dir=path)
+
+
 def test_a_second_option_cannot_join_the_dau_core_group(tmp_path) -> None:
     """Why another package needs a group of its own."""
     from hydra.errors import ConfigCompositionException
