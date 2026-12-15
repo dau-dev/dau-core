@@ -495,7 +495,9 @@ class CoreDefinition(CheckedModel):
     ingest: IngestRate | None = None
     # Logical stream record shape, in 64-bit words. Exactly one input shape
     # is required for every operator. A parameterized shape names
-    # the module parameter whose concrete/default value supplies the width.
+    # the module parameter whose concrete/default value supplies the width;
+    # with a fixed width beside it, the parameter adds words to that width
+    # (a row with a parameterized number of trailing words).
     record_words: StrictInt | None = None
     record_words_param: str | None = None
     # Omit both when output preserves the input record shape. Fixed and
@@ -594,10 +596,6 @@ class CoreDefinition(CheckedModel):
             raise ValueError(f"core {self.name!r} record_words must be >= 1")
         if self.output_record_words is not None and self.output_record_words < 1:
             raise ValueError(f"core {self.name!r} output_record_words must be >= 1")
-        if self.record_words is not None and self.record_words_param is not None:
-            raise ValueError(f"core {self.name!r} declares both fixed and parameterized input record words")
-        if self.output_record_words is not None and self.output_record_words_param is not None:
-            raise ValueError(f"core {self.name!r} declares both fixed and parameterized output record words")
         if self.output_record_words_variable and (self.output_record_words is not None or self.output_record_words_param is not None):
             raise ValueError(f"core {self.name!r} declares both fixed/parameterized and runtime-variable output record words")
         if self.kind == CoreKind.OPERATOR and self.record_words is None and self.record_words_param is None:
@@ -651,21 +649,19 @@ class CoreDefinition(CheckedModel):
 
     def effective_record_words(self, params: Mapping[str, int]) -> int:
         """Concrete input-record width after applying parameter overrides."""
-        if self.record_words_param is not None:
-            return self._parameter_value(self.record_words_param, params)
-        if self.record_words is None:
+        if self.record_words is None and self.record_words_param is None:
             raise ValueError(f"core {self.name!r} declares no input record shape")
-        return int(self.record_words)
+        added = 0 if self.record_words_param is None else self._parameter_value(self.record_words_param, params)
+        return (self.record_words or 0) + added
 
     def effective_output_record_words(self, params: Mapping[str, int]) -> int | None:
         """Concrete emitted width, or ``None`` for runtime-variable output."""
         if self.output_record_words_variable:
             return None
-        if self.output_record_words_param is not None:
-            return self._parameter_value(self.output_record_words_param, params)
-        if self.output_record_words is not None:
-            return int(self.output_record_words)
-        return self.effective_record_words(params)
+        if self.output_record_words is None and self.output_record_words_param is None:
+            return self.effective_record_words(params)
+        added = 0 if self.output_record_words_param is None else self._parameter_value(self.output_record_words_param, params)
+        return (self.output_record_words or 0) + added
 
     def max_result_words(self, params: Mapping[str, int]) -> int | None:
         """The most 64-bit words one job writes as this core's result, or
