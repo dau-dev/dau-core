@@ -74,7 +74,7 @@ Package Contents
 
 
 .. py:data:: __version__
-   :value: '0.24.0'
+   :value: '0.24.1'
 
 
 .. py:data:: _EXPORTS
