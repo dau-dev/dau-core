@@ -49,6 +49,7 @@ class LoadImageKind(Enum):
     BITMAP_64 = "bitmap-64"  # KEY_SPACE/64 little-endian 64-bit words (membership bitmap)
     QUAD_ROWS = "quad-rows"  # 16-byte build rows (hash-join key + payload)
     TREE_ENSEMBLE = "tree-ensemble"  # 32-bit node and leaf entries, per tree (a tree-ensemble scorer's model)
+    WORDS_32 = "words-32"  # 32-bit words in a layout the core's package defines (a model's weights or tables)
 
 
 class CoreRole(Enum):
