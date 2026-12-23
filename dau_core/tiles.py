@@ -180,17 +180,25 @@ class TileExpression(CheckedModel):
     (``'frame.sort("key", descending=True).head(k)'``). Either may read the
     tile's arguments as bare names. ``config`` holds the config values this
     shape selects (the operator), keyed by port, or by ``label.port`` in a
-    tile with more than one core.
+    tile with more than one core. ``null_prefix`` is how many of a
+    partition's first rows the expression is null on, as an integer
+    expression over the tile's arguments (``'window - 1'`` for a trailing
+    window that is null until it fills). A core writes a value on every
+    row, so a compiler lowers a query onto such a shape only where the
+    query drops those rows.
     """
 
     expression: str | None = None
     frame: str | None = None
     config: Annotated[Mapping[str, ConfigValue], *ReadOnly] = {}
+    null_prefix: str | None = None
 
     @model_validator(mode="after")
     def _one_form(self) -> TileExpression:
         if (self.expression is None) == (self.frame is None):
             raise ValueError("a shape is an expression or a frame query, one of the two")
+        if self.null_prefix is not None and self.expression is None:
+            raise ValueError("null_prefix counts the rows an expression is null on; a frame query has none")
         return self
 
     @property
@@ -207,6 +215,13 @@ class TileExpression(CheckedModel):
         # catalog text is code, as a hydra `_target_` is: evaluated with no
         # builtins and only the names given
         return eval(self.text, {"__builtins__": {}}, {"pl": pl, **names})
+
+    def null_rows(self, **arguments: int) -> int:
+        """How many of a partition's first rows the shape is null on, with
+        the tile's arguments at the values given."""
+        if self.null_prefix is None:
+            return 0
+        return eval(self.null_prefix, {"__builtins__": {}}, dict(arguments))
 
     def plan_json(self, arguments: tuple[str, ...] = ()) -> dict[str, Any]:
         """The shape as polars serializes it, over empty frames and with
@@ -300,6 +315,13 @@ class TileDefinition(CheckedModel):
             raise ValueError(f"a {self.kind.value} tile ends its lane: it says what the lane returns (result)")
         if set(self.literals) & set(self.arguments):
             raise ValueError(f"{sorted(set(self.literals) & set(self.arguments))} are declared both a literal and an argument")
+        for expression in self.expressions:
+            try:
+                rows = expression.null_rows(**dict.fromkeys(self.arguments, 2))
+            except Exception as error:
+                raise ValueError(f"null_prefix {expression.null_prefix!r} is not an expression over the arguments: {error}") from error
+            if isinstance(rows, bool) or not isinstance(rows, int) or rows < 0:
+                raise ValueError(f"null_prefix {expression.null_prefix!r} must count rows: a non-negative integer")
         try:
             placeholders = set().union(*(self.placeholders(expression) for expression in self.expressions))
         except ImportError:

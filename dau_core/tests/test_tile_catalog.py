@@ -82,6 +82,10 @@ def test_a_frame_shape_names_its_columns_and_arguments() -> None:
         ({"expressions": [{"expression": "pl.col("}]}, "not polars source"),
         ({"expressions": [{"expression": 'pl.col("value") < pl.col("bound")', "frame": "frame"}]}, "one of the two"),
         ({"arguments": ["window"]}, "not placeholders"),
+        ({"expressions": [{"expression": 'pl.col("value") < pl.col("bound")', "null_prefix": "window - 1"}]}, "not an expression over the arguments"),
+        ({"expressions": [{"expression": 'pl.col("value") < pl.col("bound")', "null_prefix": "-1"}]}, "must count rows"),
+        ({"expressions": [{"expression": 'pl.col("value") < pl.col("bound")', "null_prefix": "0.5"}]}, "must count rows"),
+        ({"expressions": [{"frame": 'frame.filter(pl.col("value") < pl.col("bound"))', "null_prefix": "1"}]}, "a frame query has none"),
         ({"arguments": ["bound"]}, "both a literal and an argument"),
         ({"kind": "map"}, "needs an output"),
         ({"kind": "aggregate"}, "what the lane returns"),
@@ -98,6 +102,31 @@ def test_a_frame_shape_names_its_columns_and_arguments() -> None:
 def test_a_miswired_tile_is_refused(changes: dict[str, object], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         TileDefinition.model_validate(_declared(**changes))
+
+
+def test_a_shape_counts_the_rows_it_is_null_on() -> None:
+    declared = TileDefinition.model_validate(
+        {
+            "name": "trailing-sum",
+            "kind": "map",
+            "description": "the sum of a partition's last rows",
+            "arguments": ["window"],
+            "expressions": [
+                {"expression": 'pl.col("value").rolling_sum(window_size=window, min_samples=1).over("partition")'},
+                {"expression": 'pl.col("value").rolling_sum(window_size=window).over("partition")', "null_prefix": "window - 1"},
+            ],
+            "cores": [
+                {
+                    "core": "row-map-alu",
+                    "inputs": {"value": "cfg_src_a", "partition": {"source": "row-key"}, "window": "cfg_shift"},
+                    "output": {"name": "sum", "ports": ["cfg_dst"]},
+                }
+            ],
+        }
+    )
+    total, until_full = declared.expressions
+    assert total.null_rows(window=8) == 0
+    assert until_full.null_rows(window=8) == 7
 
 
 def test_a_packed_column_names_its_field_offset_and_width() -> None:
