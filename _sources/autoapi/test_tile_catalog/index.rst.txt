@@ -32,6 +32,7 @@ Functions
    test_tile_catalog.test_a_tile_resolves_each_expression_to_per_core_config
    test_tile_catalog.test_a_frame_shape_names_its_columns_and_arguments
    test_tile_catalog.test_a_miswired_tile_is_refused
+   test_tile_catalog.test_a_shape_counts_the_rows_it_is_null_on
    test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width
    test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog
    test_tile_catalog.test_a_tile_validates_where_polars_is_not_installed
@@ -54,6 +55,8 @@ Module Contents
 .. py:function:: test_a_frame_shape_names_its_columns_and_arguments() -> None
 
 .. py:function:: test_a_miswired_tile_is_refused(changes: dict[str, object], message: str) -> None
+
+.. py:function:: test_a_shape_counts_the_rows_it_is_null_on() -> None
 
 .. py:function:: test_a_packed_column_names_its_field_offset_and_width() -> None
 

@@ -34,11 +34,12 @@ unpacker are chosen when a design is priced.
 
 A shape is polars source text, in one of two forms.
 
-| Field        | Type          | Description                                                                                                                            |
-| ------------ | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `expression` | `str \| None` | An expression over placeholder columns: `pl.col("value") < pl.col("bound")`.                                                           |
-| `frame`      | `str \| None` | A query over a placeholder `frame`, for a shape an expression cannot state: a group-by, a join against `other`, a sort or a row limit. |
-| `config`     | mapping       | The config values this shape selects, usually the operator. Keyed by port, or by `label.port` in a tile with more than one core.       |
+| Field         | Type          | Description                                                                                                                            |
+| ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `expression`  | `str \| None` | An expression over placeholder columns: `pl.col("value") < pl.col("bound")`.                                                           |
+| `frame`       | `str \| None` | A query over a placeholder `frame`, for a shape an expression cannot state: a group-by, a join against `other`, a sort or a row limit. |
+| `config`      | mapping       | The config values this shape selects, usually the operator. Keyed by port, or by `label.port` in a tile with more than one core.       |
+| `null_prefix` | `str \| None` | How many of a partition's first rows the expression is null on, as an integer expression over the arguments: `window - 1`.             |
 
 ## `TileCore`
 

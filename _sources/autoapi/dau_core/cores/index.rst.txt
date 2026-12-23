@@ -165,6 +165,11 @@ Module Contents
 
 
 
+   .. py:attribute:: WORDS_32
+      :value: 'words-32'
+
+
+
 .. py:class:: CoreRole(*args, **kwds)
 
    Bases: :py:obj:`enum.Enum`

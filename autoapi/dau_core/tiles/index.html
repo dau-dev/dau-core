@@ -970,6 +970,9 @@
     <a href="#dau_core.tiles.TileExpression.config">TileExpression.config</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileExpression.null_prefix">TileExpression.null_prefix</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression._one_form">TileExpression._one_form()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -977,6 +980,9 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression.evaluate">TileExpression.evaluate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileExpression.null_rows">TileExpression.null_rows()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression.plan_json">TileExpression.plan_json()</a>
@@ -1373,7 +1379,12 @@ a join against <code class="docutils literal notranslate"><span class="pre">othe
 (<code class="docutils literal notranslate"><span class="pre">'frame.sort(&quot;key&quot;,</span> <span class="pre">descending=True).head(k)'</span></code>). Either may read the
 tile’s arguments as bare names. <code class="docutils literal notranslate"><span class="pre">config</span></code> holds the config values this
 shape selects (the operator), keyed by port, or by <code class="docutils literal notranslate"><span class="pre">label.port</span></code> in a
-tile with more than one core.</p>
+tile with more than one core. <code class="docutils literal notranslate"><span class="pre">null_prefix</span></code> is how many of a
+partition’s first rows the expression is null on, as an integer
+expression over the tile’s arguments (<code class="docutils literal notranslate"><span class="pre">'window</span> <span class="pre">-</span> <span class="pre">1'</span></code> for a trailing
+window that is null until it fills). A core writes a value on every
+row, so a compiler lowers a query onto such a shape only where the
+query drops those rows.</p>
 <p>Create a new model by parsing and validating input data from keyword arguments.</p>
 <p>Raises [<cite>ValidationError</cite>][pydantic_core.ValidationError] if the input data cannot be
 validated to form a valid model.</p>
@@ -1393,6 +1404,11 @@ validated to form a valid model.</p>
 <span class="sig-name descname"><span class="pre">config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Annotated[collections.abc.Mapping[str,</span> <span class="pre">ConfigValue],</span> <span class="pre">*ReadOnly]</span></em><a class="headerlink" href="#dau_core.tiles.TileExpression.config" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.tiles.TileExpression.null_prefix">
+<span class="sig-name descname"><span class="pre">null_prefix</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.tiles.TileExpression.null_prefix" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_core.tiles.TileExpression._one_form">
 <span class="sig-name descname"><span class="pre">_one_form</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.tiles.TileExpression" title="dau_core.tiles.TileExpression"><span class="pre">TileExpression</span></a></span></span><a class="headerlink" href="#dau_core.tiles.TileExpression._one_form" title="Link to this definition">¶</a></dt>
@@ -1410,6 +1426,13 @@ validated to form a valid model.</p>
 <dd><p>The shape as polars builds it: a <code class="docutils literal notranslate"><span class="pre">pl.Expr</span></code>, or a <code class="docutils literal notranslate"><span class="pre">LazyFrame</span></code>
 for a frame query. <code class="docutils literal notranslate"><span class="pre">names</span></code> binds what the text reads besides
 <code class="docutils literal notranslate"><span class="pre">pl</span></code>: the frames and the arguments. Needs polars installed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_core.tiles.TileExpression.null_rows">
+<span class="sig-name descname"><span class="pre">null_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">arguments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#dau_core.tiles.TileExpression.null_rows" title="Link to this definition">¶</a></dt>
+<dd><p>How many of a partition’s first rows the shape is null on, with
+the tile’s arguments at the values given.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1705,6 +1728,9 @@ answers <code class="docutils literal notranslate"><span class="pre">expression<
     <a href="#dau_core.tiles.TileExpression.config">TileExpression.config</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileExpression.null_prefix">TileExpression.null_prefix</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression._one_form">TileExpression._one_form()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1712,6 +1738,9 @@ answers <code class="docutils literal notranslate"><span class="pre">expression<
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression.evaluate">TileExpression.evaluate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileExpression.null_rows">TileExpression.null_rows()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression.plan_json">TileExpression.plan_json()</a>

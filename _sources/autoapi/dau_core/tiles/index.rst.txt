@@ -338,7 +338,12 @@ Module Contents
    (``'frame.sort("key", descending=True).head(k)'``). Either may read the
    tile's arguments as bare names. ``config`` holds the config values this
    shape selects (the operator), keyed by port, or by ``label.port`` in a
-   tile with more than one core.
+   tile with more than one core. ``null_prefix`` is how many of a
+   partition's first rows the expression is null on, as an integer
+   expression over the tile's arguments (``'window - 1'`` for a trailing
+   window that is null until it fills). A core writes a value on every
+   row, so a compiler lowers a query onto such a shape only where the
+   query drops those rows.
 
    Create a new model by parsing and validating input data from keyword arguments.
 
@@ -364,6 +369,12 @@ Module Contents
       :type:  Annotated[collections.abc.Mapping[str, ConfigValue], *ReadOnly]
 
 
+   .. py:attribute:: null_prefix
+      :type:  str | None
+      :value: None
+
+
+
    .. py:method:: _one_form() -> TileExpression
 
 
@@ -379,6 +390,13 @@ Module Contents
       The shape as polars builds it: a ``pl.Expr``, or a ``LazyFrame``
       for a frame query. ``names`` binds what the text reads besides
       ``pl``: the frames and the arguments. Needs polars installed.
+
+
+
+   .. py:method:: null_rows(**arguments: int) -> int
+
+      How many of a partition's first rows the shape is null on, with
+      the tile's arguments at the values given.
 
 
 
