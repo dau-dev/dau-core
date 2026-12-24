@@ -4459,6 +4459,15 @@ axi-stream-job:
       dsp: 0
       timing: met
       wns_ns: 2.523
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 3328
+      ff: 9703
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.889
 
 identity-registers:
   _target_: dau_core.cores.CoreDefinition
