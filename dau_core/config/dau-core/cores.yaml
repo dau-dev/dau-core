@@ -559,6 +559,15 @@ bar-aggregation:
       dsp: 0
       timing: met
       wns_ns: 6.113
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32}
+      lut: 798
+      ff: 633
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.193
   count_port: bar_count
   contract_kind: row-stream
   record_words: 2
@@ -4410,6 +4419,15 @@ bram-stream-job:
       dsp: 0
       timing: met
       wns_ns: 4.801
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 103
+      ff: 232
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.289
 
 axi-stream-job:
   _target_: dau_core.cores.CoreDefinition
@@ -4463,6 +4481,12 @@ identity-registers:
       bram36: 0.0
       dsp: 0
     - part: xc7k325tffg900-2
+      params: {}
+      lut: 46
+      ff: 0
+      bram36: 0.0
+      dsp: 0
+    - part: xcvu9p-flgb2104-2-i
       params: {}
       lut: 46
       ff: 0
