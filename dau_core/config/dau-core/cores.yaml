@@ -92,6 +92,15 @@ int32-predicate-filter:
       dsp: 0
       timing: met
       wns_ns: 4.699
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 1025
+      ff: 376
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.866
   count_port: selected_count
   contract_kind: row-stream
   record_words: 1
@@ -149,6 +158,15 @@ int32-keyed-predicate-filter:
       dsp: 0
       timing: met
       wns_ns: 4.821
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 639
+      ff: 342
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.093
   contract_kind: row-stream
   record_words: 1
   ingest:
@@ -205,6 +223,15 @@ int32-map-alu:
       dsp: 8
       timing: met
       wns_ns: 3.813
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 1295
+      ff: 378
+      bram36: 0.0
+      dsp: 8
+      timing: met
+      wns_ns: 4.672
   contract_kind: row-stream
   record_words: 1
   ingest:
@@ -261,6 +288,15 @@ int32-keyed-map-alu:
       dsp: 4
       timing: met
       wns_ns: 3.817
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 873
+      ff: 315
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 4.672
   contract_kind: row-stream
   record_words: 1
   ingest:
@@ -315,6 +351,15 @@ grouped-aggregation:
       dsp: 0
       timing: met
       wns_ns: 6.28
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32}
+      lut: 662
+      ff: 565
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.997
   count_port: group_count
   contract_kind: row-stream
   record_words: 1
@@ -475,6 +520,33 @@ grouped-field-aggregation:
       dsp: 0
       timing: met
       wns_ns: 7.285
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
+      lut: 804
+      ff: 885
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.51
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 2}
+      lut: 1106
+      ff: 1011
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.307
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 3}
+      lut: 1198
+      ff: 1078
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.279
   count_port: group_count
   contract_kind: row-stream
   # the quad row and the record, then SUM_FIELDS words after each
@@ -750,6 +822,60 @@ int32-record-gather:
       dsp: 0
       timing: met
       wns_ns: 5.756
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WORDS: 4, OUT_WORDS: 1}
+      lut: 352
+      ff: 280
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.939
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WORDS: 7, OUT_WORDS: 3}
+      lut: 564
+      ff: 514
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 7.033
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WORDS: 9, OUT_WORDS: 3}
+      lut: 651
+      ff: 649
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.766
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WORDS: 11, OUT_WORDS: 1}
+      lut: 705
+      ff: 734
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.807
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WORDS: 9, OUT_WORDS: 5}
+      lut: 770
+      ff: 689
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.961
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WORDS: 9, OUT_WORDS: 6}
+      lut: 717
+      ff: 709
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.693
   contract_kind: row-stream
   record_words_param: IN_WORDS
   output_record_words_param: OUT_WORDS
@@ -861,6 +987,33 @@ hash-grouped-aggregation:
       dsp: 0
       timing: met
       wns_ns: 3.49
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 256, FIELD_WIDTH: int32}
+      lut: 830
+      ff: 1148
+      bram36: 4.5
+      dsp: 0
+      timing: met
+      wns_ns: 5.255
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 512, FIELD_WIDTH: int32}
+      lut: 878
+      ff: 1152
+      bram36: 4.5
+      dsp: 0
+      timing: met
+      wns_ns: 5.205
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 1024, FIELD_WIDTH: int32}
+      lut: 895
+      ff: 1156
+      bram36: 9.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.204
   count_port: group_count
   contract_kind: row-stream
   record_words: 2
@@ -1069,6 +1222,69 @@ streaming-top-k:
       dsp: 0
       timing: met
       wns_ns: 4.633
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 1, FIELD_WIDTH: int32}
+      lut: 108
+      ff: 268
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.578
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 5, FIELD_WIDTH: int32}
+      lut: 838
+      ff: 800
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.512
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 8, FIELD_WIDTH: int32}
+      lut: 1294
+      ff: 1197
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.502
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 16, FIELD_WIDTH: int32}
+      lut: 2441
+      ff: 2235
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.94
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 32, FIELD_WIDTH: int32}
+      lut: 4844
+      ff: 4318
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.924
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 64, FIELD_WIDTH: int32}
+      lut: 9697
+      ff: 8426
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.626
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 128, FIELD_WIDTH: int32}
+      lut: 19546
+      ff: 16675
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.888
   count_port: top_count
   contract_kind: row-stream
   record_words: 2
@@ -1295,6 +1511,96 @@ wide-streaming-top-k:
       dsp: 0
       timing: met
       wns_ns: 3.244
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 8, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 1974
+      ff: 1767
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.47
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 16, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 3186
+      ff: 2803
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.454
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 32, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 5428
+      ff: 4894
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.918
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 64, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 14537
+      ff: 9027
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.927
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 128, SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 29775
+      ff: 17304
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.815
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 8, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 2808
+      ff: 2296
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.476
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 16, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 3977
+      ff: 3311
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.486
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 32, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 6389
+      ff: 5391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.438
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 64, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 15166
+      ff: 9521
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.059
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {K: 128, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 30861
+      ff: 17832
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.835
   count_port: top_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -1374,6 +1680,15 @@ pair-key-filter:
       dsp: 0
       timing: met
       wns_ns: 8.123
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WIDTH: int32}
+      lut: 174
+      ff: 331
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.773
   contract_kind: row-stream
   record_words: 2
   ingest:
@@ -1441,6 +1756,15 @@ range-partitioner:
       dsp: 0
       timing: met
       wns_ns: 7.115
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WIDTH: int32}
+      lut: 383
+      ff: 1124
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.225
   contract_kind: row-stream
   record_words: 2
   ingest:
@@ -1498,6 +1822,15 @@ record-gearbox:
       dsp: 0
       timing: met
       wns_ns: 3.699
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WIDTH: 512, RECORD_WORDS: 3}
+      lut: 3771
+      ff: 1451
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.487
   contract_kind: row-stream
   # one record per cycle when the bus can supply one: the input delivers
   # IN_WIDTH/64 words per cycle against RECORD_WORDS per record, so the
@@ -1671,6 +2004,60 @@ key-mask-dispatcher:
       dsp: 0
       timing: met
       wns_ns: 6.088
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {NUM_PARTITIONS: 4, RECORD_WORDS: 2, IN_WIDTH: 64, RECORD_INPUT: 0, MODE: 0, KEY_WIDTH: int32}
+      lut: 273
+      ff: 1188
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.736
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {NUM_PARTITIONS: 4, RECORD_WORDS: 3, IN_WIDTH: 192, RECORD_INPUT: 1, MODE: 0, KEY_WIDTH: int32}
+      lut: 309
+      ff: 1565
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 7.011
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {NUM_PARTITIONS: 4, RECORD_WORDS: 2, IN_WIDTH: 128, RECORD_INPUT: 0, MODE: 1, KEY_WIDTH: int32}
+      lut: 180
+      ff: 1049
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.454
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {NUM_PARTITIONS: 4, RECORD_WORDS: 2, IN_WIDTH: 512, RECORD_INPUT: 0, MODE: 0, KEY_WIDTH: int32}
+      lut: 555
+      ff: 1557
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.954
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {NUM_PARTITIONS: 4, RECORD_WORDS: 3, IN_WIDTH: 64, RECORD_INPUT: 0, MODE: 0, KEY_WIDTH: int32}
+      lut: 464
+      ff: 1771
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.698
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {NUM_PARTITIONS: 4, RECORD_WORDS: 2, IN_WIDTH: 128, RECORD_INPUT: 0, MODE: 0, KEY_WIDTH: int32}
+      lut: 176
+      ff: 1049
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.974
   contract_kind: row-stream
   record_words_param: RECORD_WORDS
   ingest:
@@ -1780,6 +2167,15 @@ stride-distributor:
       dsp: 0
       timing: met
       wns_ns: 4.549
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {IN_WIDTH: 512, NUM_PARTITIONS: 8}
+      lut: 763
+      ff: 2101
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.824
 
 bitonic-sorter:
   _target_: dau_core.cores.CoreDefinition
@@ -1829,6 +2225,15 @@ bitonic-sorter:
       dsp: 0
       timing: met
       wns_ns: 6.439
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WIDTH: int32}
+      lut: 5936
+      ff: 2255
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.183
   count_port: sorted_count
   contract_kind: row-stream
   record_words: 2
@@ -1926,6 +2331,33 @@ streaming-merge-sorter:
       dsp: 0
       timing: met
       wns_ns: 3.585
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 1024, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 4782
+      ff: 8802
+      bram36: 16.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.224
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 4096, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 6292
+      ff: 10230
+      bram36: 20.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.319
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 16384, SLOTS: 1, KEY_WIDTH: int32}
+      lut: 7360
+      ff: 11739
+      bram36: 137.5
+      dsp: 0
+      timing: met
+      wns_ns: 4.892
   count_port: sorted_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -2007,6 +2439,15 @@ row-predicate-filter:
       dsp: 0
       timing: met
       wns_ns: 4.882
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32}
+      lut: 766
+      ff: 517
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.147
   count_port: selected_count
   contract_kind: row-stream
   record_words: 2
@@ -2093,6 +2534,15 @@ normal-cdf:
       dsp: 27
       timing: met
       wns_ns: 2.673
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 1001
+      ff: 739
+      bram36: 11.5
+      dsp: 27
+      timing: met
+      wns_ns: 5.088
 fixed-point-exp:
   _target_: dau_core.cores.CoreDefinition
   name: fixed-point-exp
@@ -2171,6 +2621,15 @@ fixed-point-exp:
       dsp: 50
       timing: met
       wns_ns: 0.529
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 1325
+      ff: 1171
+      bram36: 1.0
+      dsp: 50
+      timing: met
+      wns_ns: 3.915
 fixed-point-exp-light:
   _target_: dau_core.cores.CoreDefinition
   name: fixed-point-exp-light
@@ -2239,6 +2698,15 @@ fixed-point-exp-light:
       dsp: 20
       timing: met
       wns_ns: 1.878
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 1113
+      ff: 951
+      bram36: 1.0
+      dsp: 20
+      timing: met
+      wns_ns: 4.604
 fixed-point-ln:
   _target_: dau_core.cores.CoreDefinition
   name: fixed-point-ln
@@ -2320,6 +2788,15 @@ fixed-point-ln:
       dsp: 39
       timing: met
       wns_ns: 0.529
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 1091
+      ff: 1180
+      bram36: 2.0
+      dsp: 39
+      timing: met
+      wns_ns: 3.915
 fixed-point-ln-light:
   _target_: dau_core.cores.CoreDefinition
   name: fixed-point-ln-light
@@ -2382,6 +2859,15 @@ fixed-point-ln-light:
       dsp: 18
       timing: met
       wns_ns: 1.878
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 1027
+      ff: 1064
+      bram36: 2.0
+      dsp: 18
+      timing: met
+      wns_ns: 4.604
 
 fixed-point-divide:
   _target_: dau_core.cores.CoreDefinition
@@ -2453,6 +2939,15 @@ fixed-point-divide:
       dsp: 0
       timing: met
       wns_ns: 5.050
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FRACTIONAL_BITS: 16}
+      lut: 3219
+      ff: 3724
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.302
 fixed-point-sqrt:
   _target_: dau_core.cores.CoreDefinition
   name: fixed-point-sqrt
@@ -2521,6 +3016,15 @@ fixed-point-sqrt:
       dsp: 0
       timing: met
       wns_ns: 7.591
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FRACTIONAL_BITS: 16}
+      lut: 1151
+      ff: 1368
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.465
 row-map-alu:
   _target_: dau_core.cores.CoreDefinition
   config_operators:
@@ -2573,6 +3077,15 @@ row-map-alu:
       dsp: 4
       timing: met
       wns_ns: 4.401
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32}
+      lut: 672
+      ff: 315
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 4.94
   contract_kind: row-stream
   record_words: 2
   # bench measured 256 rows / 1787 cycles = 6.98 cycles/row (2026-07-31)
@@ -2786,6 +3299,60 @@ row-unpack:
       dsp: 0
       timing: met
       wns_ns: 4.675
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {OUT_WIDTH: 64, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 950
+      ff: 139
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.061
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {OUT_WIDTH: 128, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 1120
+      ff: 202
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.859
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {OUT_WIDTH: 256, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 3407
+      ff: 394
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.615
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {OUT_WIDTH: 512, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 5509
+      ff: 783
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.815
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {OUT_WIDTH: 1024, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 9755
+      ff: 1555
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.809
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {OUT_WIDTH: 1024, LAYOUTS: 2, FIELD_WIDTH: int32}
+      lut: 19553
+      ff: 1557
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.826
   contract_kind: row-stream
   record_words: 1
   output_record_words: 2
@@ -2887,6 +3454,15 @@ field-sum-aggregation:
       dsp: 0
       timing: met
       wns_ns: 7.278
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32}
+      lut: 584
+      ff: 529
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.806
   count_port: aggregated_count
   contract_kind: row-stream
   record_words: 2
@@ -2969,6 +3545,15 @@ grouped-field-sum-aggregation:
       dsp: 0
       timing: met
       wns_ns: 7.285
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FIELD_WIDTH: int32}
+      lut: 863
+      ff: 636
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.637
   count_port: group_count
   contract_kind: row-stream
   record_words: 2
@@ -3131,6 +3716,51 @@ key-membership-filter:
       dsp: 0
       timing: met
       wns_ns: 3.830
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 422
+      ff: 552
+      bram36: 1.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.369
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 490
+      ff: 559
+      bram36: 4.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.065
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 498
+      ff: 560
+      bram36: 14.5
+      dsp: 0
+      timing: met
+      wns_ns: 5.082
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 740
+      ff: 618
+      bram36: 57.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.81
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 6000000, KEY_WIDTH: int32}
+      lut: 1359
+      ff: 629
+      bram36: 164.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.585
   count_port: selected_count
   contract_kind: row-stream
   record_words: 2
@@ -3328,6 +3958,78 @@ wide-key-membership-filter:
       dsp: 0
       timing: met
       wns_ns: 3.270
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 1122
+      ff: 2457
+      bram36: 4.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.625
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 2136
+      ff: 4826
+      bram36: 8.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.346
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 1137
+      ff: 2502
+      bram36: 8.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.286
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 2162
+      ff: 4911
+      bram36: 16.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.286
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 1175
+      ff: 2538
+      bram36: 29.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.81
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 2305
+      ff: 4977
+      bram36: 58.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.81
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 1732
+      ff: 3004
+      bram36: 114.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.521
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 3350
+      ff: 5911
+      bram36: 228.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.521
   count_port: selected_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -3421,6 +4123,24 @@ streaming-dedup:
       dsp: 0
       timing: met
       wns_ns: 5.235
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 258
+      ff: 299
+      bram36: 1.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.271
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 1500032, KEY_WIDTH: int32}
+      lut: 528
+      ff: 326
+      bram36: 42.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.62
   count_port: distinct_count
   contract_kind: row-stream
   record_words: 2
@@ -3585,6 +4305,51 @@ broadcast-hash-join:
       dsp: 0
       timing: met
       wns_ns: 3.722
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 1024, FIELD_WIDTH: int32}
+      lut: 694
+      ff: 423
+      bram36: 3.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.197
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 16384, FIELD_WIDTH: int32}
+      lut: 836
+      ff: 428
+      bram36: 43.5
+      dsp: 0
+      timing: met
+      wns_ns: 4.538
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 32768, FIELD_WIDTH: int32}
+      lut: 934
+      ff: 430
+      bram36: 87.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.35
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 65536, FIELD_WIDTH: int32}
+      lut: 1529
+      ff: 434
+      bram36: 174.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.303
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_SPACE: 131072, FIELD_WIDTH: int32}
+      lut: 2681
+      ff: 434
+      bram36: 348.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.297
   count_port: joined_count
   contract_kind: row-stream
   record_words: 2
@@ -3667,6 +4432,15 @@ stream-aggregation:
       dsp: 0
       timing: met
       wns_ns: 5.689
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {VALUE_WIDTH: int32}
+      lut: 405
+      ff: 269
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.997
   contract_kind: arrow-lite-descriptor
   record_words: 1
   ingest:
@@ -3755,6 +4529,15 @@ arrow-lite-stream-aggregation:
       dsp: 0
       timing: met
       wns_ns: 5.791
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {VALUE_WIDTH: int32}
+      lut: 1263
+      ff: 632
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.849
   contract_kind: row-stream
   record_words: 1
   output_record_words: 17
@@ -3844,6 +4627,15 @@ record-batch-aggregation:
       dsp: 0
       timing: met
       wns_ns: 5.313
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {VALUE_WIDTH: int32}
+      lut: 2128
+      ff: 2743
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.253
   contract_kind: row-stream
   record_words: 1
   output_record_words: 17
@@ -3944,6 +4736,33 @@ run-merge-tree:
       dsp: 0
       timing: met
       wns_ns: 4.275
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FAN_IN: 8, KEY_WIDTH: int32}
+      lut: 3044
+      ff: 4599
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.697
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FAN_IN: 32, KEY_WIDTH: int32}
+      lut: 12685
+      ff: 20367
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.697
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {FAN_IN: 64, KEY_WIDTH: int32}
+      lut: 25522
+      ff: 41391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.697
   parameters:
     FAN_IN:
       default: 8
@@ -3997,6 +4816,33 @@ axi-run-reader:
       dsp: 0
       timing: met
       wns_ns: 2.011
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CURSORS: 8}
+      lut: 5885
+      ff: 1044
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.54
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CURSORS: 32}
+      lut: 23054
+      ff: 3827
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.998
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CURSORS: 64}
+      lut: 46336
+      ff: 7575
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.749
   # DATA_WIDTH is the read beat: DATA_WIDTH/128 quad rows
   parameters:
     DATA_WIDTH:
@@ -4026,6 +4872,15 @@ axi-row-writer:
       dsp: 0
       timing: met
       wns_ns: 4.509
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512}
+      lut: 856
+      ff: 1180
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.519
   parameters:
     DATA_WIDTH:
       default: 512
@@ -4089,6 +4944,42 @@ sort-engine:
       dsp: 0
       timing: met
       wns_ns: 2.652
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 1024, FAN_IN: 8}
+      lut: 14980
+      ff: 15700
+      bram36: 16.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.122
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 4096, FAN_IN: 32}
+      lut: 40444
+      ff: 35773
+      bram36: 20.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.998
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 4096, FAN_IN: 64}
+      lut: 81121
+      ff: 60685
+      bram36: 20.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.746
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512, CAPACITY: 16384, FAN_IN: 32}
+      lut: 41269
+      ff: 37263
+      bram36: 137.5
+      dsp: 0
+      timing: met
+      wns_ns: 4.892
   parameters:
     DATA_WIDTH:
       default: 512
@@ -4186,6 +5077,33 @@ stream-broadcast:
       dsp: 0
       timing: met
       wns_ns: 7.188
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 64}
+      lut: 5
+      ff: 2
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 7.328
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 512}
+      lut: 5
+      ff: 2
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 7.328
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 1024}
+      lut: 5
+      ff: 2
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 7.328
 
 axi-random-probe:
   _target_: dau_core.cores.CoreDefinition
@@ -4233,6 +5151,15 @@ axi-random-probe:
       dsp: 0
       timing: met
       wns_ns: 4.601
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {MAX_OUTSTANDING: 8}
+      lut: 218
+      ff: 238
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.337
 
 axi-burst-reader:
   _target_: dau_core.cores.CoreDefinition
@@ -4289,6 +5216,15 @@ axi-burst-reader:
       dsp: 0
       timing: met
       wns_ns: 3.582
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DATA_WIDTH: 64}
+      lut: 507
+      ff: 340
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.943
 
 axi-record-writer:
   _target_: dau_core.cores.CoreDefinition
@@ -4339,6 +5275,15 @@ axi-record-writer:
       dsp: 0
       timing: met
       wns_ns: 6.393
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 400
+      ff: 1266
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.73
 
 axi-write-mux:
   _target_: dau_core.cores.CoreDefinition
@@ -4389,6 +5334,15 @@ axi-write-mux:
       dsp: 0
       timing: met
       wns_ns: 7.786
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 132
+      ff: 4
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.98
 
 bram-stream-job:
   _target_: dau_core.cores.CoreDefinition
@@ -4573,6 +5527,24 @@ wide-row-predicate-filter:
       dsp: 0
       timing: violated
       wns_ns: -0.122
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 2051
+      ff: 1728
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.585
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 4109
+      ff: 3270
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.596
   count_port: selected_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -4683,6 +5655,24 @@ wide-row-predicate-select:
       dsp: 0
       timing: met
       wns_ns: 4.163
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 2076
+      ff: 1730
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.833
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 4440
+      ff: 3276
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.565
   contract_kind: wide-row-stream
   record_words: 2
   supports_pipeline_depth: true
@@ -4816,6 +5806,42 @@ wide-row-map-alu:
       dsp: 32
       timing: met
       wns_ns: 2.940
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 1, PIPELINE_DEPTH: 3}
+      lut: 698
+      ff: 872
+      bram36: 0.0
+      dsp: 4
+      timing: met
+      wns_ns: 5.77
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 2, PIPELINE_DEPTH: 3}
+      lut: 1357
+      ff: 1696
+      bram36: 0.0
+      dsp: 8
+      timing: met
+      wns_ns: 5.77
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, PIPELINE_DEPTH: 3}
+      lut: 2962
+      ff: 3388
+      bram36: 0.0
+      dsp: 16
+      timing: met
+      wns_ns: 5.77
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3}
+      lut: 5815
+      ff: 6615
+      bram36: 0.0
+      dsp: 32
+      timing: met
+      wns_ns: 5.77
   contract_kind: wide-row-stream
   record_words: 2
   supports_pipeline_depth: true
@@ -4962,6 +5988,51 @@ wide-group-table-sum:
       dsp: 0
       timing: met
       wns_ns: 3.556
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 6}
+      lut: 5659
+      ff: 1745
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.968
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 3}
+      lut: 5153
+      ff: 1671
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.9
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 4}
+      lut: 5270
+      ff: 1685
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.869
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, GROUP_BITS: 5}
+      lut: 5403
+      ff: 1707
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.899
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, GROUP_BITS: 6}
+      lut: 11112
+      ff: 2937
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.952
   count_port: aggregated_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -5081,6 +6152,33 @@ wide-grouped-field-sum-aggregation:
       dsp: 0
       timing: met
       wns_ns: 3.970
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
+      lut: 5050
+      ff: 4576
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.241
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
+      lut: 9627
+      ff: 7899
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.474
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
+      lut: 9627
+      ff: 7899
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.474
   count_port: group_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -5222,6 +6320,42 @@ wide-field-sum-aggregation:
       dsp: 0
       timing: met
       wns_ns: 0.727
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 1, FIELD_WIDTH: int32}
+      lut: 930
+      ff: 734
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.511
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 2, FIELD_WIDTH: int32}
+      lut: 1200
+      ff: 867
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.073
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4, FIELD_WIDTH: int32}
+      lut: 1767
+      ff: 1125
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.833
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 2897
+      ff: 1641
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.031
   count_port: aggregated_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -5340,6 +6474,15 @@ scratchpad:
       dsp: 0
       timing: met
       wns_ns: 5.296
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 1024, VALUE_WIDTH: int32}
+      lut: 83
+      ff: 210
+      bram36: 1.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.429
   storage_intent:
     - role: arena
       access: owned
@@ -5424,6 +6567,15 @@ keyed-state:
       dsp: 0
       timing: met
       wns_ns: 2.996
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 1024, FIELD_WIDTH: int32}
+      lut: 396
+      ff: 389
+      bram36: 2.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.001
   storage_intent:
     - role: state_table
       access: owned
@@ -5515,6 +6667,15 @@ session-gap:
       dsp: 0
       timing: met
       wns_ns: 2.423
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {CAPACITY: 1024, FIELD_WIDTH: int32}
+      lut: 549
+      ff: 575
+      bram36: 4.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.686
   storage_intent:
     - role: session_table
       access: owned
@@ -5599,3 +6760,12 @@ datetime-format:
       dsp: 17
       timing: met
       wns_ns: 1.599
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 350
+      ff: 425
+      bram36: 0.0
+      dsp: 17
+      timing: met
+      wns_ns: 4.387
