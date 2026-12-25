@@ -56,7 +56,9 @@ def named_plugins(node: Any) -> Any:
     and the arguments are their values. A plan already in this form is
     returned as it is."""
     if isinstance(node, list):
-        return [named_plugins(value) for value in node]
+        # a list of numbers is data (a literal's bytes, a pickled function),
+        # often large: it holds no call and is not walked
+        return node if node and type(node[0]) is int else [named_plugins(value) for value in node]
     if not isinstance(node, dict):
         return node
     named = {key: named_plugins(value) for key, value in node.items()}
