@@ -228,6 +228,8 @@ def test_a_plugin_function_is_named_by_library_and_symbol(tmp_path) -> None:
     assert named_plugins({"FfiPlugin": {"lib": "/a/b/libx.so", "symbol": "f", "kwargs": []}}) == {
         "FfiPlugin": {"lib": "libx", "symbol": "f", "kwargs": {}}
     }
+    data = list(range(64))
+    assert named_plugins({"literal": data})["literal"] is data
 
 
 def _nodes(node: object) -> list[dict]:
