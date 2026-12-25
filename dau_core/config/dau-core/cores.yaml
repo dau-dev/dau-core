@@ -547,6 +547,34 @@ grouped-field-aggregation:
       dsp: 0
       timing: met
       wns_ns: 6.279
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 0}
+      lut: 804
+      ff: 885
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.510
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 2}
+      lut: 1106
+      ff: 1011
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.307
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {FIELD_WIDTH: int32, SUM_FIELDS: 3}
+      lut: 1198
+      ff: 1078
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.279
   count_port: group_count
   contract_kind: row-stream
   # the quad row and the record, then SUM_FIELDS words after each
@@ -876,6 +904,25 @@ int32-record-gather:
       dsp: 0
       timing: met
       wns_ns: 6.693
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {IN_WORDS: 9, OUT_WORDS: 5}
+      lut: 770
+      ff: 689
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.961
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {IN_WORDS: 9, OUT_WORDS: 6}
+      lut: 717
+      ff: 709
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.693
   contract_kind: row-stream
   record_words_param: IN_WORDS
   output_record_words_param: OUT_WORDS
@@ -1601,6 +1648,52 @@ wide-streaming-top-k:
       dsp: 0
       timing: met
       wns_ns: 5.835
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {K: 8, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 2808
+      ff: 2296
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.476
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {K: 16, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 3977
+      ff: 3311
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.486
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {K: 32, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 6389
+      ff: 5391
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.438
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {K: 64, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 15166
+      ff: 9521
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.059
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {K: 128, SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 31304
+      ff: 17823
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.808
   count_port: top_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -3353,6 +3446,25 @@ row-unpack:
       dsp: 0
       timing: met
       wns_ns: 6.826
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {OUT_WIDTH: 1024, LAYOUTS: 1, FIELD_WIDTH: int32}
+      lut: 9755
+      ff: 1555
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.809
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {OUT_WIDTH: 1024, LAYOUTS: 2, FIELD_WIDTH: int32}
+      lut: 19553
+      ff: 1557
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.826
   contract_kind: row-stream
   record_words: 1
   output_record_words: 2
@@ -4030,6 +4142,43 @@ wide-key-membership-filter:
       dsp: 0
       timing: met
       wns_ns: 4.521
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, KEY_SPACE: 4096, KEY_WIDTH: int32}
+      lut: 2136
+      ff: 4826
+      bram36: 8.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.346
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, KEY_SPACE: 131072, KEY_WIDTH: int32}
+      lut: 2162
+      ff: 4911
+      bram36: 16.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.286
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, KEY_SPACE: 524288, KEY_WIDTH: int32}
+      lut: 2305
+      ff: 4977
+      bram36: 58.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.810
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, KEY_SPACE: 2097152, KEY_WIDTH: int32}
+      lut: 3352
+      ff: 5911
+      bram36: 228.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.521
   count_port: selected_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -5104,6 +5253,25 @@ stream-broadcast:
       dsp: 0
       timing: met
       wns_ns: 7.328
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {DATA_WIDTH: 512}
+      lut: 5
+      ff: 2
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.328
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {DATA_WIDTH: 1024}
+      lut: 5
+      ff: 2
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.328
 
 axi-random-probe:
   _target_: dau_core.cores.CoreDefinition
@@ -5225,6 +5393,16 @@ axi-burst-reader:
       dsp: 0
       timing: met
       wns_ns: 4.943
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {DATA_WIDTH: 64}
+      lut: 507
+      ff: 340
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.943
 
 axi-record-writer:
   _target_: dau_core.cores.CoreDefinition
@@ -5284,6 +5462,16 @@ axi-record-writer:
       dsp: 0
       timing: met
       wns_ns: 6.73
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {}
+      lut: 400
+      ff: 1266
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.730
 
 axi-write-mux:
   _target_: dau_core.cores.CoreDefinition
@@ -5343,6 +5531,16 @@ axi-write-mux:
       dsp: 0
       timing: met
       wns_ns: 6.98
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {}
+      lut: 132
+      ff: 4
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.980
 
 bram-stream-job:
   _target_: dau_core.cores.CoreDefinition
@@ -5545,6 +5743,16 @@ wide-row-predicate-filter:
       dsp: 0
       timing: met
       wns_ns: 5.596
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 4109
+      ff: 3270
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.596
   count_port: selected_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -5673,6 +5881,25 @@ wide-row-predicate-select:
       dsp: 0
       timing: met
       wns_ns: 5.565
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 2076
+      ff: 1730
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.833
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3, FIELD_WIDTH: int32}
+      lut: 4440
+      ff: 3276
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.565
   contract_kind: wide-row-stream
   record_words: 2
   supports_pipeline_depth: true
@@ -5842,6 +6069,16 @@ wide-row-map-alu:
       dsp: 32
       timing: met
       wns_ns: 5.77
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, PIPELINE_DEPTH: 3}
+      lut: 5815
+      ff: 6615
+      bram36: 0.0
+      dsp: 32
+      timing: met
+      wns_ns: 2.770
   contract_kind: wide-row-stream
   record_words: 2
   supports_pipeline_depth: true
@@ -6033,6 +6270,52 @@ wide-group-table-sum:
       dsp: 0
       timing: met
       wns_ns: 5.952
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4, GROUP_BITS: 6}
+      lut: 5659
+      ff: 1745
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.968
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4, GROUP_BITS: 3}
+      lut: 5153
+      ff: 1671
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.900
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4, GROUP_BITS: 4}
+      lut: 5270
+      ff: 1685
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.869
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4, GROUP_BITS: 5}
+      lut: 5403
+      ff: 1707
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.899
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, GROUP_BITS: 6}
+      lut: 11112
+      ff: 2937
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.952
   count_port: aggregated_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -6179,6 +6462,34 @@ wide-grouped-field-sum-aggregation:
       dsp: 0
       timing: met
       wns_ns: 5.474
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
+      lut: 5050
+      ff: 4576
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.241
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, MAX_GROUPS: 1024, FIELD_WIDTH: int32}
+      lut: 9627
+      ff: 7899
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.474
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, MAX_GROUPS: 16384, FIELD_WIDTH: int32}
+      lut: 9627
+      ff: 7899
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.474
   count_port: group_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -6356,6 +6667,16 @@ wide-field-sum-aggregation:
       dsp: 0
       timing: met
       wns_ns: 5.031
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 8, FIELD_WIDTH: int32}
+      lut: 2925
+      ff: 1641
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.097
   count_port: aggregated_count
   contract_kind: wide-row-stream
   record_words: 2
@@ -6769,3 +7090,13 @@ datetime-format:
       dsp: 17
       timing: met
       wns_ns: 4.387
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {}
+      lut: 355
+      ff: 425
+      bram36: 0.0
+      dsp: 17
+      timing: met
+      wns_ns: 1.404
