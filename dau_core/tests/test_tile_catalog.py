@@ -192,6 +192,60 @@ def test_a_contributed_tile_is_found_apart_from_the_catalog() -> None:
         root.remove("vendor-tiles")
 
 
+def test_a_shape_reads_the_modules_it_imports() -> None:
+    """A package's own expression function is named in a shape the way a
+    query names it, through the module the shape imports."""
+    from dau_core.tiles import TileExpression
+
+    shape = TileExpression(expression='polars.col("value").abs()', imports=["polars"])
+    assert shape.placeholders() == ("value",)
+    with pytest.raises(NameError, match="polars"):
+        TileExpression(expression='polars.col("value").abs()').evaluate()
+    with pytest.raises(ValueError, match="imports a module by its name"):
+        TileExpression(expression='pl.col("value")', imports=["polars.plugins"])
+
+
+def test_a_plugin_call_holds_its_keyword_arguments_as_values(tmp_path) -> None:
+    """Polars serializes a plugin call with its keyword arguments pickled. A
+    shape's plan holds them as values, so an argument can be read from the
+    call, and they pickle again into a plan polars reads back."""
+    import io
+    import json
+
+    import polars as pl
+
+    from dau_core.tiles import TileExpression, pickled_plugins, unpickled_plugins
+
+    library = tmp_path / "dau_example.abi3.so"
+    library.touch()
+    shape = TileExpression(
+        expression=(
+            f'polars.plugins.register_plugin_function(plugin_path={str(library)!r}, function_name="digest", '
+            'args=[pl.col("value")], kwargs={"length": length, "key": b"k"}, is_elementwise=True, use_abs_path=True)'
+        ),
+        imports=["polars"],
+    )
+    plan = shape.plan_json(("length",))
+    (call,) = [node["function"]["FfiPlugin"] for node in _nodes(plan) if "FfiPlugin" in node.get("function", {})]
+    assert (call["symbol"], call["kwargs"]) == ("digest", {"length": 2, "key": b"k"})
+    assert shape.placeholders(("length",)) == ("value", "length")
+    assert unpickled_plugins(plan) == plan
+    written = shape.evaluate(length=2).meta.serialize(format="json")
+    assert pickled_plugins(plan) == json.loads(written)
+    assert pl.Expr.deserialize(io.StringIO(json.dumps(pickled_plugins(plan))), format="json").meta.serialize(format="json") == written
+    assert unpickled_plugins({"FfiPlugin": {"symbol": "f", "kwargs": []}}) == {"FfiPlugin": {"symbol": "f", "kwargs": {}}}
+    data = list(range(64))
+    assert unpickled_plugins({"literal": data})["literal"] is data
+
+
+def _nodes(node: object) -> list[dict]:
+    if isinstance(node, dict):
+        return [node, *(found for value in node.values() for found in _nodes(value))]
+    if isinstance(node, list):
+        return [found for value in node for found in _nodes(value)]
+    return []
+
+
 def test_a_tile_validates_where_polars_is_not_installed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reading a shape's placeholders needs polars. Without it the
     declaration still loads, and a compiler, which has polars, checks the
