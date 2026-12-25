@@ -18,9 +18,10 @@ unpacker are chosen when a design is priced.
 
 from __future__ import annotations
 
+import pickle
 import re
 import warnings
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from enum import Enum
 from typing import Annotated, Any
 
@@ -28,7 +29,17 @@ from pydantic import Field, StrictInt, model_validator
 
 from .models import CheckedModel, ReadOnly
 
-__all__ = ("InputSource", "TileCore", "TileDefinition", "TileExpression", "TileInput", "TileKind", "TileOutput", "named_plugins")
+__all__ = (
+    "InputSource",
+    "TileCore",
+    "TileDefinition",
+    "TileExpression",
+    "TileInput",
+    "TileKind",
+    "TileOutput",
+    "pickled_plugins",
+    "unpickled_plugins",
+)
 
 
 # a config port's fixed value: an operator's name, an integer, or the values
@@ -48,28 +59,34 @@ def _column_names(node: Any) -> list[str]:
     return []
 
 
-def named_plugins(node: Any) -> Any:
-    """A serialized polars plan or expression with each plugin function
-    call in a form every machine agrees on. Polars writes the call with the
-    path of the library it loads and its keyword arguments pickled; here the
-    library is its name (``dau_example`` for ``.../dau_example.abi3.so``)
-    and the arguments are their values. A plan already in this form is
-    returned as it is."""
+def unpickled_plugins(node: Any) -> Any:
+    """A serialized polars plan or expression with the keyword arguments of
+    each plugin function call as their values. Polars writes them pickled,
+    as a list of bytes, which two calls cannot be compared through and an
+    argument cannot be read from. A plan already in this form is returned
+    as it is; :func:`pickled_plugins` is the way back."""
+    return _plugins(node, lambda kwargs: (pickle.loads(bytes(kwargs)) if kwargs else {}) if isinstance(kwargs, list) else kwargs)
+
+
+def pickled_plugins(node: Any) -> Any:
+    """A plan from :func:`unpickled_plugins` as polars reads it back: each
+    plugin function call's keyword arguments pickled again."""
+    # protocol 5 is what polars pickles a plugin's keyword arguments with
+    return _plugins(node, lambda kwargs: list(pickle.dumps(kwargs, protocol=5)) if isinstance(kwargs, dict) else kwargs)
+
+
+def _plugins(node: Any, written: Callable[[Any], Any]) -> Any:
     if isinstance(node, list):
         # a list of numbers is data (a literal's bytes, a pickled function),
         # often large: it holds no call and is not walked
-        return node if node and type(node[0]) is int else [named_plugins(value) for value in node]
+        return node if node and type(node[0]) is int else [_plugins(value, written) for value in node]
     if not isinstance(node, dict):
         return node
-    named = {key: named_plugins(value) for key, value in node.items()}
+    walked = {key: _plugins(value, written) for key, value in node.items()}
     call = node.get("FfiPlugin")
-    if isinstance(call, dict) and isinstance(call.get("kwargs"), list):
-        import pickle
-        from pathlib import PurePath
-
-        kwargs = pickle.loads(bytes(call["kwargs"])) if call["kwargs"] else {}
-        named["FfiPlugin"] = {**call, "lib": PurePath(call["lib"]).name.split(".")[0], "kwargs": kwargs}
-    return named
+    if isinstance(call, dict) and "kwargs" in call:
+        walked["FfiPlugin"] = {**call, "kwargs": written(call["kwargs"])}
+    return walked
 
 
 class TileKind(Enum):
@@ -260,8 +277,8 @@ class TileExpression(CheckedModel):
 
     def plan_json(self, arguments: tuple[str, ...] = ()) -> dict[str, Any]:
         """The shape as polars serializes it, over empty frames and with
-        every argument at a sample value, its plugin function calls named
-        (:func:`named_plugins`)."""
+        every argument at a sample value, with the keyword arguments of its
+        plugin function calls as values (:func:`unpickled_plugins`)."""
         import json
 
         import polars as pl
@@ -271,7 +288,7 @@ class TileExpression(CheckedModel):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")  # the JSON plan format is deprecated upstream
             text = built.serialize(format="json") if self.frame is not None else built.meta.serialize(format="json")
-        return named_plugins(json.loads(text))
+        return unpickled_plugins(json.loads(text))
 
     def placeholders(self, arguments: tuple[str, ...] = ()) -> tuple[str, ...]:
         """Every placeholder the shape names: its columns in tree order,

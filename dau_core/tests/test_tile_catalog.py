@@ -205,11 +205,16 @@ def test_a_shape_reads_the_modules_it_imports() -> None:
         TileExpression(expression='pl.col("value")', imports=["polars.plugins"])
 
 
-def test_a_plugin_function_is_named_by_library_and_symbol(tmp_path) -> None:
-    """Polars serializes a plugin call with the path of its library and its
-    keyword arguments pickled. A shape's plan names the library and holds
-    the arguments as values, so it reads the same on every machine."""
-    from dau_core.tiles import TileExpression, named_plugins
+def test_a_plugin_call_holds_its_keyword_arguments_as_values(tmp_path) -> None:
+    """Polars serializes a plugin call with its keyword arguments pickled. A
+    shape's plan holds them as values, so an argument can be read from the
+    call, and they pickle again into a plan polars reads back."""
+    import io
+    import json
+
+    import polars as pl
+
+    from dau_core.tiles import TileExpression, pickled_plugins, unpickled_plugins
 
     library = tmp_path / "dau_example.abi3.so"
     library.touch()
@@ -222,14 +227,15 @@ def test_a_plugin_function_is_named_by_library_and_symbol(tmp_path) -> None:
     )
     plan = shape.plan_json(("length",))
     (call,) = [node["function"]["FfiPlugin"] for node in _nodes(plan) if "FfiPlugin" in node.get("function", {})]
-    assert (call["lib"], call["symbol"], call["kwargs"]) == ("dau_example", "digest", {"length": 2, "key": b"k"})
+    assert (call["symbol"], call["kwargs"]) == ("digest", {"length": 2, "key": b"k"})
     assert shape.placeholders(("length",)) == ("value", "length")
-    assert named_plugins(plan) == plan
-    assert named_plugins({"FfiPlugin": {"lib": "/a/b/libx.so", "symbol": "f", "kwargs": []}}) == {
-        "FfiPlugin": {"lib": "libx", "symbol": "f", "kwargs": {}}
-    }
+    assert unpickled_plugins(plan) == plan
+    written = shape.evaluate(length=2).meta.serialize(format="json")
+    assert pickled_plugins(plan) == json.loads(written)
+    assert pl.Expr.deserialize(io.StringIO(json.dumps(pickled_plugins(plan))), format="json").meta.serialize(format="json") == written
+    assert unpickled_plugins({"FfiPlugin": {"symbol": "f", "kwargs": []}}) == {"FfiPlugin": {"symbol": "f", "kwargs": {}}}
     data = list(range(64))
-    assert named_plugins({"literal": data})["literal"] is data
+    assert unpickled_plugins({"literal": data})["literal"] is data
 
 
 def _nodes(node: object) -> list[dict]:

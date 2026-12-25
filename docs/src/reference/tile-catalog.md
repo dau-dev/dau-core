@@ -42,7 +42,7 @@ A shape is polars source text, in one of two forms.
 | `null_prefix` | `str \| None`     | How many of a partition's first rows the expression is null on, as an integer expression over the arguments: `window - 1`.                                 |
 | `imports`     | `tuple[str, ...]` | Modules the text reads by name besides `pl`, for a package's own expression function: `dau_example.digest(pl.col("value"))` with `imports: [dau_example]`. |
 
-`plan_json` returns the shape as polars serializes it. A plugin function call is written there with its library's name and its keyword arguments as values, where polars writes the library's path and the arguments pickled; `dau_core.tiles.named_plugins` puts any serialized plan in that form.
+`plan_json` returns the shape as polars serializes it, except that a plugin function call's keyword arguments are their values, where polars writes them pickled. `dau_core.tiles.unpickled_plugins` puts any serialized plan in that form and `pickled_plugins` turns it back into one polars reads.
 
 ## `TileCore`
 
