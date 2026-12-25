@@ -938,8 +938,13 @@ unpacker are chosen when a design is priced.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code></p></td>
 <td><p>How many of a partition’s first rows the expression is null on, as an integer expression over the arguments: <code class="docutils literal notranslate"><span class="pre">window</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">imports</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tuple[str,</span> <span class="pre">...]</span></code></p></td>
+<td><p>Modules the text reads by name besides <code class="docutils literal notranslate"><span class="pre">pl</span></code>, for a package’s own expression function: <code class="docutils literal notranslate"><span class="pre">dau_example.digest(pl.col(&quot;value&quot;))</span></code> with <code class="docutils literal notranslate"><span class="pre">imports:</span> <span class="pre">[dau_example]</span></code>.</p></td>
+</tr>
 </tbody>
 </table>
+<p><code class="docutils literal notranslate"><span class="pre">plan_json</span></code> returns the shape as polars serializes it, except that a plugin function call’s keyword arguments are their values, where polars writes them pickled. <code class="docutils literal notranslate"><span class="pre">dau_core.tiles.unpickled_plugins</span></code> puts any serialized plan in that form and <code class="docutils literal notranslate"><span class="pre">pickled_plugins</span></code> turns it back into one polars reads.</p>
 </section>
 <section id="tilecore">
 <h2><code class="docutils literal notranslate"><span class="pre">TileCore</span></code><a class="headerlink" href="#tilecore" title="Link to this heading">¶</a></h2>

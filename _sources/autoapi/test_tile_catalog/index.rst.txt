@@ -35,6 +35,9 @@ Functions
    test_tile_catalog.test_a_shape_counts_the_rows_it_is_null_on
    test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width
    test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog
+   test_tile_catalog.test_a_shape_reads_the_modules_it_imports
+   test_tile_catalog.test_a_plugin_call_holds_its_keyword_arguments_as_values
+   test_tile_catalog._nodes
    test_tile_catalog.test_a_tile_validates_where_polars_is_not_installed
    test_tile_catalog.test_two_uses_of_one_core_need_labels_and_qualified_config
    test_tile_catalog.test_the_catalog_composes_and_an_unknown_tile_is_refused
@@ -65,6 +68,21 @@ Module Contents
    A tile composed under another package's group is a tile, and a
    compiler can ask for the ones dau-core did not declare.
 
+
+.. py:function:: test_a_shape_reads_the_modules_it_imports() -> None
+
+   A package's own expression function is named in a shape the way a
+   query names it, through the module the shape imports.
+
+
+.. py:function:: test_a_plugin_call_holds_its_keyword_arguments_as_values(tmp_path) -> None
+
+   Polars serializes a plugin call with its keyword arguments pickled. A
+   shape's plan holds them as values, so an argument can be read from the
+   call, and they pickle again into a plan polars reads back.
+
+
+.. py:function:: _nodes(node: object) -> list[dict]
 
 .. py:function:: test_a_tile_validates_where_polars_is_not_installed(monkeypatch: pytest.MonkeyPatch) -> None
 

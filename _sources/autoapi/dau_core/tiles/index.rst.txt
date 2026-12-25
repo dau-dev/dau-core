@@ -38,8 +38,32 @@ Classes
    dau_core.tiles.TileDefinition
 
 
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_core.tiles.unpickled_plugins
+   dau_core.tiles.pickled_plugins
+
+
 Module Contents
 ---------------
+
+.. py:function:: unpickled_plugins(node: Any) -> Any
+
+   A serialized polars plan or expression with the keyword arguments of
+   each plugin function call as their values. Polars writes them pickled,
+   as a list of bytes, which two calls cannot be compared through and an
+   argument cannot be read from. A plan already in this form is returned
+   as it is; :func:`pickled_plugins` is the way back.
+
+
+.. py:function:: pickled_plugins(node: Any) -> Any
+
+   A plan from :func:`unpickled_plugins` as polars reads it back: each
+   plugin function call's keyword arguments pickled again.
+
 
 .. py:class:: TileKind(*args, **kwds)
 
@@ -336,7 +360,10 @@ Module Contents
    placeholder frame, for a shape an expression cannot state: a group-by,
    a join against ``other``, a sort or a row limit
    (``'frame.sort("key", descending=True).head(k)'``). Either may read the
-   tile's arguments as bare names. ``config`` holds the config values this
+   tile's arguments as bare names, and the modules in ``imports`` by their
+   names: a package's own expression function is written as a query writes
+   it (``'dau_example.digest(pl.col("value"))'`` with ``imports:
+   [dau_example]``). ``config`` holds the config values this
    shape selects (the operator), keyed by port, or by ``label.port`` in a
    tile with more than one core. ``null_prefix`` is how many of a
    partition's first rows the expression is null on, as an integer
@@ -375,6 +402,12 @@ Module Contents
 
 
 
+   .. py:attribute:: imports
+      :type:  tuple[str, ...]
+      :value: ()
+
+
+
    .. py:method:: _one_form() -> TileExpression
 
 
@@ -389,7 +422,8 @@ Module Contents
 
       The shape as polars builds it: a ``pl.Expr``, or a ``LazyFrame``
       for a frame query. ``names`` binds what the text reads besides
-      ``pl``: the frames and the arguments. Needs polars installed.
+      ``pl`` and the shape's imports: the frames and the arguments. Needs
+      polars installed.
 
 
 
@@ -403,7 +437,8 @@ Module Contents
    .. py:method:: plan_json(arguments: tuple[str, ...] = ()) -> dict[str, Any]
 
       The shape as polars serializes it, over empty frames and with
-      every argument at a sample value.
+      every argument at a sample value, with the keyword arguments of its
+      plugin function calls as values (:func:`unpickled_plugins`).
 
 
 

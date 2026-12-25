@@ -34,12 +34,15 @@ unpacker are chosen when a design is priced.
 
 A shape is polars source text, in one of two forms.
 
-| Field         | Type          | Description                                                                                                                            |
-| ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `expression`  | `str \| None` | An expression over placeholder columns: `pl.col("value") < pl.col("bound")`.                                                           |
-| `frame`       | `str \| None` | A query over a placeholder `frame`, for a shape an expression cannot state: a group-by, a join against `other`, a sort or a row limit. |
-| `config`      | mapping       | The config values this shape selects, usually the operator. Keyed by port, or by `label.port` in a tile with more than one core.       |
-| `null_prefix` | `str \| None` | How many of a partition's first rows the expression is null on, as an integer expression over the arguments: `window - 1`.             |
+| Field         | Type              | Description                                                                                                                                                |
+| ------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `expression`  | `str \| None`     | An expression over placeholder columns: `pl.col("value") < pl.col("bound")`.                                                                               |
+| `frame`       | `str \| None`     | A query over a placeholder `frame`, for a shape an expression cannot state: a group-by, a join against `other`, a sort or a row limit.                     |
+| `config`      | mapping           | The config values this shape selects, usually the operator. Keyed by port, or by `label.port` in a tile with more than one core.                           |
+| `null_prefix` | `str \| None`     | How many of a partition's first rows the expression is null on, as an integer expression over the arguments: `window - 1`.                                 |
+| `imports`     | `tuple[str, ...]` | Modules the text reads by name besides `pl`, for a package's own expression function: `dau_example.digest(pl.col("value"))` with `imports: [dau_example]`. |
+
+`plan_json` returns the shape as polars serializes it, except that a plugin function call's keyword arguments are their values, where polars writes them pickled. `dau_core.tiles.unpickled_plugins` puts any serialized plan in that form and `pickled_plugins` turns it back into one polars reads.
 
 ## `TileCore`
 

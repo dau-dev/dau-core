@@ -826,7 +826,16 @@
     <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#module-contents">Module Contents</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.tiles.unpickled_plugins">unpickled_plugins()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.tiles.pickled_plugins">pickled_plugins()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tiles.TileKind">TileKind</a>
@@ -973,6 +982,9 @@
     <a href="#dau_core.tiles.TileExpression.null_prefix">TileExpression.null_prefix</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileExpression.imports">TileExpression.imports</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression._one_form">TileExpression._one_form()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1095,8 +1107,38 @@ unpacker are chosen when a design is priced.</p>
 </tbody>
 </table>
 </section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.tiles.unpickled_plugins" title="dau_core.tiles.unpickled_plugins"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unpickled_plugins</span></code></a>(node) → Any</p></td>
+<td><p>A serialized polars plan or expression with the keyword arguments of</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.tiles.pickled_plugins" title="dau_core.tiles.pickled_plugins"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pickled_plugins</span></code></a>(node) → Any</p></td>
+<td><p>A plan from <a class="reference internal" href="#dau_core.tiles.unpickled_plugins" title="dau_core.tiles.unpickled_plugins"><code class="xref py py-func docutils literal notranslate"><span class="pre">unpickled_plugins()</span></code></a> as polars reads it back: each</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="module-contents">
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.tiles.unpickled_plugins">
+<span class="sig-prename descclassname"><span class="pre">dau_core.tiles.</span></span><span class="sig-name descname"><span class="pre">unpickled_plugins</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#dau_core.tiles.unpickled_plugins" title="Link to this definition">¶</a></dt>
+<dd><p>A serialized polars plan or expression with the keyword arguments of
+each plugin function call as their values. Polars writes them pickled,
+as a list of bytes, which two calls cannot be compared through and an
+argument cannot be read from. A plan already in this form is returned
+as it is; <a class="reference internal" href="#dau_core.tiles.pickled_plugins" title="dau_core.tiles.pickled_plugins"><code class="xref py py-func docutils literal notranslate"><span class="pre">pickled_plugins()</span></code></a> is the way back.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.tiles.pickled_plugins">
+<span class="sig-prename descclassname"><span class="pre">dau_core.tiles.</span></span><span class="sig-name descname"><span class="pre">pickled_plugins</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#dau_core.tiles.pickled_plugins" title="Link to this definition">¶</a></dt>
+<dd><p>A plan from <a class="reference internal" href="#dau_core.tiles.unpickled_plugins" title="dau_core.tiles.unpickled_plugins"><code class="xref py py-func docutils literal notranslate"><span class="pre">unpickled_plugins()</span></code></a> as polars reads it back: each
+plugin function call’s keyword arguments pickled again.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_core.tiles.TileKind">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.tiles.</span></span><span class="sig-name descname"><span class="pre">TileKind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_core.tiles.TileKind" title="Link to this definition">¶</a></dt>
@@ -1377,7 +1419,10 @@ from the staging.</p>
 placeholder frame, for a shape an expression cannot state: a group-by,
 a join against <code class="docutils literal notranslate"><span class="pre">other</span></code>, a sort or a row limit
 (<code class="docutils literal notranslate"><span class="pre">'frame.sort(&quot;key&quot;,</span> <span class="pre">descending=True).head(k)'</span></code>). Either may read the
-tile’s arguments as bare names. <code class="docutils literal notranslate"><span class="pre">config</span></code> holds the config values this
+tile’s arguments as bare names, and the modules in <code class="docutils literal notranslate"><span class="pre">imports</span></code> by their
+names: a package’s own expression function is written as a query writes
+it (<code class="docutils literal notranslate"><span class="pre">'dau_example.digest(pl.col(&quot;value&quot;))'</span></code> with <code class="docutils literal notranslate"><span class="pre">imports:</span>
+<span class="pre">[dau_example]</span></code>). <code class="docutils literal notranslate"><span class="pre">config</span></code> holds the config values this
 shape selects (the operator), keyed by port, or by <code class="docutils literal notranslate"><span class="pre">label.port</span></code> in a
 tile with more than one core. <code class="docutils literal notranslate"><span class="pre">null_prefix</span></code> is how many of a
 partition’s first rows the expression is null on, as an integer
@@ -1409,6 +1454,11 @@ validated to form a valid model.</p>
 <span class="sig-name descname"><span class="pre">null_prefix</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.tiles.TileExpression.null_prefix" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.tiles.TileExpression.imports">
+<span class="sig-name descname"><span class="pre">imports</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></em><a class="headerlink" href="#dau_core.tiles.TileExpression.imports" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_core.tiles.TileExpression._one_form">
 <span class="sig-name descname"><span class="pre">_one_form</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.tiles.TileExpression" title="dau_core.tiles.TileExpression"><span class="pre">TileExpression</span></a></span></span><a class="headerlink" href="#dau_core.tiles.TileExpression._one_form" title="Link to this definition">¶</a></dt>
@@ -1425,7 +1475,8 @@ validated to form a valid model.</p>
 <span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#dau_core.tiles.TileExpression.evaluate" title="Link to this definition">¶</a></dt>
 <dd><p>The shape as polars builds it: a <code class="docutils literal notranslate"><span class="pre">pl.Expr</span></code>, or a <code class="docutils literal notranslate"><span class="pre">LazyFrame</span></code>
 for a frame query. <code class="docutils literal notranslate"><span class="pre">names</span></code> binds what the text reads besides
-<code class="docutils literal notranslate"><span class="pre">pl</span></code>: the frames and the arguments. Needs polars installed.</p>
+<code class="docutils literal notranslate"><span class="pre">pl</span></code> and the shape’s imports: the frames and the arguments. Needs
+polars installed.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1439,7 +1490,8 @@ the tile’s arguments at the values given.</p>
 <dt class="sig sig-object py" id="dau_core.tiles.TileExpression.plan_json">
 <span class="sig-name descname"><span class="pre">plan_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arguments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_core.tiles.TileExpression.plan_json" title="Link to this definition">¶</a></dt>
 <dd><p>The shape as polars serializes it, over empty frames and with
-every argument at a sample value.</p>
+every argument at a sample value, with the keyword arguments of its
+plugin function calls as values (<a class="reference internal" href="#dau_core.tiles.unpickled_plugins" title="dau_core.tiles.unpickled_plugins"><code class="xref py py-func docutils literal notranslate"><span class="pre">unpickled_plugins()</span></code></a>).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1584,7 +1636,16 @@ answers <code class="docutils literal notranslate"><span class="pre">expression<
     <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#module-contents">Module Contents</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.tiles.unpickled_plugins">unpickled_plugins()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.tiles.pickled_plugins">pickled_plugins()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tiles.TileKind">TileKind</a>
@@ -1729,6 +1790,9 @@ answers <code class="docutils literal notranslate"><span class="pre">expression<
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression.null_prefix">TileExpression.null_prefix</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileExpression.imports">TileExpression.imports</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileExpression._one_form">TileExpression._one_form()</a>
