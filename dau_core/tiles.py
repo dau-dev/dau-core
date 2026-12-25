@@ -28,7 +28,7 @@ from pydantic import Field, StrictInt, model_validator
 
 from .models import CheckedModel, ReadOnly
 
-__all__ = ("InputSource", "TileCore", "TileDefinition", "TileExpression", "TileInput", "TileKind", "TileOutput")
+__all__ = ("InputSource", "TileCore", "TileDefinition", "TileExpression", "TileInput", "TileKind", "TileOutput", "named_plugins")
 
 
 # a config port's fixed value: an operator's name, an integer, or the values
@@ -46,6 +46,28 @@ def _column_names(node: Any) -> list[str]:
     if isinstance(node, list):
         return [name for value in node for name in _column_names(value)]
     return []
+
+
+def named_plugins(node: Any) -> Any:
+    """A serialized polars plan or expression with each plugin function
+    call in a form every machine agrees on. Polars writes the call with the
+    path of the library it loads and its keyword arguments pickled; here the
+    library is its name (``dau_example`` for ``.../dau_example.abi3.so``)
+    and the arguments are their values. A plan already in this form is
+    returned as it is."""
+    if isinstance(node, list):
+        return [named_plugins(value) for value in node]
+    if not isinstance(node, dict):
+        return node
+    named = {key: named_plugins(value) for key, value in node.items()}
+    call = node.get("FfiPlugin")
+    if isinstance(call, dict) and isinstance(call.get("kwargs"), list):
+        import pickle
+        from pathlib import PurePath
+
+        kwargs = pickle.loads(bytes(call["kwargs"])) if call["kwargs"] else {}
+        named["FfiPlugin"] = {**call, "lib": PurePath(call["lib"]).name.split(".")[0], "kwargs": kwargs}
+    return named
 
 
 class TileKind(Enum):
@@ -178,7 +200,10 @@ class TileExpression(CheckedModel):
     placeholder frame, for a shape an expression cannot state: a group-by,
     a join against ``other``, a sort or a row limit
     (``'frame.sort("key", descending=True).head(k)'``). Either may read the
-    tile's arguments as bare names. ``config`` holds the config values this
+    tile's arguments as bare names, and the modules in ``imports`` by their
+    names: a package's own expression function is written as a query writes
+    it (``'dau_example.digest(pl.col("value"))'`` with ``imports:
+    [dau_example]``). ``config`` holds the config values this
     shape selects (the operator), keyed by port, or by ``label.port`` in a
     tile with more than one core. ``null_prefix`` is how many of a
     partition's first rows the expression is null on, as an integer
@@ -192,9 +217,13 @@ class TileExpression(CheckedModel):
     frame: str | None = None
     config: Annotated[Mapping[str, ConfigValue], *ReadOnly] = {}
     null_prefix: str | None = None
+    imports: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def _one_form(self) -> TileExpression:
+        for module in self.imports:
+            if not module.isidentifier():
+                raise ValueError(f"a shape imports a module by its name, which the text then reads; {module!r} is not one name")
         if (self.expression is None) == (self.frame is None):
             raise ValueError("a shape is an expression or a frame query, one of the two")
         if self.null_prefix is not None and self.expression is None:
@@ -209,12 +238,16 @@ class TileExpression(CheckedModel):
     def evaluate(self, **names: Any) -> Any:
         """The shape as polars builds it: a ``pl.Expr``, or a ``LazyFrame``
         for a frame query. ``names`` binds what the text reads besides
-        ``pl``: the frames and the arguments. Needs polars installed."""
+        ``pl`` and the shape's imports: the frames and the arguments. Needs
+        polars installed."""
+        from importlib import import_module
+
         import polars as pl
 
         # catalog text is code, as a hydra `_target_` is: evaluated with no
         # builtins and only the names given
-        return eval(self.text, {"__builtins__": {}}, {"pl": pl, **names})
+        modules = {module: import_module(module) for module in self.imports}
+        return eval(self.text, {"__builtins__": {}}, {"pl": pl, **modules, **names})
 
     def null_rows(self, **arguments: int) -> int:
         """How many of a partition's first rows the shape is null on, with
@@ -225,7 +258,8 @@ class TileExpression(CheckedModel):
 
     def plan_json(self, arguments: tuple[str, ...] = ()) -> dict[str, Any]:
         """The shape as polars serializes it, over empty frames and with
-        every argument at a sample value."""
+        every argument at a sample value, its plugin function calls named
+        (:func:`named_plugins`)."""
         import json
 
         import polars as pl
@@ -235,7 +269,7 @@ class TileExpression(CheckedModel):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")  # the JSON plan format is deprecated upstream
             text = built.serialize(format="json") if self.frame is not None else built.meta.serialize(format="json")
-        return json.loads(text)
+        return named_plugins(json.loads(text))
 
     def placeholders(self, arguments: tuple[str, ...] = ()) -> tuple[str, ...]:
         """Every placeholder the shape names: its columns in tree order,

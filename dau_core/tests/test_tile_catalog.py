@@ -192,6 +192,52 @@ def test_a_contributed_tile_is_found_apart_from_the_catalog() -> None:
         root.remove("vendor-tiles")
 
 
+def test_a_shape_reads_the_modules_it_imports() -> None:
+    """A package's own expression function is named in a shape the way a
+    query names it, through the module the shape imports."""
+    from dau_core.tiles import TileExpression
+
+    shape = TileExpression(expression='polars.col("value").abs()', imports=["polars"])
+    assert shape.placeholders() == ("value",)
+    with pytest.raises(NameError, match="polars"):
+        TileExpression(expression='polars.col("value").abs()').evaluate()
+    with pytest.raises(ValueError, match="imports a module by its name"):
+        TileExpression(expression='pl.col("value")', imports=["polars.plugins"])
+
+
+def test_a_plugin_function_is_named_by_library_and_symbol(tmp_path) -> None:
+    """Polars serializes a plugin call with the path of its library and its
+    keyword arguments pickled. A shape's plan names the library and holds
+    the arguments as values, so it reads the same on every machine."""
+    from dau_core.tiles import TileExpression, named_plugins
+
+    library = tmp_path / "dau_example.abi3.so"
+    library.touch()
+    shape = TileExpression(
+        expression=(
+            f'polars.plugins.register_plugin_function(plugin_path={str(library)!r}, function_name="digest", '
+            'args=[pl.col("value")], kwargs={"length": length, "key": b"k"}, is_elementwise=True, use_abs_path=True)'
+        ),
+        imports=["polars"],
+    )
+    plan = shape.plan_json(("length",))
+    (call,) = [node["function"]["FfiPlugin"] for node in _nodes(plan) if "FfiPlugin" in node.get("function", {})]
+    assert (call["lib"], call["symbol"], call["kwargs"]) == ("dau_example", "digest", {"length": 2, "key": b"k"})
+    assert shape.placeholders(("length",)) == ("value", "length")
+    assert named_plugins(plan) == plan
+    assert named_plugins({"FfiPlugin": {"lib": "/a/b/libx.so", "symbol": "f", "kwargs": []}}) == {
+        "FfiPlugin": {"lib": "libx", "symbol": "f", "kwargs": {}}
+    }
+
+
+def _nodes(node: object) -> list[dict]:
+    if isinstance(node, dict):
+        return [node, *(found for value in node.values() for found in _nodes(value))]
+    if isinstance(node, list):
+        return [found for value in node for found in _nodes(value)]
+    return []
+
+
 def test_a_tile_validates_where_polars_is_not_installed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reading a shape's placeholders needs polars. Without it the
     declaration still loads, and a compiler, which has polars, checks the
