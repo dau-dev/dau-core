@@ -123,7 +123,7 @@ def test_handle_table_aperture_matches_the_generator_that_emits_it():
 
 def test_register_block_snapshot_reads_identity_status_and_counters_as_u32_words():
     snapshot = RegisterBlockSnapshot(
-        platform_id="DPV1",
+        platform_id="PRB1",
         build_id=0x1122_3344_5566_7788,
         status=0x0000_0003,
         operator_bitmap=0b101,
@@ -147,7 +147,7 @@ def test_register_block_snapshot_reads_identity_status_and_counters_as_u32_words
     )
 
     assert snapshot.read_u32(RegisterOffset.MAGIC) == DAU_MAGIC_WORD
-    assert snapshot.read_u32(RegisterOffset.PLATFORM_ID) == int.from_bytes(b"DPV1", "little")
+    assert snapshot.read_u32(RegisterOffset.PLATFORM_ID) == int.from_bytes(b"PRB1", "little")
     assert snapshot.read_u32(RegisterOffset.BUILD_ID_LOW) == 0x5566_7788
     assert snapshot.read_u32(RegisterOffset.BUILD_ID_HIGH) == 0x1122_3344
     assert snapshot.read_u32(RegisterOffset.STATUS) == 0x0000_0003
@@ -272,7 +272,7 @@ def test_packaged_identity_register_hdl_advertises_the_current_register_map():
 
 def test_device_capabilities_report_supported_operations_and_dma_constraints():
     capabilities = DeviceCapabilities(
-        platform_id="dpv1",
+        platform_id="probe",
         pci_vendor_id=0x10EE,
         pci_device_id=0x7011,
         register_map_version=RegisterMapVersion(0, 1),
@@ -306,7 +306,7 @@ def test_device_capabilities_keep_host_computed_operators_apart_from_hardware():
         supports_group_by=False,
     )
     capabilities = DeviceCapabilities(
-        platform_id="dpv1",
+        platform_id="probe",
         pci_vendor_id=0x10EE,
         pci_device_id=0x7011,
         register_map_version=RegisterMapVersion(0, 2),

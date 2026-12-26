@@ -2589,7 +2589,7 @@ normal-cdf:
       internal_bits: 52
       table_bits: 10
       degree: 3
-  # Measured 2026-08-09 on the dpv1 part. MEETS 125 MHz, which the
+  # Measured 2026-08-09 on xc7a200tfbg484-2. MEETS 125 MHz, which the
   # correctly-rounded exp point does not.
   #
   # The first measurement was WNS -9.576: the segment index was a division by
@@ -3268,7 +3268,10 @@ row-unpack:
   # flops fewer. These runs leave the descriptors ports, so a second layout
   # measures as a second extractor (18119 LUT at 1024); a design binds them
   # to constants, where a layout is wiring and one mux.
-  measured_from: 1:afef6f9934d8b2f93ef14d7be3691d3e85fd546c1cfa46eb1f8e068976df605e
+  #
+  # Re-stamped 2026-12-26 for a comment-only edit to the source: its
+  # `verilator -E -P` output is byte-identical before and after.
+  measured_from: 1:d695dba1d019be523e523eb2fae425a9ac604bf608edddc4f863487cdccd05e9
   resources:
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
@@ -4347,16 +4350,16 @@ broadcast-hash-join:
   # membership filter, and that ratio IS the join tier's ceiling.
   #
   # THE CEILING, stated per part so it does not have to be re-derived:
-  #   * dpv1 (xc7a200t, 335 budgeted of 365 on the part): the largest rung
+  #   * xc7a200t (335 budgeted of 365 on the part): the largest rung
   #     that fits is 65,536 keys at 194 BRAM36 (58% of budget). 2^17 places
   #     388, which is 106.3% of the PART -- synthesizable, unplaceable. The
   #     budget's true maximum is 335/97 * 32768 = 113,154 keys.
-  #   * dpv2 (xc7k325t, 415 budgeted of 445): 2^17 fits at 388 (93.5% of
+  #   * xc7k325t (415 budgeted of 445): 2^17 fits at 388 (93.5% of
   #     budget, 87.2% of part) but leaves 27 BRAM36 for the rest of the
   #     composition. True maximum 415/97 * 32768 = 140,190 keys.
   # Against TPC-H SF1 that puts supplier (10K) inside the ceiling on both
-  # boards and customer (150K) outside it on both -- by 7% on dpv2. The
-  # 2^17 point is recorded ANYWAY, over-budget on dpv1, so the planner
+  # parts and customer (150K) outside it on both -- by 7% on xc7k325t. The
+  # 2^17 point is recorded ANYWAY, over-budget on xc7a200t, so the planner
   # refuses it by arithmetic against a measured number instead of refusing
   # it as unmeasured. Both parts meet 8 ns at every rung.
   measured_from: 1:e21a471156f4e1a2536312460164c24b987a273fbc8c38254f026acc507b8d50
@@ -4433,9 +4436,9 @@ broadcast-hash-join:
       dsp: 0
       timing: met
       wns_ns: 3.852
-    # 388 BRAM36: over the dpv1 BUDGET and over the xc7a200t PART (106.3%).
+    # 388 BRAM36: over the 335 BUDGET and over the xc7a200t PART (106.3%).
     # Recorded so the refusal is priced rather than unmeasured; it is a
-    # dpv2-only point.
+    # xc7k325t-only point.
     - part: xc7a200tfbg484-2
       clock_ns: 8.0
       params: {KEY_SPACE: 131072, FIELD_WIDTH: int32}
@@ -6960,7 +6963,7 @@ session-gap:
       maximum: 32
       choices: [int32]
   # OOC on both parts, 8 ns, CAPACITY=1024. 1024 x 128-bit slots = exactly
-  # four RAMB36. The dpv1 margin is the tightest of the stateful cores (the
+  # four RAMB36. The xc7a200t margin is the tightest of the stateful cores (the
   # 33-bit gap compare plus the 128-bit slot path) but met.
   #
   # RE-MEASURED 2026-08-16, same cause as the keyed state core beside it: the

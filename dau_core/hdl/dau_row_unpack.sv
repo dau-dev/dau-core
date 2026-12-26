@@ -13,7 +13,7 @@
 // expect). One input word in, two output words out, order and count
 // preserved. dau_core.operators.unpack_rows is the golden.
 //
-// Why this core exists: the dpv1 scan feed is DDR-BYTE-bandwidth-bound
+// Why this core exists: an Artix-7 scan feed is DDR-BYTE-bandwidth-bound
 // (~970 MB/s profiled). Staging rows PACKED to DDR (fewer bytes/row) and
 // widening them on-chip here ~doubles rows/sec off DDR AND halves the host
 // DMA, with the operators downstream unchanged. It covers packed rows up to
