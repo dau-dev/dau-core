@@ -54,6 +54,13 @@ Rendering a checked-in core raises an error.
 `ResourceMeasurement` has `part`, `clock_ns`, `params`, `lut`, `ff`,
 `bram36`, `dsp`, `timing`, `wns_ns`, and exposes `usable_envelope()`.
 
+`ResourcePoints` holds points kept outside the package that declares a
+core: `cores` maps a core name to `CorePoints` (`measured_from`,
+`resources`). It is an option of the `points` config group, and
+`dau_core.registry.core()` returns each core with the selected options'
+points added (`CoreDefinition.with_points()`). See
+[How to measure a resource envelope](../how-to/measure-a-resource-envelope.md).
+
 `CoreDefinition.resource_measurement(part=, clock_ns=, params=)` returns the
 point for an exact coordinate and raises `UnmeasuredResourceError` when no
 point matches. It does not interpolate or extrapolate. The point's

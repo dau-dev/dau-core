@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING
 
 from ccflow import LazyRegistry
 
-from .cores import CoreDefinition, CoreKind, CoreRole
+from .cores import CoreDefinition, CoreKind, CorePoints, CoreRole, ResourcePoints
 from .tiles import TileDefinition
 
 if TYPE_CHECKING:
@@ -31,6 +31,11 @@ if TYPE_CHECKING:
 
 # the hydra target of a catalog tile, which shares the composed groups with cores
 _TILE_TARGET = f"{TileDefinition.__module__}.{TileDefinition.__qualname__}"
+# the composed group of ResourcePoints options
+_POINTS_GROUP = "points"
+# (definition, points) -> the definition with those points, so a core looked
+# up twice is the same object twice; the key objects are kept alive here
+_WITH_POINTS: dict[tuple[int, tuple[int, ...]], tuple[CoreDefinition, tuple[CorePoints, ...], CoreDefinition]] = {}
 
 
 class UnknownCoreError(KeyError):
@@ -65,8 +70,29 @@ def _groups() -> tuple[tuple[str, ModelRegistry], ...]:
         load_config()
     own = root.models.get("dau-core")
     groups: list[tuple[str, ModelRegistry]] = [("dau-core", own)] if own is not None else []
-    groups.extend((name, group) for name, group in root.models.items() if name != "dau-core" and hasattr(group, "models"))
+    groups.extend((name, group) for name, group in root.models.items() if name not in ("dau-core", _POINTS_GROUP) and hasattr(group, "models"))
     return tuple(groups)
+
+
+def _with_points(definition: CoreDefinition) -> CoreDefinition:
+    """``definition`` with the points every selected ``points`` option has for it."""
+    from ccflow import ModelRegistry
+
+    group = ModelRegistry.root().models.get(_POINTS_GROUP)
+    if group is None or not hasattr(group, "models"):
+        return definition
+    points = tuple(
+        option.cores[definition.name] for option in group.models.values() if isinstance(option, ResourcePoints) and definition.name in option.cores
+    )
+    if not points:
+        return definition
+    key = (id(definition), tuple(id(entry) for entry in points))
+    if key not in _WITH_POINTS:
+        merged = definition
+        for entry in points:
+            merged = merged.with_points(entry)
+        _WITH_POINTS[key] = (definition, points, merged)
+    return _WITH_POINTS[key][2]
 
 
 def _entry(group: ModelRegistry, name: str) -> CoreDefinition | None:
@@ -114,7 +140,7 @@ def _declared(name: str) -> tuple[str, CoreDefinition]:
     if found is None:
         known = sorted(loaded_cores())
         raise UnknownCoreError(f"unknown core {name!r}; known: {known}")
-    return found_in, found
+    return found_in, _with_points(found)
 
 
 def core(name: str) -> CoreDefinition:
@@ -172,7 +198,7 @@ def loaded_cores() -> Mapping[str, CoreDefinition]:
                     "silently would let a design mean two different things."
                 )
             cores[name] = model
-    return cores
+    return {name: _with_points(model) for name, model in cores.items()}
 
 
 def core_for_module(module: str) -> CoreDefinition:
