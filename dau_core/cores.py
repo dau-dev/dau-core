@@ -678,6 +678,21 @@ class CoreDefinition(CheckedModel):
         words = self.output_record_words_max if self.output_record_words_variable else self.effective_output_record_words(params)
         return None if words is None else records * words
 
+    def with_points(self, points: CorePoints) -> CoreDefinition:
+        """This core with the measurements of a ``points`` option added.
+
+        The option's points are checked as the core's own are: each names
+        exactly the declared parameters, and none repeats a coordinate the
+        core already has. An option measured from other HDL than the core's
+        own points is refused, because it describes a different circuit.
+        """
+        if self.measured_from is not None and points.measured_from is not None and points.measured_from != self.measured_from:
+            raise ValueError(
+                f"points for core {self.name!r} were measured from {points.measured_from}, and the core's own from "
+                f"{self.measured_from}; measure the core again and replace the points"
+            )
+        return self.replace(resources=(*(self.resources or ()), *points.resources))
+
     def resource_measurement(self, *, part: str, clock_ns: float, params: Mapping[str, int]) -> ResourceMeasurement:
         """Resolve one exact measurement, never a neighboring point.
 
@@ -871,6 +886,30 @@ class UnrenderedCoreError(RuntimeError):
 
 class UnmeasuredResourceError(LookupError):
     pass
+
+
+class CorePoints(CheckedModel):
+    """Measurements of one core in a ``points`` option, with the digest of
+    the HDL they were measured from (``measured_from`` on the report line of
+    the synthesis task)."""
+
+    measured_from: str | None = None
+    resources: tuple[ResourceMeasurement, ...]
+
+
+class ResourcePoints(CheckedModel):
+    """Measurements of cores, kept outside the packages that declare them.
+
+    A package records its cores' points for the parts it was measured on. A
+    board on another part needs points for that part, and whoever adds the
+    board cannot write them into another package's ``cores.yaml``. They go
+    in an option of the ``points`` config group, in any config tree on the
+    hydra search path, and are selected like any option (``+points=<name>``
+    or a defaults list). :func:`dau_core.registry.core` returns each core
+    with the selected options' points added.
+    """
+
+    cores: Annotated[Mapping[str, CorePoints], *ReadOnly]
 
 
 class TimingViolationError(ValueError):
