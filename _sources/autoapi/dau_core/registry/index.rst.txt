@@ -28,6 +28,8 @@ Attributes
 .. autoapisummary::
 
    dau_core.registry._TILE_TARGET
+   dau_core.registry._POINTS_GROUP
+   dau_core.registry._WITH_POINTS
    dau_core.registry._OWN_TILES
 
 
@@ -48,6 +50,7 @@ Functions
 .. autoapisummary::
 
    dau_core.registry._groups
+   dau_core.registry._with_points
    dau_core.registry._entry
    dau_core.registry._declared_names
    dau_core.registry._declared
@@ -71,6 +74,13 @@ Module Contents
 .. py:data:: _TILE_TARGET
    :value: 'dau_core.tiles.dau_core.tiles.TileDefinition'
 
+
+.. py:data:: _POINTS_GROUP
+   :value: 'points'
+
+
+.. py:data:: _WITH_POINTS
+   :type:  dict[tuple[int, tuple[int, ...]], tuple[dau_core.cores.CoreDefinition, tuple[dau_core.cores.CorePoints, ...], dau_core.cores.CoreDefinition]]
 
 .. py:exception:: UnknownCoreError
 
@@ -119,6 +129,11 @@ Module Contents
    Composing the packaged defaults when ``/dau-core`` is absent is what
    makes every accessor here work from a bare interpreter; a ``/dau-core``
    a consumer already composed (possibly with overrides) is never reloaded.
+
+
+.. py:function:: _with_points(definition: dau_core.cores.CoreDefinition) -> dau_core.cores.CoreDefinition
+
+   ``definition`` with the points every selected ``points`` option has for it.
 
 
 .. py:function:: _entry(group: ccflow.ModelRegistry, name: str) -> dau_core.cores.CoreDefinition | None

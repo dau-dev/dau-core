@@ -56,6 +56,8 @@ Classes
    dau_core.cores.ParameterSpec
    dau_core.cores.StorageIntent
    dau_core.cores.CoreDefinition
+   dau_core.cores.CorePoints
+   dau_core.cores.ResourcePoints
 
 
 Functions
@@ -987,6 +989,17 @@ Module Contents
 
 
 
+   .. py:method:: with_points(points: CorePoints) -> CoreDefinition
+
+      This core with the measurements of a ``points`` option added.
+
+      The option's points are checked as the core's own are: each names
+      exactly the declared parameters, and none repeats a coordinate the
+      core already has. An option measured from other HDL than the core's
+      own points is refused, because it describes a different circuit.
+
+
+
    .. py:method:: resource_measurement(*, part: str, clock_ns: float, params: collections.abc.Mapping[str, int]) -> ResourceMeasurement
 
       Resolve one exact measurement, never a neighboring point.
@@ -1104,6 +1117,60 @@ Module Contents
    Base class for lookup errors.
 
    Initialize self.  See help(type(self)) for accurate signature.
+
+
+.. py:class:: CorePoints(/, **data: Any)
+
+   Bases: :py:obj:`dau_core.models.CheckedModel`
+
+
+   Measurements of one core in a ``points`` option, with the digest of
+   the HDL they were measured from (``measured_from`` on the report line of
+   the synthesis task).
+
+   Create a new model by parsing and validating input data from keyword arguments.
+
+   Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
+   validated to form a valid model.
+
+   `self` is explicitly positional-only to allow `self` as a field name.
+
+
+   .. py:attribute:: measured_from
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: resources
+      :type:  tuple[ResourceMeasurement, ...]
+
+
+.. py:class:: ResourcePoints(/, **data: Any)
+
+   Bases: :py:obj:`dau_core.models.CheckedModel`
+
+
+   Measurements of cores, kept outside the packages that declare them.
+
+   A package records its cores' points for the parts it was measured on. A
+   board on another part needs points for that part, and whoever adds the
+   board cannot write them into another package's ``cores.yaml``. They go
+   in an option of the ``points`` config group, in any config tree on the
+   hydra search path, and are selected like any option (``+points=<name>``
+   or a defaults list). :func:`dau_core.registry.core` returns each core
+   with the selected options' points added.
+
+   Create a new model by parsing and validating input data from keyword arguments.
+
+   Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
+   validated to form a valid model.
+
+   `self` is explicitly positional-only to allow `self` as a field name.
+
+
+   .. py:attribute:: cores
+      :type:  Annotated[collections.abc.Mapping[str, CorePoints], *ReadOnly]
 
 
 .. py:exception:: TimingViolationError

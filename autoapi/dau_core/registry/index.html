@@ -694,6 +694,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_points_options/index.html">
+      <span class="fd-link-text">test_points_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_ohlcv_fixtures/index.html">
       <span class="fd-link-text">test_ohlcv_fixtures</span>
     </a>
@@ -838,6 +843,12 @@
     <a href="#dau_core.registry._TILE_TARGET">_TILE_TARGET</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registry._POINTS_GROUP">_POINTS_GROUP</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registry._WITH_POINTS">_WITH_POINTS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registry.UnknownCoreError">UnknownCoreError</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -851,6 +862,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registry._groups">_groups()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registry._with_points">_with_points()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registry._entry">_entry()</a>
@@ -941,6 +955,12 @@ author who does not have this repository – see
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry._TILE_TARGET" title="dau_core.registry._TILE_TARGET"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_TILE_TARGET</span></code></a></p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry._POINTS_GROUP" title="dau_core.registry._POINTS_GROUP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_POINTS_GROUP</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry._WITH_POINTS" title="dau_core.registry._WITH_POINTS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_WITH_POINTS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry._OWN_TILES" title="dau_core.registry._OWN_TILES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_OWN_TILES</span></code></a></p></td>
 <td><p></p></td>
 </tr>
@@ -973,49 +993,52 @@ author who does not have this repository – see
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry._groups" title="dau_core.registry._groups"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_groups</span></code></a>() → tuple[tuple[str, ccflow.ModelRegistry], ...]</p></td>
 <td><p>The composed registry groups, dau-core's own first.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry._entry" title="dau_core.registry._entry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_entry</span></code></a>(group, name) → dau_core.cores.CoreDefinition | None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry._with_points" title="dau_core.registry._with_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_with_points</span></code></a>(definition) → dau_core.cores.CoreDefinition</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">definition</span></code> with the points every selected <code class="docutils literal notranslate"><span class="pre">points</span></code> option has for it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry._entry" title="dau_core.registry._entry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_entry</span></code></a>(group, name) → dau_core.cores.CoreDefinition | None</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">name</span></code> in <code class="docutils literal notranslate"><span class="pre">group</span></code>, building only that one model.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry._declared_names" title="dau_core.registry._declared_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_declared_names</span></code></a>(group) → tuple[str, ...]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry._declared_names" title="dau_core.registry._declared_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_declared_names</span></code></a>(group) → tuple[str, ...]</p></td>
 <td><p>Every entry name in <code class="docutils literal notranslate"><span class="pre">group</span></code>, without building any of its models.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry._declared" title="dau_core.registry._declared"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_declared</span></code></a>(name) → tuple[str, dau_core.cores.CoreDefinition]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry._declared" title="dau_core.registry._declared"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_declared</span></code></a>(name) → tuple[str, dau_core.cores.CoreDefinition]</p></td>
 <td><p>The composed core called <code class="docutils literal notranslate"><span class="pre">name</span></code> with the group that declares it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.core" title="dau_core.registry.core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core</span></code></a>(name) → dau_core.cores.CoreDefinition</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.core" title="dau_core.registry.core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core</span></code></a>(name) → dau_core.cores.CoreDefinition</p></td>
 <td><p>The composed core called <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.core_group" title="dau_core.registry.core_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core_group</span></code></a>(name) → str</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.core_group" title="dau_core.registry.core_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core_group</span></code></a>(name) → str</p></td>
 <td><p>The config group the core called <code class="docutils literal notranslate"><span class="pre">name</span></code> was composed under:</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.loaded_cores" title="dau_core.registry.loaded_cores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loaded_cores</span></code></a>() → collections.abc.Mapping[str, dau_core.cores.CoreDefinition]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.loaded_cores" title="dau_core.registry.loaded_cores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loaded_cores</span></code></a>() → collections.abc.Mapping[str, dau_core.cores.CoreDefinition]</p></td>
 <td><p>Every composed core, name -&gt; definition, dau-core's own first.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.core_for_module" title="dau_core.registry.core_for_module"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core_for_module</span></code></a>(module) → dau_core.cores.CoreDefinition</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.core_for_module" title="dau_core.registry.core_for_module"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core_for_module</span></code></a>(module) → dau_core.cores.CoreDefinition</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.cores_of_kind" title="dau_core.registry.cores_of_kind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cores_of_kind</span></code></a>(kind) → tuple[dau_core.cores.CoreDefinition, ...]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.cores_of_kind" title="dau_core.registry.cores_of_kind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cores_of_kind</span></code></a>(kind) → tuple[dau_core.cores.CoreDefinition, ...]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.cores_of_role" title="dau_core.registry.cores_of_role"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cores_of_role</span></code></a>(role) → tuple[dau_core.cores.CoreDefinition, ...]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.cores_of_role" title="dau_core.registry.cores_of_role"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cores_of_role</span></code></a>(role) → tuple[dau_core.cores.CoreDefinition, ...]</p></td>
 <td><p>Every composed core declaring <code class="docutils literal notranslate"><span class="pre">role</span></code>, in registry order.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.core_of_role" title="dau_core.registry.core_of_role"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core_of_role</span></code></a>(role) → dau_core.cores.CoreDefinition</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.core_of_role" title="dau_core.registry.core_of_role"><code class="xref py py-obj docutils literal notranslate"><span class="pre">core_of_role</span></code></a>(role) → dau_core.cores.CoreDefinition</p></td>
 <td><p>The one composed core declaring <code class="docutils literal notranslate"><span class="pre">role</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.sources_for" title="dau_core.registry.sources_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sources_for</span></code></a>(*names) → tuple[pathlib.Path, ...]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.sources_for" title="dau_core.registry.sources_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sources_for</span></code></a>(*names) → tuple[pathlib.Path, ...]</p></td>
 <td><p>Dependency-closed, deduplicated source paths for a set of cores —</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry._composed_tiles" title="dau_core.registry._composed_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_composed_tiles</span></code></a>() → dict[str, tuple[str, dau_core.tiles.TileDefinition]]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry._composed_tiles" title="dau_core.registry._composed_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_composed_tiles</span></code></a>() → dict[str, tuple[str, dau_core.tiles.TileDefinition]]</p></td>
 <td><p>Every composed tile with the group that declares it, dau-core's own</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.loaded_tiles" title="dau_core.registry.loaded_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loaded_tiles</span></code></a>() → collections.abc.Mapping[str, dau_core.tiles.TileDefinition]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.loaded_tiles" title="dau_core.registry.loaded_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loaded_tiles</span></code></a>() → collections.abc.Mapping[str, dau_core.tiles.TileDefinition]</p></td>
 <td><p>Every composed tile of the catalog, name -&gt; definition, dau-core's</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.contributed_tiles" title="dau_core.registry.contributed_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">contributed_tiles</span></code></a>() → collections.abc.Mapping[str, dau_core.tiles.TileDefinition]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.contributed_tiles" title="dau_core.registry.contributed_tiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">contributed_tiles</span></code></a>() → collections.abc.Mapping[str, dau_core.tiles.TileDefinition]</p></td>
 <td><p>The composed tiles declared outside dau-core's own catalog, name -&gt;</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.registry.tile" title="dau_core.registry.tile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tile</span></code></a>(name) → dau_core.tiles.TileDefinition</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.registry.tile" title="dau_core.registry.tile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tile</span></code></a>(name) → dau_core.tiles.TileDefinition</p></td>
 <td><p>The composed tile called <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p></td>
 </tr>
 </tbody>
@@ -1026,6 +1049,16 @@ author who does not have this repository – see
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_core.registry._TILE_TARGET">
 <span class="sig-prename descclassname"><span class="pre">dau_core.registry.</span></span><span class="sig-name descname"><span class="pre">_TILE_TARGET</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dau_core.tiles.dau_core.tiles.TileDefinition'</span></em><a class="headerlink" href="#dau_core.registry._TILE_TARGET" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_core.registry._POINTS_GROUP">
+<span class="sig-prename descclassname"><span class="pre">dau_core.registry.</span></span><span class="sig-name descname"><span class="pre">_POINTS_GROUP</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'points'</span></em><a class="headerlink" href="#dau_core.registry._POINTS_GROUP" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_core.registry._WITH_POINTS">
+<span class="sig-prename descclassname"><span class="pre">dau_core.registry.</span></span><span class="sig-name descname"><span class="pre">_WITH_POINTS</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../cores/index.html#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><span class="pre">dau_core.cores.CoreDefinition</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../cores/index.html#dau_core.cores.CorePoints" title="dau_core.cores.CorePoints"><span class="pre">dau_core.cores.CorePoints</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../cores/index.html#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><span class="pre">dau_core.cores.CoreDefinition</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_core.registry._WITH_POINTS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py exception">
@@ -1067,6 +1100,12 @@ author who does not have this repository – see
 <p>Composing the packaged defaults when <code class="docutils literal notranslate"><span class="pre">/dau-core</span></code> is absent is what
 makes every accessor here work from a bare interpreter; a <code class="docutils literal notranslate"><span class="pre">/dau-core</span></code>
 a consumer already composed (possibly with overrides) is never reloaded.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_core.registry._with_points">
+<span class="sig-prename descclassname"><span class="pre">dau_core.registry.</span></span><span class="sig-name descname"><span class="pre">_with_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">definition</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../cores/index.html#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><span class="pre">dau_core.cores.CoreDefinition</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../cores/index.html#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><span class="pre">dau_core.cores.CoreDefinition</span></a></span></span><a class="reference internal" href="../../../_modules/dau_core/registry.html#_with_points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_core.registry._with_points" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">definition</span></code> with the points every selected <code class="docutils literal notranslate"><span class="pre">points</span></code> option has for it.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1262,6 +1301,12 @@ refused here as <a class="reference internal" href="#dau_core.registry.loaded_ti
     <a href="#dau_core.registry._TILE_TARGET">_TILE_TARGET</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registry._POINTS_GROUP">_POINTS_GROUP</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registry._WITH_POINTS">_WITH_POINTS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registry.UnknownCoreError">UnknownCoreError</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1275,6 +1320,9 @@ refused here as <a class="reference internal" href="#dau_core.registry.loaded_ti
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registry._groups">_groups()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.registry._with_points">_with_points()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.registry._entry">_entry()</a>

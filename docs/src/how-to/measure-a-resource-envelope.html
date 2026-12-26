@@ -694,6 +694,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_points_options/index.html">
+      <span class="fd-link-text">test_points_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_ohlcv_fixtures/index.html">
       <span class="fd-link-text">test_ohlcv_fixtures</span>
     </a>
@@ -832,7 +837,10 @@
     <a href="#run-it">Run it</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#record-the-points">Record the points</a>
+    <a href="#use-the-points-for-a-part-the-package-has-not-measured">Use the points for a part the package has not measured</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#record-the-points-in-the-package">Record the points in the package</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#read-a-thin-margin-as-a-warning">Read a thin margin as a warning</a>
@@ -916,17 +924,57 @@ the worst negative slack, whether timing was met, and <code class="docutils lite
 digest of the HDL the run read (the core’s source, the packages it imports
 and the headers it includes). It also compares the numbers and the digest
 against whatever the registry already declares, and flags drift in
-either.</p>
+either. The run also writes the points to <code class="docutils literal notranslate"><span class="pre">&lt;output_root&gt;/points/&lt;part&gt;.yaml</span></code>
+and names that file in its report line (<code class="docutils literal notranslate"><span class="pre">points=</span></code>). A later run into the
+same <code class="docutils literal notranslate"><span class="pre">output_root</span></code> adds its points to the file.</p>
 <p>Drift comparison requires <em>every</em> axis to match. A coordinate the
 registry has never been measured at is reported as having nothing to
 compare against, not as a mismatch, so an unmeasured part does not look
 like a regression.</p>
 </section>
-<section id="record-the-points">
-<h2>Record the points<a class="headerlink" href="#record-the-points" title="Link to this heading">¶</a></h2>
-<p>There is no writer: you transcribe the results. Each run becomes one entry
-in the core’s <code class="docutils literal notranslate"><span class="pre">resources:</span></code> list, keyed by the coordinate it was measured
-at, and the entry’s <code class="docutils literal notranslate"><span class="pre">measured_from</span></code> is set to the digest the task reported:</p>
+<section id="use-the-points-for-a-part-the-package-has-not-measured">
+<h2>Use the points for a part the package has not measured<a class="headerlink" href="#use-the-points-for-a-part-the-package-has-not-measured" title="Link to this heading">¶</a></h2>
+<p>A board on a part that a core’s package has no points for does not need a
+change to that package. The file the task wrote is an option of the <code class="docutils literal notranslate"><span class="pre">points</span></code>
+config group, and <code class="docutils literal notranslate"><span class="pre">output_root</span></code> is a config directory that holds it:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># @package points.&lt;part&gt;</span>
+<span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_core.cores.ResourcePoints</span>
+<span class="nt">cores</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">&lt;name&gt;</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">measured_from</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1:&lt;digest from the report line&gt;</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">part</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;part&gt;</span>
+<span class="w">        </span><span class="nt">clock_ns</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8.0</span>
+<span class="w">        </span><span class="nt">params</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">CAPACITY</span><span class="p">:</span><span class="w"> </span><span class="nv">1024</span><span class="p p-Indicator">}</span>
+<span class="w">        </span><span class="nt">lut</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">84</span>
+<span class="w">        </span><span class="nt">ff</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">210</span>
+<span class="w">        </span><span class="nt">bram36</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">        </span><span class="nt">dsp</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">        </span><span class="nt">timing</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">met</span>
+<span class="w">        </span><span class="nt">wns_ns</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3.857</span>
+</pre></div>
+</div>
+<p>Keep the file as <code class="docutils literal notranslate"><span class="pre">points/&lt;part&gt;.yaml</span></code> in any config tree on the hydra search
+path (a <code class="docutils literal notranslate"><span class="pre">--config-dir</span></code>, a <code class="docutils literal notranslate"><span class="pre">hydra.searchpath</span></code> entry, or a package’s
+<code class="docutils literal notranslate"><span class="pre">hydra.lernaplugins</span></code> entry point) and select it like any option:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dau-build<span class="w"> </span>--config-dir<span class="w"> </span>&lt;tree&gt;<span class="w"> </span><span class="nv">task</span><span class="o">=</span>&lt;task&gt;<span class="w"> </span><span class="nv">platform</span><span class="o">=</span>&lt;board&gt;<span class="w"> </span><span class="s1">'+points=[&lt;part&gt;]'</span>
+</pre></div>
+</div>
+<p>From Python, pass the same override to <code class="docutils literal notranslate"><span class="pre">dau_core.config.load_config()</span></code> with
+<code class="docutils literal notranslate"><span class="pre">config_dir=</span></code> set to the tree.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dau_core.registry.core()</span></code> then returns each core with the selected options’
+points added to its own. The points are checked as a package’s are: a point
+with other parameters than the core declares, or at a coordinate the core
+already has, is rejected, and so is an option whose <code class="docutils literal notranslate"><span class="pre">measured_from</span></code> differs
+from the core’s own. Several options can be selected at once
+(<code class="docutils literal notranslate"><span class="pre">'+points=[&lt;part&gt;,&lt;other&gt;]'</span></code>). The first line of the file, <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">&#64;package</span> <span class="pre">points.&lt;part&gt;</span></code>, must match the file name.</p>
+</section>
+<section id="record-the-points-in-the-package">
+<h2>Record the points in the package<a class="headerlink" href="#record-the-points-in-the-package" title="Link to this heading">¶</a></h2>
+<p>For a core in a package you maintain, copy the points into its registry
+entry. Each run becomes one entry in the core’s <code class="docutils literal notranslate"><span class="pre">resources:</span></code> list, keyed by
+the coordinate it was measured at, and the entry’s <code class="docutils literal notranslate"><span class="pre">measured_from</span></code> is set to
+the digest the task reported:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="c1"># Measured via dau-build task=tasks/build/synthesize-cores.</span>
 <span class="w">  </span><span class="nt">measured_from</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1:&lt;digest from the report line&gt;</span>
 <span class="w">  </span><span class="nt">resources</span><span class="p">:</span>
@@ -1022,7 +1070,10 @@ synthesizable core with no envelope.</p></li>
     <a href="#run-it">Run it</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#record-the-points">Record the points</a>
+    <a href="#use-the-points-for-a-part-the-package-has-not-measured">Use the points for a part the package has not measured</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#record-the-points-in-the-package">Record the points in the package</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#read-a-thin-margin-as-a-warning">Read a thin margin as a warning</a>

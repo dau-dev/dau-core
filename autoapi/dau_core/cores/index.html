@@ -694,6 +694,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_points_options/index.html">
+      <span class="fd-link-text">test_points_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_ohlcv_fixtures/index.html">
       <span class="fd-link-text">test_ohlcv_fixtures</span>
     </a>
@@ -1213,6 +1218,9 @@
     <a href="#dau_core.cores.CoreDefinition.max_result_words">CoreDefinition.max_result_words()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.with_points">CoreDefinition.with_points()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.resource_measurement">CoreDefinition.resource_measurement()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1241,6 +1249,21 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.cores.UnmeasuredResourceError">UnmeasuredResourceError</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.cores.CorePoints">CorePoints</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CorePoints.measured_from">CorePoints.measured_from</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CorePoints.resources">CorePoints.resources</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.cores.ResourcePoints">ResourcePoints</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.ResourcePoints.cores">ResourcePoints.cores</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.cores.TimingViolationError">TimingViolationError</a>
@@ -1352,6 +1375,12 @@ and module parameters; there is no other shape.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CoreDefinition</span></code></a></p></td>
 <td><p>One HDL building block and its contract surround.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_core.cores.CorePoints" title="dau_core.cores.CorePoints"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CorePoints</span></code></a></p></td>
+<td><p>Measurements of one core in a <code class="docutils literal notranslate"><span class="pre">points</span></code> option, with the digest of</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_core.cores.ResourcePoints" title="dau_core.cores.ResourcePoints"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResourcePoints</span></code></a></p></td>
+<td><p>Measurements of cores, kept outside the packages that declare them.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2252,6 +2281,16 @@ This is useful if you want to do some validation that requires the entire model 
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.with_points">
+<span class="sig-name descname"><span class="pre">with_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_core.cores.CorePoints" title="dau_core.cores.CorePoints"><span class="pre">CorePoints</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.cores.CoreDefinition" title="dau_core.cores.CoreDefinition"><span class="pre">CoreDefinition</span></a></span></span><a class="headerlink" href="#dau_core.cores.CoreDefinition.with_points" title="Link to this definition">¶</a></dt>
+<dd><p>This core with the measurements of a <code class="docutils literal notranslate"><span class="pre">points</span></code> option added.</p>
+<p>The option’s points are checked as the core’s own are: each names
+exactly the declared parameters, and none repeats a coordinate the
+core already has. An option measured from other HDL than the core’s
+own points is refused, because it describes a different circuit.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="dau_core.cores.CoreDefinition.resource_measurement">
 <span class="sig-name descname"><span class="pre">resource_measurement</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">part</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clock_ns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.cores.ResourceMeasurement" title="dau_core.cores.ResourceMeasurement"><span class="pre">ResourceMeasurement</span></a></span></span><a class="headerlink" href="#dau_core.cores.CoreDefinition.resource_measurement" title="Link to this definition">¶</a></dt>
 <dd><p>Resolve one exact measurement, never a neighboring point.</p>
@@ -2358,6 +2397,52 @@ field select, a value or a mask.</p>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">LookupError</span></code></p>
 <p>Base class for lookup errors.</p>
 <p>Initialize self.  See help(type(self)) for accurate signature.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.cores.CorePoints">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.cores.</span></span><span class="sig-name descname"><span class="pre">CorePoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data:</span> <span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_core.cores.CorePoints" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="../models/index.html#dau_core.models.CheckedModel" title="dau_core.models.CheckedModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dau_core.models.CheckedModel</span></code></a></p>
+<p>Measurements of one core in a <code class="docutils literal notranslate"><span class="pre">points</span></code> option, with the digest of
+the HDL they were measured from (<code class="docutils literal notranslate"><span class="pre">measured_from</span></code> on the report line of
+the synthesis task).</p>
+<p>Create a new model by parsing and validating input data from keyword arguments.</p>
+<p>Raises [<cite>ValidationError</cite>][pydantic_core.ValidationError] if the input data cannot be
+validated to form a valid model.</p>
+<p><cite>self</cite> is explicitly positional-only to allow <cite>self</cite> as a field name.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.cores.CorePoints.measured_from">
+<span class="sig-name descname"><span class="pre">measured_from</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.cores.CorePoints.measured_from" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.cores.CorePoints.resources">
+<span class="sig-name descname"><span class="pre">resources</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_core.cores.ResourceMeasurement" title="dau_core.cores.ResourceMeasurement"><span class="pre">ResourceMeasurement</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_core.cores.CorePoints.resources" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_core.cores.ResourcePoints">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.cores.</span></span><span class="sig-name descname"><span class="pre">ResourcePoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data:</span> <span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_core.cores.ResourcePoints" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="../models/index.html#dau_core.models.CheckedModel" title="dau_core.models.CheckedModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dau_core.models.CheckedModel</span></code></a></p>
+<p>Measurements of cores, kept outside the packages that declare them.</p>
+<p>A package records its cores’ points for the parts it was measured on. A
+board on another part needs points for that part, and whoever adds the
+board cannot write them into another package’s <code class="docutils literal notranslate"><span class="pre">cores.yaml</span></code>. They go
+in an option of the <code class="docutils literal notranslate"><span class="pre">points</span></code> config group, in any config tree on the
+hydra search path, and are selected like any option (<code class="docutils literal notranslate"><span class="pre">+points=&lt;name&gt;</span></code>
+or a defaults list). <a class="reference internal" href="../registry/index.html#dau_core.registry.core" title="dau_core.registry.core"><code class="xref py py-func docutils literal notranslate"><span class="pre">dau_core.registry.core()</span></code></a> returns each core
+with the selected options’ points added.</p>
+<p>Create a new model by parsing and validating input data from keyword arguments.</p>
+<p>Raises [<cite>ValidationError</cite>][pydantic_core.ValidationError] if the input data cannot be
+validated to form a valid model.</p>
+<p><cite>self</cite> is explicitly positional-only to allow <cite>self</cite> as a field name.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.cores.ResourcePoints.cores">
+<span class="sig-name descname"><span class="pre">cores</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Annotated[collections.abc.Mapping[str,</span> <span class="pre">CorePoints],</span> <span class="pre">*ReadOnly]</span></em><a class="headerlink" href="#dau_core.cores.ResourcePoints.cores" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 <dl class="py exception">
@@ -2812,6 +2897,9 @@ to <a class="reference internal" href="#dau_core.cores.CoreDefinition.source_pat
     <a href="#dau_core.cores.CoreDefinition.max_result_words">CoreDefinition.max_result_words()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CoreDefinition.with_points">CoreDefinition.with_points()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.cores.CoreDefinition.resource_measurement">CoreDefinition.resource_measurement()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -2840,6 +2928,21 @@ to <a class="reference internal" href="#dau_core.cores.CoreDefinition.source_pat
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.cores.UnmeasuredResourceError">UnmeasuredResourceError</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.cores.CorePoints">CorePoints</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CorePoints.measured_from">CorePoints.measured_from</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.CorePoints.resources">CorePoints.resources</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_core.cores.ResourcePoints">ResourcePoints</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.cores.ResourcePoints.cores">ResourcePoints.cores</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.cores.TimingViolationError">TimingViolationError</a>

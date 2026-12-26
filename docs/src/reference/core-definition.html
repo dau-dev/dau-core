@@ -694,6 +694,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_points_options/index.html">
+      <span class="fd-link-text">test_points_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_ohlcv_fixtures/index.html">
       <span class="fd-link-text">test_ohlcv_fixtures</span>
     </a>
@@ -975,6 +980,12 @@ Rendering a checked-in core raises an error.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ResourceEnvelope</span></code> is a count (<code class="docutils literal notranslate"><span class="pre">lut</span></code>, <code class="docutils literal notranslate"><span class="pre">ff</span></code>, <code class="docutils literal notranslate"><span class="pre">bram36</span></code>, <code class="docutils literal notranslate"><span class="pre">dsp</span></code>): a measurement point’s usable face, or the sum a composition estimate adds up to. It is not a registry shape.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ResourceMeasurement</span></code> has <code class="docutils literal notranslate"><span class="pre">part</span></code>, <code class="docutils literal notranslate"><span class="pre">clock_ns</span></code>, <code class="docutils literal notranslate"><span class="pre">params</span></code>, <code class="docutils literal notranslate"><span class="pre">lut</span></code>, <code class="docutils literal notranslate"><span class="pre">ff</span></code>,
 <code class="docutils literal notranslate"><span class="pre">bram36</span></code>, <code class="docutils literal notranslate"><span class="pre">dsp</span></code>, <code class="docutils literal notranslate"><span class="pre">timing</span></code>, <code class="docutils literal notranslate"><span class="pre">wns_ns</span></code>, and exposes <code class="docutils literal notranslate"><span class="pre">usable_envelope()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ResourcePoints</span></code> holds points kept outside the package that declares a
+core: <code class="docutils literal notranslate"><span class="pre">cores</span></code> maps a core name to <code class="docutils literal notranslate"><span class="pre">CorePoints</span></code> (<code class="docutils literal notranslate"><span class="pre">measured_from</span></code>,
+<code class="docutils literal notranslate"><span class="pre">resources</span></code>). It is an option of the <code class="docutils literal notranslate"><span class="pre">points</span></code> config group, and
+<code class="docutils literal notranslate"><span class="pre">dau_core.registry.core()</span></code> returns each core with the selected options’
+points added (<code class="docutils literal notranslate"><span class="pre">CoreDefinition.with_points()</span></code>). See
+<a class="reference internal" href="../how-to/measure-a-resource-envelope.html"><span class="std std-doc">How to measure a resource envelope</span></a>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">CoreDefinition.resource_measurement(part=,</span> <span class="pre">clock_ns=,</span> <span class="pre">params=)</span></code> returns the
 point for an exact coordinate and raises <code class="docutils literal notranslate"><span class="pre">UnmeasuredResourceError</span></code> when no
 point matches. It does not interpolate or extrapolate. The point’s

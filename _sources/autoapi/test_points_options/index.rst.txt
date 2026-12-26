@@ -1,0 +1,72 @@
+test_points_options
+===================
+
+.. py:module:: test_points_options
+
+.. autoapi-nested-parse::
+
+   Measurements for a part can come from a config tree outside the package
+   that declares the core: an option of the ``points`` group on the search path.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_points_options.PART
+   test_points_options.CORE
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_points_options._option
+   test_points_options._points
+   test_points_options.select
+   test_points_options._defaults
+   test_points_options.test_a_selected_option_measures_a_core_on_another_part
+   test_points_options.test_several_options_add_up
+   test_points_options.test_an_unselected_option_adds_nothing
+   test_points_options.test_points_measured_from_other_hdl_are_refused
+   test_points_options.test_a_point_repeating_the_package_coordinate_is_refused
+   test_points_options.test_a_point_with_other_parameters_is_refused
+
+
+Module Contents
+---------------
+
+.. py:data:: PART
+   :value: 'xc7z020clg400-1'
+
+
+.. py:data:: CORE
+   :value: 'int32-map-alu'
+
+
+.. py:function:: _option(directory: pathlib.Path, name: str, body: str) -> None
+
+.. py:function:: _points(core_name: str, *, part: str = PART, lut: int = 123, measured_from: str | None = None, params: str | None = None) -> str
+
+.. py:function:: select(tmp_path: pathlib.Path)
+
+   Select points options from a config directory, then drop the group.
+
+
+.. py:function:: _defaults(core_name: str) -> dict[str, int]
+
+.. py:function:: test_a_selected_option_measures_a_core_on_another_part(tmp_path: pathlib.Path, select) -> None
+
+.. py:function:: test_several_options_add_up(tmp_path: pathlib.Path, select) -> None
+
+.. py:function:: test_an_unselected_option_adds_nothing(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_points_measured_from_other_hdl_are_refused(tmp_path: pathlib.Path, select) -> None
+
+.. py:function:: test_a_point_repeating_the_package_coordinate_is_refused(tmp_path: pathlib.Path, select) -> None
+
+.. py:function:: test_a_point_with_other_parameters_is_refused(tmp_path: pathlib.Path, select) -> None
+

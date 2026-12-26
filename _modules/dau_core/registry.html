@@ -1098,6 +1098,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_points_options/index.html">
+      <span class="fd-link-text">test_points_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_ohlcv_fixtures/index.html">
       <span class="fd-link-text">test_ohlcv_fixtures</span>
     </a>
@@ -1259,7 +1264,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ccflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">LazyRegistry</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.cores</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreDefinition</span><span class="p">,</span> <span class="n">CoreKind</span><span class="p">,</span> <span class="n">CoreRole</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.cores</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreDefinition</span><span class="p">,</span> <span class="n">CoreKind</span><span class="p">,</span> <span class="n">CorePoints</span><span class="p">,</span> <span class="n">CoreRole</span><span class="p">,</span> <span class="n">ResourcePoints</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.tiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">TileDefinition</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -1268,6 +1273,11 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1"># the hydra target of a catalog tile, which shares the composed groups with cores</span>
 <span class="n">_TILE_TARGET</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">TileDefinition</span><span class="o">.</span><span class="vm">__module__</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">TileDefinition</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">"</span>
+<span class="c1"># the composed group of ResourcePoints options</span>
+<span class="n">_POINTS_GROUP</span> <span class="o">=</span> <span class="s2">"points"</span>
+<span class="c1"># (definition, points) -&gt; the definition with those points, so a core looked</span>
+<span class="c1"># up twice is the same object twice; the key objects are kept alive here</span>
+<span class="n">_WITH_POINTS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CoreDefinition</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CorePoints</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">CoreDefinition</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 
 
 <div class="viewcode-block" id="UnknownCoreError">
@@ -1316,8 +1326,32 @@ window.runMermaid = runMermaid;</script>
         <span class="n">load_config</span><span class="p">()</span>
     <span class="n">own</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dau-core"</span><span class="p">)</span>
     <span class="n">groups</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ModelRegistry</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"dau-core"</span><span class="p">,</span> <span class="n">own</span><span class="p">)]</span> <span class="k">if</span> <span class="n">own</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[]</span>
-    <span class="n">groups</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"dau-core"</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="s2">"models"</span><span class="p">))</span>
+    <span class="n">groups</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"dau-core"</span><span class="p">,</span> <span class="n">_POINTS_GROUP</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="s2">"models"</span><span class="p">))</span>
     <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_with_points">
+<a class="viewcode-back" href="../../autoapi/dau_core/registry/index.html#dau_core.registry._with_points">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_points</span><span class="p">(</span><span class="n">definition</span><span class="p">:</span> <span class="n">CoreDefinition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoreDefinition</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``definition`` with the points every selected ``points`` option has for it."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">ccflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRegistry</span>
+
+    <span class="n">group</span> <span class="o">=</span> <span class="n">ModelRegistry</span><span class="o">.</span><span class="n">root</span><span class="p">()</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_POINTS_GROUP</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">group</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="s2">"models"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">definition</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+        <span class="n">option</span><span class="o">.</span><span class="n">cores</span><span class="p">[</span><span class="n">definition</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">option</span> <span class="ow">in</span> <span class="n">group</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">option</span><span class="p">,</span> <span class="n">ResourcePoints</span><span class="p">)</span> <span class="ow">and</span> <span class="n">definition</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">option</span><span class="o">.</span><span class="n">cores</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">points</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">definition</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">definition</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">points</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_WITH_POINTS</span><span class="p">:</span>
+        <span class="n">merged</span> <span class="o">=</span> <span class="n">definition</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">points</span><span class="p">:</span>
+            <span class="n">merged</span> <span class="o">=</span> <span class="n">merged</span><span class="o">.</span><span class="n">with_points</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+        <span class="n">_WITH_POINTS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">definition</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">merged</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_WITH_POINTS</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span></div>
 
 
 
@@ -1374,7 +1408,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">known</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">loaded_cores</span><span class="p">())</span>
         <span class="k">raise</span> <span class="n">UnknownCoreError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown core </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; known: </span><span class="si">{</span><span class="n">known</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">found_in</span><span class="p">,</span> <span class="n">found</span></div>
+    <span class="k">return</span> <span class="n">found_in</span><span class="p">,</span> <span class="n">_with_points</span><span class="p">(</span><span class="n">found</span><span class="p">)</span></div>
 
 
 
@@ -1441,7 +1475,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="s2">"silently would let a design mean two different things."</span>
                 <span class="p">)</span>
             <span class="n">cores</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">model</span>
-    <span class="k">return</span> <span class="n">cores</span></div>
+    <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">_with_points</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">cores</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span></div>
 
 
 
