@@ -1395,7 +1395,7 @@ def build_id(spec_hash: str, platform: str) -> int:
 
     The platform is in it because one spec builds for several boards and
     the images differ (part, clocking, memory, pins). Built from the spec
-    hash alone, a dpv1 and a dpv2 image of one spec advertised the same id,
+    hash alone, two boards' images of one spec advertised the same id,
     and a design cache holding both manifests could not say which one a
     board was running. ``platform`` is the platform's name, as the
     shell-build manifest records it.

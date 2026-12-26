@@ -520,7 +520,7 @@ def _validate_u64(name: str, value: int) -> None:
 DEFAULT_STREAM_JOB_REGISTER_CONTRACT = StreamJobRegisterContract()
 
 # Register-map history: 0.1 is the original identity/job window (the
-# proven resident dpv1 bitstreams report it; its OPERATOR_BITMAP was a
+# first resident bitstreams report it; its OPERATOR_BITMAP was a
 # static advertisement). 0.2 adds the composed-capability words
 # (LANE_COUNT / HOST_OPCODE_BITMAP / SORT_CAPACITY) and redefines
 # OPERATOR_BITMAP as the hardware truth of the composed design: a bit is
