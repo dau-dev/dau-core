@@ -20,11 +20,13 @@ concurrency:
 
 permissions:
   contents: read
-  checks: write
-  pull-requests: write
 
 jobs:
   build:
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     runs-on: ubuntu-24.04
     # this job is the required check, so it must fail rather than hang: the
     # whole thing has never taken 3 minutes
