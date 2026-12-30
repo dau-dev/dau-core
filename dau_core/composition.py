@@ -377,7 +377,8 @@ class ScanCompositionSpec(CheckedModel):
     # sets only the ports the front core declares (``job_config``: which of
     # its built-in layouts the job's table is packed in). It is hardware
     # the design carries, so a reconfigurable design and a fixed one are
-    # different bitstreams.
+    # different bitstreams. A fixed design has registers only for the ports
+    # a lane core declares a job sets (a key), and no lane enable.
     reconfigurable: bool = False
 
     def model_post_init(self, context) -> None:
@@ -978,7 +979,7 @@ def sized_literal(text: str) -> tuple[int, int]:
 
 @dataclass(frozen=True)
 class ConfigRegister:
-    """One config port of a reconfigurable design as a host sees it: the
+    """One config port a job sets as a host sees it: the
     core it belongs to (its lane and its position in the lane's cores, or
     lane None for the front unpack), the window offset of its low word, its
     width and the value it resets to."""
@@ -1003,14 +1004,17 @@ class ConfigRegister:
 
 
 def config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]:
-    """The config registers of a reconfigurable composition, in window
-    order: the front unpack's job-set ports (``CoreDefinition.job_config``),
-    then each lane's cores in stream order, a core's ports by name. Port
-    order is by name because the canonical spec sorts its keys, so a spec
-    read back from a manifest assigns the offsets the build assigned. Empty
-    for a composition that is not reconfigurable."""
+    """The config registers of a composition, in window order. On a
+    reconfigurable one: the front unpack's job-set ports
+    (``CoreDefinition.job_config``), then each lane's cores in stream
+    order, a core's ports by name. Port order is by name because the
+    canonical spec sorts its keys, so a spec read back from a manifest
+    assigns the offsets the build assigned. A composition that is not
+    reconfigurable keeps the values it is built with, except the ports a
+    lane core declares a job sets: those alone are its registers, and it
+    has none when no lane core declares any."""
     if not spec.reconfigurable:
-        return ()
+        return _job_config_registers(spec)
     # a register is addressed by its lane and its place in the lane's cores,
     # which a split does not have, and the lane enable is one bit per lane
     if any(lane.branches for lane in spec.lanes):
@@ -1028,6 +1032,30 @@ def config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]:
         for lane_index, lane in enumerate(spec.lanes)
         for position, core_spec in enumerate(lane.cores)
     )
+    return _registers_of(cores)
+
+
+def _job_config_registers(spec: ScanCompositionSpec) -> tuple[ConfigRegister, ...]:
+    """The registers of a composition that is not reconfigurable: the ports
+    each lane core declares a job sets (``CoreDefinition.job_config``)."""
+    cores: list[tuple[int | None, int, CoreSpec, Sequence[str]]] = []
+    for lane_index, lane in enumerate(spec.lanes):
+        for position, core_spec in enumerate(lane.tree_cores() if lane.branches else lane.cores):
+            job_config = core_spec.definition().job_config
+            if not job_config:
+                continue
+            if lane.branches:
+                raise CompositionError(f"{core_spec.core!r} sets ports for a job in a branched lane; a config register is addressed by lane and core")
+            unbound = sorted(set(job_config) - set(core_spec.config))
+            if unbound:
+                raise CompositionError(f"core {core_spec.core!r} does not bind {unbound}, which a job sets")
+            cores.append((lane_index, position, core_spec, sorted(job_config)))
+    return _registers_of(cores)
+
+
+def _registers_of(cores: Sequence[tuple[int | None, int, CoreSpec, Sequence[str]]]) -> tuple[ConfigRegister, ...]:
+    """A register for each of the ports given for each core, at the window
+    offsets they take in that order."""
     registers: list[ConfigRegister] = []
     offset = CONFIG_REGISTER_BASE
     for lane_index, position, core_spec, ports in cores:

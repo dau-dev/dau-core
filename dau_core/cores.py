@@ -544,10 +544,15 @@ class CoreDefinition(CheckedModel):
     # the two-phase load capability: what this core's LOAD-phase input stream
     # is (None = no cfg_load port; the core can never be phase-bound)
     load_image: LoadImageKind | None = None
-    # the config ports a job sets when this core is the front stage of a
-    # reconfigurable design (``composition.config_registers``); its other
+    # the config ports a job sets (``composition.config_registers``): on the
+    # front stage of a reconfigurable design, and on a lane core of a design
+    # that is not, where they are its only registers. The core's other
     # ports keep the values the design is built with
     job_config: tuple[str, ...] = ()
+    # The width in bits of a config port, for the ports a design binds
+    # without a value of its own: a port a job sets from an argument resets
+    # to zero at this width.
+    config_widths: Annotated[Mapping[str, StrictInt], *ReadOnly] = Field(default_factory=FrozenMapping)
     # overridable SystemVerilog module parameters and their HDL defaults (the
     # membership filter's KEY_SPACE, the broadcast hash join's KEY_SPACE, ...).
     # A composition may override a declared parameter to build a non-default

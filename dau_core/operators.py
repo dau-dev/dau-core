@@ -1250,6 +1250,46 @@ def gearbox_records(words: Iterable[int], *, record_words: int, record_count: in
     return [tuple(flat[i * record_words : (i + 1) * record_words]) for i in range(record_count)]
 
 
+class RecordTerminalErrorCode(IntEnum):
+    """Status codes for the record terminal: the core's ``status_error_code``
+    wire encoding. Code 1 (``CONFIG`` in every core that has one) is absent
+    because the core has no configuration; ``STREAM`` keeps the palette-wide
+    value 2."""
+
+    OK = 0
+    STREAM = 2  # torn record: the batch ended on a word that is not a record's last
+
+
+def terminate_records(words: Iterable[int], *, record_words: int) -> tuple[list[tuple[int, ...]], int, RecordTerminalErrorCode]:
+    """Golden semantics for the record terminal: the identity on a batch of
+    ``record_words``-word records, with the count the core reports.
+
+    Returns ``(records, count, error_code)``. ``records`` are the batch's
+    64-bit words as the core forwards them, in order, cut every
+    ``record_words``: no word is inspected, reordered or dropped. ``count``
+    is the number of whole records, which the core's count port reads when
+    it closes the batch out.
+
+    A batch whose length is not a multiple of ``record_words`` ended inside
+    a record. The core cannot tell before the batch's last word, and by then
+    the words before it have left, so it forwards them all: ``records``
+    holds every word, the last record short, the count reads zero and the
+    code is ``STREAM``.
+
+    A batch has at least one word. The stream marks a batch's end on its
+    last word, so a batch of none cannot be put on it and never reaches the
+    core."""
+    if record_words < 1:
+        raise ValueError(f"record_words must be positive, got {record_words}")
+    flat = [word & _STREAM_WORD_MASK for word in words]
+    if not flat:
+        raise ValueError("a batch carries at least one word: the stream marks its end on the last one")
+    records = [tuple(flat[start : start + record_words]) for start in range(0, len(flat), record_words)]
+    if len(flat) % record_words:
+        return records, 0, RecordTerminalErrorCode.STREAM
+    return records, len(records), RecordTerminalErrorCode.OK
+
+
 # Knuth's Fibonacci multiplicative-hash constant (2**32 / phi, rounded to
 # odd): the golden and the HDL must use this exact value, since a dispatch
 # key's partition is part of the answer, not an implementation detail.

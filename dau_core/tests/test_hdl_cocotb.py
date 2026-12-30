@@ -97,6 +97,21 @@ def test_record_gearbox_runs_real_cocotb_against_systemverilog(tmp_path: Path, i
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+@pytest.mark.parametrize("record_words", [1, 4, 16])
+def test_record_terminal_runs_real_cocotb_against_systemverilog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, record_words: int) -> None:
+    # the declared minimum (also the default), a record a batch can end
+    # inside, and the declared maximum
+    monkeypatch.setenv("DAU_RECORD_TERMINAL_WORDS", str(record_words))
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_record_terminal.sv",),
+        hdl_toplevel="dau_record_terminal",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_record_terminal_tb",
+        tmp_path=tmp_path,
+        parameters={"RECORD_WORDS": record_words},
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 def test_wide_ingest_chain_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
     _run_cocotb_verilator(
         sources=(

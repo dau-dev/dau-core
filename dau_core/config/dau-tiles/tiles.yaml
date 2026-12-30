@@ -30,7 +30,9 @@
 #              packed column; `parameter`, a module parameter the value
 #              fixes; `source`, an input that arrives without a config port
 #   output     the name of what the core produces and the config ports that
-#              select the fields it is written to; a filter writes no field
+#              select the fields it is written to, or `record: true` when
+#              the core's output record is the result and replaces the row;
+#              a filter writes no field
 #   config     config ports held at a fixed value, by the operator's name;
 #              a list means the staging decides which
 #   derived    config ports set from how the table is staged

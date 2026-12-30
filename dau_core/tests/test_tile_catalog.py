@@ -17,7 +17,7 @@ from omegaconf import OmegaConf
 from dau_core.composition import LOAD_PHASE_BINDING
 from dau_core.cores import ContractKind
 from dau_core.registry import DuplicateTileError, UnknownTileError, contributed_tiles, core, loaded_tiles, sources_for, tile
-from dau_core.tiles import TileDefinition
+from dau_core.tiles import InputSource, TileDefinition, TileInput
 
 _COMPARE = {
     "name": "compare",
@@ -97,6 +97,22 @@ def test_a_frame_shape_names_its_columns_and_arguments() -> None:
             },
             "one way",
         ),
+        (
+            {
+                "cores": [
+                    {
+                        "core": "row-predicate-filter",
+                        "inputs": {"value": "cfg_field0", "bound": "cfg_constant0"},
+                        "output": {"name": "kept", "ports": ["cfg_dst_field"], "record": True},
+                    }
+                ]
+            },
+            "written one way",
+        ),
+        (
+            {"cores": [{"core": "row-predicate-filter", "inputs": {"value": "cfg_field0", "bound": "cfg_constant0"}, "output": {"name": "kept"}}]},
+            "written one way",
+        ),
     ],
 )
 def test_a_miswired_tile_is_refused(changes: dict[str, object], message: str) -> None:
@@ -152,6 +168,63 @@ def test_a_packed_column_names_its_field_offset_and_width() -> None:
     assert value.config_ports() == ("cfg_value_field", "cfg_value_shift")
     assert declared.cores[0].parameters() == ("VALUE_BITS", "GROUP_BITS")
     assert declared.scale_invariant is False
+
+
+def test_a_core_takes_the_whole_record_and_replaces_it() -> None:
+    """A core with no field select and no destination port: the row's whole
+    record is the operand and the core's output record is the result."""
+    declared = TileDefinition.model_validate(
+        {
+            "name": "vendor-digest",
+            "kind": "map",
+            "description": "a digest of the row",
+            "expressions": [{"expression": 'pl.col("value").hash()'}],
+            "cores": [{"core": "vendor-digest", "inputs": {"value": {"source": "row-record"}}, "output": {"name": "digest", "record": True}}],
+        }
+    )
+    (used,) = declared.cores
+    assert used.taken("value").source is InputSource.ROW_RECORD
+    assert used.output is not None and used.output.record and used.output.ports == ()
+    assert used.wired_ports() == ()
+
+
+def _halves(key: bytes) -> tuple[int, int]:
+    return int.from_bytes(key[:1], "little"), int.from_bytes(key[1:], "little")
+
+
+def test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to() -> None:
+    """An argument a core cannot take as it is: a function of the
+    declaring package turns it into one value per port."""
+    function = f"{__name__}:_halves"
+    declared = TileDefinition.model_validate(
+        {
+            "name": "vendor-keyed-digest",
+            "kind": "map",
+            "description": "a keyed digest of the row",
+            "arguments": ["key"],
+            "expressions": [{"expression": 'pl.col("value").hash(key)'}],
+            "cores": [
+                {
+                    "core": "vendor-keyed-digest",
+                    "inputs": {"value": {"source": "row-record"}, "key": {"ports": ["cfg_inner", "cfg_outer"], "function": function}},
+                    "output": {"name": "digest", "record": True},
+                }
+            ],
+        }
+    )
+    key = declared.cores[0].taken("key")
+    assert key.config_ports() == ("cfg_inner", "cfg_outer")
+    assert key.job_values(b"\x07\x01\x02") == {"cfg_inner": 7, "cfg_outer": 0x0201}
+    # the count is the function's to get right, and the refusal says nothing of what it returned
+    short = TileInput(ports=("cfg_inner",), function=function)
+    with pytest.raises(ValueError, match=r"_halves returned 2 values for the 1 ports \['cfg_inner'\]") as refused:
+        short.job_values(b"\x07\x01\x02")
+    assert "513" not in str(refused.value) and "x07" not in str(refused.value)
+    for wiring in ({"function": function, "parameter": "WINDOW"}, {"function": function, "shift": "cfg_shift"}):
+        with pytest.raises(ValueError, match="a function sets ports"):
+            TileInput.model_validate(wiring)
+    with pytest.raises(ValueError, match="module:callable"):
+        TileInput(ports=("cfg_inner",), function="vendor.halves")
 
 
 def test_a_contributed_tile_is_found_apart_from_the_catalog() -> None:
