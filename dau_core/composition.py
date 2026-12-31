@@ -702,7 +702,7 @@ class ScanCompositionSpec(CheckedModel):
         register, making the composition two-phase (a LOAD job streams the
         core's build image; a PROBE job streams rows). The LOAD image must
         reach every load core unmolested, so the shape is constrained: every
-        lane's ``chain[0]`` is the load core (uniformly — a loadless lane
+        lane carries one load core in its chain (uniformly — a loadless lane
         would misread the image as rows), no partition filters, no shared
         partitioner (the broadcast delivers the image to every lane), and —
         for a BITMAP_64 load core — ``KEY_SPACE`` a multiple of 128 so the
@@ -710,7 +710,10 @@ class ScanCompositionSpec(CheckedModel):
         (QUAD_ROWS images are 16-byte rows, always on the grid; a wide load
         core declares the multiple its own beat needs).
 
-        Two of those rules have a way through. A front unpacker would
+        Three of those rules have a way through. A load core behind other
+        chain stages takes the image past them: while the phase is set the
+        shell holds the stages ahead of it idle and feeds it the lane's input
+        directly. A front unpacker would
         re-slice the image words, so it must bind ``cfg_bypass`` to the same
         symbol: the LOAD image then passes it as the quad rows it already
         is. And a reconfigurable composition may hold loadless lanes: every
@@ -727,10 +730,10 @@ class ScanCompositionSpec(CheckedModel):
                     raise CompositionError(
                         f"{role} {core_spec.core!r} binds {key!r} to the reserved {LOAD_PHASE_BINDING!r} symbol; only cfg_load may"
                     )
-            if binds_load(core_spec) and role != "lane chain stage 0":
+            if binds_load(core_spec) and role != "lane chain stage":
                 raise CompositionError(
-                    f"{role} {core_spec.core!r} binds cfg_load to {LOAD_PHASE_BINDING!r}; a load core must be the first chain stage "
-                    "(the LOAD image must reach it unmolested)"
+                    f"{role} {core_spec.core!r} binds cfg_load to {LOAD_PHASE_BINDING!r}; a load core must be a chain stage "
+                    "(the LOAD image reaches it past the stages ahead of it)"
                 )
 
         def bypasses_load(core_spec: CoreSpec | None) -> bool:
@@ -752,10 +755,13 @@ class ScanCompositionSpec(CheckedModel):
                 continue
             stray(lane.sink, "lane sink")
             stray(lane.partition, "lane partition")
-            for index, stage in enumerate(lane.chain):
-                stray(stage, "lane chain stage 0" if index == 0 else "lane chain stage")
+            for stage in lane.chain:
+                stray(stage, "lane chain stage")
+            loads = [stage.core for stage in lane.chain if binds_load(stage)]
+            if len(loads) > 1:
+                raise CompositionError(f"a lane takes one load core, not {loads}: the LOAD image is bypassed to the first only")
 
-        load_lanes = [lane for lane in self.lanes if not lane.branches and lane.chain and binds_load(lane.chain[0])]
+        load_lanes = [lane for lane in self.lanes if not lane.branches and any(binds_load(stage) for stage in lane.chain)]
         if not load_lanes:
             front = self.front_unpack
             if front is not None and bypasses_load(front):
@@ -763,7 +769,7 @@ class ScanCompositionSpec(CheckedModel):
             return
         if len(load_lanes) != len(self.lanes) and not self.reconfigurable:
             raise CompositionError(
-                "a two-phase composition must carry the load core at chain[0] of EVERY lane: a loadless lane would misread the "
+                "a two-phase composition must carry a load core in the chain of EVERY lane: a loadless lane would misread the "
                 f"LOAD image as rows ({len(load_lanes)} of {len(self.lanes)} lanes bind cfg_load to {LOAD_PHASE_BINDING!r})"
             )
         if self.partitioner is not None:
@@ -777,7 +783,7 @@ class ScanCompositionSpec(CheckedModel):
                 raise CompositionError(
                     f"a two-phase composition cannot use per-lane partition filters: {lane.partition.core!r} would filter the LOAD image"
                 )
-            load_core = lane.chain[0]
+            load_core = next(stage for stage in lane.chain if binds_load(stage))
             definition = load_core.definition()
             # load capability is registry truth, not config spelling: only a
             # core declaring its LOAD-phase image kind has a cfg_load port
