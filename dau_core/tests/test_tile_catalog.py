@@ -236,6 +236,8 @@ def test_a_plugin_call_holds_its_keyword_arguments_as_values(tmp_path) -> None:
     assert unpickled_plugins({"FfiPlugin": {"symbol": "f", "kwargs": []}}) == {"FfiPlugin": {"symbol": "f", "kwargs": {}}}
     data = list(range(64))
     assert unpickled_plugins({"literal": data})["literal"] is data
+    # an argument may be a key: a printed plan never shows one
+    assert "b'k'" not in repr(unpickled_plugins(json.loads(written)))
 
 
 def _nodes(node: object) -> list[dict]:

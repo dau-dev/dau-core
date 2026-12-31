@@ -59,20 +59,30 @@ def _column_names(node: Any) -> list[str]:
     return []
 
 
+class PluginArguments(dict):
+    """The keyword arguments of a plugin function call. One may be a secret
+    (a key), so printing a plan says that they are there and not what they
+    are. A walk that rebuilds a plan keeps the type
+    (``type(node)(...)``), or the rebuilt plan prints them again."""
+
+    def __repr__(self) -> str:
+        return "<plugin arguments>"
+
+
 def unpickled_plugins(node: Any) -> Any:
     """A serialized polars plan or expression with the keyword arguments of
-    each plugin function call as their values. Polars writes them pickled,
-    as a list of bytes, which two calls cannot be compared through and an
-    argument cannot be read from. A plan already in this form is returned
-    as it is; :func:`pickled_plugins` is the way back."""
-    return _plugins(node, lambda kwargs: (pickle.loads(bytes(kwargs)) if kwargs else {}) if isinstance(kwargs, list) else kwargs)
+    each plugin function call as their values, in a :class:`PluginArguments`.
+    Polars writes them pickled, as a list of bytes, which two calls cannot be
+    compared through and an argument cannot be read from. A plan already in
+    this form is returned as it is; :func:`pickled_plugins` is the way back."""
+    return _plugins(node, lambda kwargs: PluginArguments(pickle.loads(bytes(kwargs)) if kwargs else {}) if isinstance(kwargs, list) else kwargs)
 
 
 def pickled_plugins(node: Any) -> Any:
     """A plan from :func:`unpickled_plugins` as polars reads it back: each
     plugin function call's keyword arguments pickled again."""
     # protocol 5 is what polars pickles a plugin's keyword arguments with
-    return _plugins(node, lambda kwargs: list(pickle.dumps(kwargs, protocol=5)) if isinstance(kwargs, dict) else kwargs)
+    return _plugins(node, lambda kwargs: list(pickle.dumps(dict(kwargs), protocol=5)) if isinstance(kwargs, dict) else kwargs)
 
 
 def _plugins(node: Any, written: Callable[[Any], Any]) -> Any:
@@ -82,7 +92,7 @@ def _plugins(node: Any, written: Callable[[Any], Any]) -> Any:
         return node if node and type(node[0]) is int else [_plugins(value, written) for value in node]
     if not isinstance(node, dict):
         return node
-    walked = {key: _plugins(value, written) for key, value in node.items()}
+    walked = type(node)({key: _plugins(value, written) for key, value in node.items()})
     call = node.get("FfiPlugin")
     if isinstance(call, dict) and "kwargs" in call:
         walked["FfiPlugin"] = {**call, "kwargs": written(call["kwargs"])}
