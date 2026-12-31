@@ -624,6 +624,11 @@ def test_load_phase_shape_rules() -> None:
     # one load core a lane: the image is bypassed to the first only
     with pytest.raises(CompositionError, match="one load core"):
         ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(membership(), alu, membership(), _BAR)),))
+    # a load core is a chain stage: the lane's sink cannot bind the phase
+    with pytest.raises(CompositionError, match="a load core must be a chain stage"):
+        ScanCompositionSpec(
+            name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="bar-aggregation", config={**_BAR.config, "cfg_load": "load_phase"}),)),)
+        )
     # non-uniform lanes: a loadless lane would misread the image
     with pytest.raises(CompositionError, match="EVERY lane"):
         ScanCompositionSpec(
