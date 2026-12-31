@@ -1,0 +1,74 @@
+test_record_terminal
+====================
+
+.. py:module:: test_record_terminal
+
+.. autoapi-nested-parse::
+
+   The record terminal's golden: the identity on a batch of records, the
+   count of whole ones, and the torn-record code.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_record_terminal._MASK64
+   test_record_terminal._RECORD_WORDS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_record_terminal._words
+   test_record_terminal.test_whole_records_come_back_unchanged_and_counted
+   test_record_terminal.test_it_agrees_with_the_gearbox_on_the_record_sequence
+   test_record_terminal.test_a_batch_ending_inside_a_record_is_torn
+   test_record_terminal.test_a_one_word_record_cannot_be_torn
+   test_record_terminal.test_batches_of_one_scan_sum_to_the_scan
+   test_record_terminal.test_a_word_is_its_64_bit_pattern
+   test_record_terminal.test_the_torn_record_code_is_the_palettes
+   test_record_terminal.test_a_batch_of_no_words_is_not_a_batch
+
+
+Module Contents
+---------------
+
+.. py:data:: _MASK64
+   :value: 18446744073709551615
+
+
+.. py:data:: _RECORD_WORDS
+   :value: (1, 2, 3, 4, 7, 16)
+
+
+.. py:function:: _words(rng: random.Random, count: int) -> list[int]
+
+.. py:function:: test_whole_records_come_back_unchanged_and_counted(record_words: int) -> None
+
+.. py:function:: test_it_agrees_with_the_gearbox_on_the_record_sequence(record_words: int) -> None
+
+   Both are the identity on a stream of back-to-back records, so on a
+   whole batch they cut the same records.
+
+
+.. py:function:: test_a_batch_ending_inside_a_record_is_torn(record_words: int) -> None
+
+.. py:function:: test_a_one_word_record_cannot_be_torn() -> None
+
+.. py:function:: test_batches_of_one_scan_sum_to_the_scan() -> None
+
+   A scan cut into batches at record boundaries forwards the same
+   records, and the batch counts add up to the scan's.
+
+
+.. py:function:: test_a_word_is_its_64_bit_pattern() -> None
+
+.. py:function:: test_the_torn_record_code_is_the_palettes() -> None
+
+.. py:function:: test_a_batch_of_no_words_is_not_a_batch() -> None
+

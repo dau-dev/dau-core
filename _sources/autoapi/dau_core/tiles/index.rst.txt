@@ -156,6 +156,11 @@ Module Contents
 
 
 
+   .. py:attribute:: ROW_RECORD
+      :value: 'row-record'
+
+
+
 .. py:class:: TileInput(/, **data: Any)
 
    Bases: :py:obj:`dau_core.models.CheckedModel`
@@ -171,6 +176,13 @@ Module Contents
    its width, beside the field select in ``ports`` when the core has one.
    ``parameter`` is a module parameter the value fixes when the design is
    built. ``source`` is an input that arrives without a config port.
+
+   ``function`` beside ``ports`` is for an argument the core cannot take
+   as it is written (a key): a function of the declaring package, named
+   ``module:callable``, turns the argument into one integer per port, and
+   a job sets the ports to those (:meth:`job_values`). Each port is one
+   the core declares a job sets (``CoreDefinition.job_config``), so the
+   argument is no part of the design and one design serves any value.
 
    In the catalog a single port is written as its name and several as a
    list (:meth:`TileCore.taken`).
@@ -219,7 +231,20 @@ Module Contents
 
 
 
+   .. py:attribute:: function
+      :type:  str | None
+      :value: None
+
+
+
    .. py:method:: _one_way_in() -> TileInput
+
+
+   .. py:method:: job_values(argument: Any) -> dict[str, int]
+
+      What a job sets each port to: ``function`` called on
+      ``argument``, one value per port in the order they are named.
+
 
 
    .. py:method:: config_ports() -> tuple[str, ...]
@@ -240,7 +265,9 @@ Module Contents
 
 
    What a core hands on: a name later cores (or the query) read it by,
-   and the config ports selecting the row fields it is written to.
+   and where it is written. ``ports`` are the config ports selecting the
+   row fields it is written to. ``record`` says the core has no such port:
+   its output record is the result and replaces the row.
 
    Create a new model by parsing and validating input data from keyword arguments.
 
@@ -256,6 +283,17 @@ Module Contents
 
    .. py:attribute:: ports
       :type:  tuple[str, ...]
+      :value: ()
+
+
+
+   .. py:attribute:: record
+      :type:  bool
+      :value: False
+
+
+
+   .. py:method:: _one_way_out() -> TileOutput
 
 
 .. py:class:: TileCore(/, **data: Any)

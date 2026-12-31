@@ -38,6 +38,7 @@ Functions
    test_composition.test_chain_lanes_validate_and_close_core_names
    test_composition.test_chain_stages_must_be_operators
    test_composition.test_chain_stages_need_no_status_counter
+   test_composition.test_a_lane_of_silent_row_stages_ends_in_the_record_terminal
    test_composition.test_chain_resources_are_counted_per_lane
    test_composition.test_core_params_validate_declared_names_and_positive_values
    test_composition.test_a_design_may_pick_an_element_type_by_name
@@ -110,6 +111,10 @@ Functions
    test_composition._packed_membership_spec
    test_composition.test_a_packed_design_loads_an_image_through_a_bypassing_front
    test_composition.test_a_fixed_spec_has_no_config_registers
+   test_composition.keyed_core
+   test_composition._keyed_spec
+   test_composition.test_a_fixed_spec_has_a_register_for_each_port_a_lane_core_says_a_job_sets
+   test_composition.test_a_job_set_port_that_cannot_be_a_register_is_refused
    test_composition.test_a_reconfigurable_spec_has_a_register_for_each_config_port
    test_composition.test_config_register_offsets_are_the_same_read_back_from_the_canonical_form
    test_composition.test_reconfigurable_changes_the_design_identity
@@ -173,6 +178,8 @@ Module Contents
 .. py:function:: test_chain_stages_must_be_operators() -> None
 
 .. py:function:: test_chain_stages_need_no_status_counter() -> None
+
+.. py:function:: test_a_lane_of_silent_row_stages_ends_in_the_record_terminal() -> None
 
 .. py:function:: test_chain_resources_are_counted_per_lane() -> None
 
@@ -543,6 +550,23 @@ Module Contents
 
 
 .. py:function:: test_a_fixed_spec_has_no_config_registers() -> None
+
+.. py:function:: keyed_core()
+
+   A row stage whose two key ports a job sets, registered as a copy of
+   the row filter and dropped again afterwards.
+
+
+.. py:function:: _keyed_spec(keyed: str, **config: str) -> dau_core.composition.ScanCompositionSpec
+
+.. py:function:: test_a_fixed_spec_has_a_register_for_each_port_a_lane_core_says_a_job_sets(keyed_core) -> None
+
+   A fixed design keeps the values it is built with, except the ports a
+   lane core declares a job sets: those are registers, reset to what the
+   spec binds, and the rest of the core's ports stay wiring.
+
+
+.. py:function:: test_a_job_set_port_that_cannot_be_a_register_is_refused(keyed_core) -> None
 
 .. py:function:: test_a_reconfigurable_spec_has_a_register_for_each_config_port() -> None
 

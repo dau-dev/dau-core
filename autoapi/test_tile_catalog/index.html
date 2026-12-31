@@ -506,6 +506,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../cocotb_benches/dau_record_terminal_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_record_terminal_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../cocotb_benches/dau_row_map_alu_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_row_map_alu_tb</span>
     </a>
@@ -729,6 +734,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../test_record_terminal/index.html">
+      <span class="fd-link-text">test_record_terminal</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../test_datetime_format/index.html">
       <span class="fd-link-text">test_datetime_format</span>
     </a>
@@ -858,6 +868,15 @@
     <a href="#test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width">test_a_packed_column_names_its_field_offset_and_width()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_tile_catalog.test_a_core_takes_the_whole_record_and_replaces_it">test_a_core_takes_the_whole_record_and_replaces_it()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_tile_catalog._halves">_halves()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_tile_catalog.test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to">test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog">test_a_contributed_tile_is_found_apart_from_the_catalog()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -948,34 +967,43 @@ that exist, on config ports and parameters their modules declare.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width" title="test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_packed_column_names_its_field_offset_and_width</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog" title="test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_contributed_tile_is_found_apart_from_the_catalog</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_core_takes_the_whole_record_and_replaces_it" title="test_tile_catalog.test_a_core_takes_the_whole_record_and_replaces_it"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_core_takes_the_whole_record_and_replaces_it</span></code></a>() → None</p></td>
+<td><p>A core with no field select and no destination port: the row's whole</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog._halves" title="test_tile_catalog._halves"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_halves</span></code></a>(key) → tuple[int, int]</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to" title="test_tile_catalog.test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to</span></code></a>() → None</p></td>
+<td><p>An argument a core cannot take as it is: a function of the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog" title="test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_contributed_tile_is_found_apart_from_the_catalog</span></code></a>() → None</p></td>
 <td><p>A tile composed under another package's group is a tile, and a</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_shape_reads_the_modules_it_imports" title="test_tile_catalog.test_a_shape_reads_the_modules_it_imports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_shape_reads_the_modules_it_imports</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_shape_reads_the_modules_it_imports" title="test_tile_catalog.test_a_shape_reads_the_modules_it_imports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_shape_reads_the_modules_it_imports</span></code></a>() → None</p></td>
 <td><p>A package's own expression function is named in a shape the way a</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_plugin_call_holds_its_keyword_arguments_as_values" title="test_tile_catalog.test_a_plugin_call_holds_its_keyword_arguments_as_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_plugin_call_holds_its_keyword_arguments_as_values</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_plugin_call_holds_its_keyword_arguments_as_values" title="test_tile_catalog.test_a_plugin_call_holds_its_keyword_arguments_as_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_plugin_call_holds_its_keyword_arguments_as_values</span></code></a>(...) → None</p></td>
 <td><p>Polars serializes a plugin call with its keyword arguments pickled. A</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog._nodes" title="test_tile_catalog._nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_nodes</span></code></a>(node) → list[dict]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog._nodes" title="test_tile_catalog._nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_nodes</span></code></a>(node) → list[dict]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_tile_validates_where_polars_is_not_installed" title="test_tile_catalog.test_a_tile_validates_where_polars_is_not_installed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_tile_validates_where_polars_is_not_installed</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_tile_validates_where_polars_is_not_installed" title="test_tile_catalog.test_a_tile_validates_where_polars_is_not_installed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_tile_validates_where_polars_is_not_installed</span></code></a>(...) → None</p></td>
 <td><p>Reading a shape's placeholders needs polars. Without it the</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_two_uses_of_one_core_need_labels_and_qualified_config" title="test_tile_catalog.test_two_uses_of_one_core_need_labels_and_qualified_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_two_uses_of_one_core_need_labels_and_qualified_config</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_two_uses_of_one_core_need_labels_and_qualified_config" title="test_tile_catalog.test_two_uses_of_one_core_need_labels_and_qualified_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_two_uses_of_one_core_need_labels_and_qualified_config</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_the_catalog_composes_and_an_unknown_tile_is_refused" title="test_tile_catalog.test_the_catalog_composes_and_an_unknown_tile_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_catalog_composes_and_an_unknown_tile_is_refused</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_the_catalog_composes_and_an_unknown_tile_is_refused" title="test_tile_catalog.test_the_catalog_composes_and_an_unknown_tile_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_catalog_composes_and_an_unknown_tile_is_refused</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog._input_ports" title="test_tile_catalog._input_ports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_input_ports</span></code></a>(name) → set[str]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog._input_ports" title="test_tile_catalog._input_ports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_input_ports</span></code></a>(name) → set[str]</p></td>
 <td><p>The input ports the core's module declares.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_tile_names_cores_ports_and_parameters_that_exist" title="test_tile_catalog.test_a_tile_names_cores_ports_and_parameters_that_exist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_tile_names_cores_ports_and_parameters_that_exist</span></code></a>(...) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_tile_names_cores_ports_and_parameters_that_exist" title="test_tile_catalog.test_a_tile_names_cores_ports_and_parameters_that_exist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_tile_names_cores_ports_and_parameters_that_exist</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_fixed_config_value_is_one_of_the_ports_operators" title="test_tile_catalog.test_a_fixed_config_value_is_one_of_the_ports_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_fixed_config_value_is_one_of_the_ports_operators</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_tile_catalog.test_a_fixed_config_value_is_one_of_the_ports_operators" title="test_tile_catalog.test_a_fixed_config_value_is_one_of_the_ports_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_fixed_config_value_is_one_of_the_ports_operators</span></code></a>(...) → None</p></td>
 <td><p>A tile fixes a port by the operator's name. The core says which</p></td>
 </tr>
 </tbody>
@@ -1017,6 +1045,25 @@ that exist, on config ports and parameters their modules declare.</p>
 <dt class="sig sig-object py" id="test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width">
 <span class="sig-prename descclassname"><span class="pre">test_tile_catalog.</span></span><span class="sig-name descname"><span class="pre">test_a_packed_column_names_its_field_offset_and_width</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_tile_catalog.test_a_core_takes_the_whole_record_and_replaces_it">
+<span class="sig-prename descclassname"><span class="pre">test_tile_catalog.</span></span><span class="sig-name descname"><span class="pre">test_a_core_takes_the_whole_record_and_replaces_it</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_tile_catalog.test_a_core_takes_the_whole_record_and_replaces_it" title="Link to this definition">¶</a></dt>
+<dd><p>A core with no field select and no destination port: the row’s whole
+record is the operand and the core’s output record is the result.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_tile_catalog._halves">
+<span class="sig-prename descclassname"><span class="pre">test_tile_catalog.</span></span><span class="sig-name descname"><span class="pre">_halves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#test_tile_catalog._halves" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_tile_catalog.test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to">
+<span class="sig-prename descclassname"><span class="pre">test_tile_catalog.</span></span><span class="sig-name descname"><span class="pre">test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_tile_catalog.test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to" title="Link to this definition">¶</a></dt>
+<dd><p>An argument a core cannot take as it is: a function of the
+declaring package turns it into one value per port.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog">
@@ -1152,6 +1199,15 @@ too.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_tile_catalog.test_a_packed_column_names_its_field_offset_and_width">test_a_packed_column_names_its_field_offset_and_width()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_tile_catalog.test_a_core_takes_the_whole_record_and_replaces_it">test_a_core_takes_the_whole_record_and_replaces_it()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_tile_catalog._halves">_halves()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_tile_catalog.test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to">test_a_function_turns_an_argument_into_the_values_a_job_sets_its_ports_to()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_tile_catalog.test_a_contributed_tile_is_found_apart_from_the_catalog">test_a_contributed_tile_is_found_apart_from_the_catalog()</a>

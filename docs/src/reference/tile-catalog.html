@@ -506,6 +506,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/cocotb_benches/dau_record_terminal_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_record_terminal_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/cocotb_benches/dau_row_map_alu_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_row_map_alu_tb</span>
     </a>
@@ -726,6 +731,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_fixed_point_exp/index.html">
       <span class="fd-link-text">test_fixed_point_exp</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_record_terminal/index.html">
+      <span class="fd-link-text">test_record_terminal</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -979,7 +989,7 @@ unpacker are chosen when a design is priced.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TileOutput</span> <span class="pre">|</span> <span class="pre">None</span></code></p></td>
-<td><p>The name of what the core produces and the config <code class="docutils literal notranslate"><span class="pre">ports</span></code> selecting the fields it is written to. A filter has none.</p></td>
+<td><p>The name of what the core produces and where it is written (below). A filter has none.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">config</span></code></p></td>
 <td><p>mapping</p></td>
@@ -1018,11 +1028,19 @@ unpacker are chosen when a design is priced.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">{parameter:</span> <span class="pre">WINDOW}</span></code></p></td>
 <td><p>A module parameter the value fixes when the design is built.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{source:</span> <span class="pre">row-key}</span></code></p></td>
-<td><p>No config port: <code class="docutils literal notranslate"><span class="pre">row-key</span></code>, <code class="docutils literal notranslate"><span class="pre">row-value</span></code>, <code class="docutils literal notranslate"><span class="pre">row-time</span></code>, <code class="docutils literal notranslate"><span class="pre">load-image</span></code> (streamed in the LOAD phase), <code class="docutils literal notranslate"><span class="pre">row-features</span></code> (packed into the row’s fields after its own columns, at the offsets the core is built for), <code class="docutils literal notranslate"><span class="pre">merged</span></code> (a second table the host merges into the stream), <code class="docutils literal notranslate"><span class="pre">joined</span></code> (a field the join before it placed in the row) or <code class="docutils literal notranslate"><span class="pre">predicate</span></code> (configured by whichever filter tile answers the condition).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{ports:</span> <span class="pre">[...],</span> <span class="pre">function:</span> <span class="pre">module:fn}</span></code></p></td>
+<td><p>An argument the core cannot take as written, such as a key. The function turns it into one integer per port and a job sets the ports to those. Each port is in the core’s <code class="docutils literal notranslate"><span class="pre">job_config</span></code>, so one design serves any value.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">{source:</span> <span class="pre">row-key}</span></code></p></td>
+<td><p>No config port: <code class="docutils literal notranslate"><span class="pre">row-key</span></code>, <code class="docutils literal notranslate"><span class="pre">row-value</span></code>, <code class="docutils literal notranslate"><span class="pre">row-time</span></code>, <code class="docutils literal notranslate"><span class="pre">load-image</span></code> (streamed in the LOAD phase), <code class="docutils literal notranslate"><span class="pre">row-features</span></code> (packed into the row’s fields after its own columns, at the offsets the core is built for), <code class="docutils literal notranslate"><span class="pre">merged</span></code> (a second table the host merges into the stream), <code class="docutils literal notranslate"><span class="pre">joined</span></code> (a field the join before it placed in the row), <code class="docutils literal notranslate"><span class="pre">row-record</span></code> (the whole record of the row; the core has no field select for it) or <code class="docutils literal notranslate"><span class="pre">predicate</span></code> (configured by whichever filter tile answers the condition).</p></td>
 </tr>
 </tbody>
 </table>
+<p>An output is written one way. <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">difference,</span> <span class="pre">ports:</span> <span class="pre">[cfg_dst_field]}</span></code>
+names the config ports selecting the row fields it is written to.
+<code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">digest,</span> <span class="pre">record:</span> <span class="pre">true}</span></code> says the core has no such port: its output
+record is the result and replaces the row. Giving both, or neither, is
+refused.</p>
 </section>
 <section id="accessors">
 <h2>Accessors<a class="headerlink" href="#accessors" title="Link to this heading">¶</a></h2>

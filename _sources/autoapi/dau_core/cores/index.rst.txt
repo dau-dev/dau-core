@@ -939,6 +939,10 @@ Module Contents
 
 
 
+   .. py:attribute:: config_widths
+      :type:  Annotated[collections.abc.Mapping[str, pydantic.StrictInt], *ReadOnly]
+
+
    .. py:attribute:: parameters
       :type:  Annotated[collections.abc.Mapping[str, ParameterSpec], *ReadOnly]
 

@@ -910,6 +910,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/cocotb_benches/dau_record_terminal_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_record_terminal_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/cocotb_benches/dau_row_map_alu_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_row_map_alu_tb</span>
     </a>
@@ -1130,6 +1135,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_fixed_point_exp/index.html">
       <span class="fd-link-text">test_fixed_point_exp</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_record_terminal/index.html">
+      <span class="fd-link-text">test_record_terminal</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1429,7 +1439,9 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="c1"># THE RECONFIGURATION APERTURE, decoded only by a composed scan shell whose</span>
-<span class="c1"># spec is ``reconfigurable`` (dau_core.composition). LANE_ENABLE holds one</span>
+<span class="c1"># spec is ``reconfigurable`` (dau_core.composition), or, the config</span>
+<span class="c1"># registers alone, one with a lane core that declares ports a job sets</span>
+<span class="c1"># (``CoreDefinition.job_config``). LANE_ENABLE holds one</span>
 <span class="c1"># bit per lane and resets to every lane on; a lane whose bit is clear takes</span>
 <span class="c1"># no rows, starts no writer and reports no error for the next job. The</span>
 <span class="c1"># config registers start at CONFIG_REGISTER_BASE, one word per config port</span>

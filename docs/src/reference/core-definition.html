@@ -506,6 +506,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/cocotb_benches/dau_record_terminal_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_record_terminal_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/cocotb_benches/dau_row_map_alu_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_row_map_alu_tb</span>
     </a>
@@ -726,6 +731,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_fixed_point_exp/index.html">
       <span class="fd-link-text">test_fixed_point_exp</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_record_terminal/index.html">
+      <span class="fd-link-text">test_record_terminal</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1215,6 +1225,14 @@ a parameter set, validating overrides against the declared parameter specs.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">config_operators</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Mapping[str,</span> <span class="pre">str]</span></code></p></td>
 <td><p>The operator each config port takes, as <code class="docutils literal notranslate"><span class="pre">module:Enum</span></code>, for the ports that select one (a comparison, an ALU op, a membership mode). A <a class="reference internal" href="tile-catalog.html"><span class="std std-doc">tile</span></a> fixes such a port by the operator’s name.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">job_config</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tuple[str,</span> <span class="pre">...]</span></code></p></td>
+<td><p>The config ports a job sets through registers: on the front stage of a reconfigurable design, and on a lane core of any other, where they are its only registers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">config_widths</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Mapping[str,</span> <span class="pre">int]</span></code></p></td>
+<td><p>The width in bits of a config port a design binds without a value of its own: a port a job sets from an argument resets to zero at this width.</p></td>
 </tr>
 </tbody>
 </table>

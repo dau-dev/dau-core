@@ -54,6 +54,7 @@ Submodules
    /autoapi/cocotb_benches/dau_range_partitioner_tb/index
    /autoapi/cocotb_benches/dau_record_batch_aggregation_tb/index
    /autoapi/cocotb_benches/dau_record_gearbox_tb/index
+   /autoapi/cocotb_benches/dau_record_terminal_tb/index
    /autoapi/cocotb_benches/dau_row_map_alu_tb/index
    /autoapi/cocotb_benches/dau_row_predicate_filter_tb/index
    /autoapi/cocotb_benches/dau_row_predicate_filter_width_tb/index

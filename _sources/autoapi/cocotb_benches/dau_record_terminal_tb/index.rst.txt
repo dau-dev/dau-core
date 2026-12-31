@@ -1,0 +1,212 @@
+cocotb_benches.dau_record_terminal_tb
+=====================================
+
+.. py:module:: cocotb_benches.dau_record_terminal_tb
+
+.. autoapi-nested-parse::
+
+   Record terminal: records pass through unchanged, are counted, and the
+   batch closes out.
+
+   The values are the identity, so most of what can go wrong is in the
+   handshakes: a word lost or repeated when the sink stalls, a close-out that
+   overtakes the batch's last word, a count that carries over from the batch
+   before. Every run here goes through one monitor that checks those on each
+   cycle, and every expected value comes from the golden.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_record_terminal_tb._CORE
+   cocotb_benches.dau_record_terminal_tb._DEFAULT_RECORD_WORDS
+   cocotb_benches.dau_record_terminal_tb._RECORD_WORDS
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_record_terminal_tb._Batch
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_record_terminal_tb._always
+   cocotb_benches.dau_record_terminal_tb._cycle
+   cocotb_benches.dau_record_terminal_tb._coin
+   cocotb_benches.dau_record_terminal_tb._records
+   cocotb_benches.dau_record_terminal_tb._words
+   cocotb_benches.dau_record_terminal_tb.records_are_forwarded_unchanged_and_counted
+   cocotb_benches.dau_record_terminal_tb.a_stalled_output_beat_holds
+   cocotb_benches.dau_record_terminal_tb.the_close_out_holds_until_accepted
+   cocotb_benches.dau_record_terminal_tb.reset_abandons_the_batch_in_flight
+   cocotb_benches.dau_record_terminal_tb.back_to_back_batches_each_close_out
+   cocotb_benches.dau_record_terminal_tb.a_torn_record_reports_stream_error
+   cocotb_benches.dau_record_terminal_tb.random_delays_on_every_channel_do_not_change_a_batch
+   cocotb_benches.dau_record_terminal_tb.sustains_one_word_per_cycle
+   cocotb_benches.dau_record_terminal_tb.sustains_the_declared_ingest
+   cocotb_benches.dau_record_terminal_tb._assert_golden
+   cocotb_benches.dau_record_terminal_tb._start
+   cocotb_benches.dau_record_terminal_tb._send
+   cocotb_benches.dau_record_terminal_tb._run
+   cocotb_benches.dau_record_terminal_tb._assert_quiescent
+
+
+Module Contents
+---------------
+
+.. py:data:: _CORE
+   :value: 'record-terminal'
+
+
+.. py:data:: _DEFAULT_RECORD_WORDS
+
+.. py:data:: _RECORD_WORDS
+
+.. py:class:: _Batch
+
+   What the core put on its output and status channels for one batch.
+
+
+   .. py:attribute:: words
+      :type:  list[int]
+      :value: []
+
+
+
+   .. py:attribute:: lasts
+      :type:  list[bool]
+      :value: []
+
+
+
+   .. py:attribute:: error
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: code
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: count
+      :type:  int
+      :value: 0
+
+
+
+.. py:function:: _always() -> int
+
+.. py:function:: _cycle(pattern)
+
+   A ready signal that repeats ``pattern``, one entry a cycle.
+
+
+.. py:function:: _coin(rng: random.Random, high: float)
+
+.. py:function:: _records(rng: random.Random, count: int) -> list[int]
+
+   The words of ``count`` whole records.
+
+
+.. py:function:: _words(rng: random.Random, count: int) -> list[int]
+
+.. py:function:: records_are_forwarded_unchanged_and_counted(dut)
+   :async:
+
+
+.. py:function:: a_stalled_output_beat_holds(dut)
+   :async:
+
+
+   The monitor fails a beat that drops or changes while output_ready is
+   low; these patterns stall the output register, the slot behind it, and
+   both.
+
+
+.. py:function:: the_close_out_holds_until_accepted(dut)
+   :async:
+
+
+   A stalled status stays asserted and stable, and the next batch's
+   first word waits behind it (the monitor fails an accept while a
+   close-out is pending).
+
+
+.. py:function:: reset_abandons_the_batch_in_flight(dut)
+   :async:
+
+
+.. py:function:: back_to_back_batches_each_close_out(dut)
+   :async:
+
+
+   The next batch's first word is offered the cycle after a batch's
+   last. Each batch gets its own close-out and its own count.
+
+
+.. py:function:: a_torn_record_reports_stream_error(dut)
+   :async:
+
+
+   A one-word record cannot be torn, so this needs a wider one.
+
+
+.. py:function:: random_delays_on_every_channel_do_not_change_a_batch(dut)
+   :async:
+
+
+.. py:function:: sustains_one_word_per_cycle(dut)
+   :async:
+
+
+   With the sink ready and the input never idle, every cycle accepts a
+   word: a record costs RECORD_WORDS cycles and no more.
+
+
+.. py:function:: sustains_the_declared_ingest(dut)
+   :async:
+
+
+   The registry declares the rate at the default record width, so that
+   is the width the declaration is checked at.
+
+
+.. py:function:: _assert_golden(batch: _Batch, words: list[int]) -> None
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _send(dut, batches, *, gap=None) -> None
+   :async:
+
+
+   Offer every word of every batch, input_last on each batch's last,
+   with ``gap()`` idle cycles before each word.
+
+
+.. py:function:: _run(dut, batches, *, output_ready=_always, status_ready=_always, gap=None) -> tuple[list[_Batch], int]
+   :async:
+
+
+   Send ``batches`` and collect what the core emits for each, checking
+   the handshakes on every cycle. Also returns the cycles from the first
+   accepted word to the last.
+
+
+.. py:function:: _assert_quiescent(dut) -> None
+   :async:
+
+

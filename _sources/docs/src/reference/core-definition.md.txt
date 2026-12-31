@@ -168,6 +168,8 @@ a parameter set, validating overrides against the declared parameter specs.
 | ------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `parameters`       | `Mapping[str, ParameterSpec]` | Module parameters that may be overridden per instance.                                                                                                                                                 |
 | `config_operators` | `Mapping[str, str]`           | The operator each config port takes, as `module:Enum`, for the ports that select one (a comparison, an ALU op, a membership mode). A [tile](tile-catalog.md) fixes such a port by the operator's name. |
+| `job_config`       | `tuple[str, ...]`             | The config ports a job sets through registers: on the front stage of a reconfigurable design, and on a lane core of any other, where they are its only registers.                                      |
+| `config_widths`    | `Mapping[str, int]`           | The width in bits of a config port a design binds without a value of its own: a port a job sets from an argument resets to zero at this width.                                                         |
 
 A `ParameterSpec` has a `default`, and optionally `minimum`, `maximum`,
 `multiple_of`, `choices`, `power_of_two`, and `element_type`. These mirror

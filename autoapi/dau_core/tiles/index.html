@@ -506,6 +506,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../cocotb_benches/dau_record_terminal_tb/index.html">
+      <span class="fd-link-text">cocotb_benches.dau_record_terminal_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../cocotb_benches/dau_row_map_alu_tb/index.html">
       <span class="fd-link-text">cocotb_benches.dau_row_map_alu_tb</span>
     </a>
@@ -729,6 +734,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_record_terminal/index.html">
+      <span class="fd-link-text">test_record_terminal</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_datetime_format/index.html">
       <span class="fd-link-text">test_datetime_format</span>
     </a>
@@ -893,6 +903,9 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.InputSource.JOINED">InputSource.JOINED</a>
   </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.InputSource.ROW_RECORD">InputSource.ROW_RECORD</a>
+  </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tiles.TileInput">TileInput</a>
   </li>
@@ -915,7 +928,13 @@
     <a href="#dau_core.tiles.TileInput.source">TileInput.source</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileInput.function">TileInput.function</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileInput._one_way_in">TileInput._one_way_in()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileInput.job_values">TileInput.job_values()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileInput.config_ports">TileInput.config_ports()</a>
@@ -931,6 +950,12 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileOutput.ports">TileOutput.ports</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileOutput.record">TileOutput.record</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileOutput._one_way_out">TileOutput._one_way_out()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tiles.TileCore">TileCore</a>
@@ -1231,6 +1256,11 @@ plugin function call’s keyword arguments pickled again.</p>
 <span class="sig-name descname"><span class="pre">JOINED</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'joined'</span></em><a class="headerlink" href="#dau_core.tiles.InputSource.JOINED" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.tiles.InputSource.ROW_RECORD">
+<span class="sig-name descname"><span class="pre">ROW_RECORD</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'row-record'</span></em><a class="headerlink" href="#dau_core.tiles.InputSource.ROW_RECORD" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -1246,6 +1276,12 @@ the config port taking its bit offset and the module parameter fixing
 its width, beside the field select in <code class="docutils literal notranslate"><span class="pre">ports</span></code> when the core has one.
 <code class="docutils literal notranslate"><span class="pre">parameter</span></code> is a module parameter the value fixes when the design is
 built. <code class="docutils literal notranslate"><span class="pre">source</span></code> is an input that arrives without a config port.</p>
+<p><code class="docutils literal notranslate"><span class="pre">function</span></code> beside <code class="docutils literal notranslate"><span class="pre">ports</span></code> is for an argument the core cannot take
+as it is written (a key): a function of the declaring package, named
+<code class="docutils literal notranslate"><span class="pre">module:callable</span></code>, turns the argument into one integer per port, and
+a job sets the ports to those (<a class="reference internal" href="#dau_core.tiles.TileInput.job_values" title="dau_core.tiles.TileInput.job_values"><code class="xref py py-meth docutils literal notranslate"><span class="pre">job_values()</span></code></a>). Each port is one
+the core declares a job sets (<code class="docutils literal notranslate"><span class="pre">CoreDefinition.job_config</span></code>), so the
+argument is no part of the design and one design serves any value.</p>
 <p>In the catalog a single port is written as its name and several as a
 list (<a class="reference internal" href="#dau_core.tiles.TileCore.taken" title="dau_core.tiles.TileCore.taken"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TileCore.taken()</span></code></a>).</p>
 <p>Create a new model by parsing and validating input data from keyword arguments.</p>
@@ -1282,10 +1318,22 @@ validated to form a valid model.</p>
 <span class="sig-name descname"><span class="pre">source</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_core.tiles.InputSource" title="dau_core.tiles.InputSource"><span class="pre">InputSource</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.tiles.TileInput.source" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.tiles.TileInput.function">
+<span class="sig-name descname"><span class="pre">function</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_core.tiles.TileInput.function" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_core.tiles.TileInput._one_way_in">
 <span class="sig-name descname"><span class="pre">_one_way_in</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.tiles.TileInput" title="dau_core.tiles.TileInput"><span class="pre">TileInput</span></a></span></span><a class="headerlink" href="#dau_core.tiles.TileInput._one_way_in" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_core.tiles.TileInput.job_values">
+<span class="sig-name descname"><span class="pre">job_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argument</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_core.tiles.TileInput.job_values" title="Link to this definition">¶</a></dt>
+<dd><p>What a job sets each port to: <code class="docutils literal notranslate"><span class="pre">function</span></code> called on
+<code class="docutils literal notranslate"><span class="pre">argument</span></code>, one value per port in the order they are named.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_core.tiles.TileInput.config_ports">
@@ -1306,7 +1354,9 @@ validated to form a valid model.</p>
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_core.tiles.</span></span><span class="sig-name descname"><span class="pre">TileOutput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data:</span> <span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_core.tiles.TileOutput" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../models/index.html#dau_core.models.CheckedModel" title="dau_core.models.CheckedModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dau_core.models.CheckedModel</span></code></a></p>
 <p>What a core hands on: a name later cores (or the query) read it by,
-and the config ports selecting the row fields it is written to.</p>
+and where it is written. <code class="docutils literal notranslate"><span class="pre">ports</span></code> are the config ports selecting the
+row fields it is written to. <code class="docutils literal notranslate"><span class="pre">record</span></code> says the core has no such port:
+its output record is the result and replaces the row.</p>
 <p>Create a new model by parsing and validating input data from keyword arguments.</p>
 <p>Raises [<cite>ValidationError</cite>][pydantic_core.ValidationError] if the input data cannot be
 validated to form a valid model.</p>
@@ -1318,7 +1368,17 @@ validated to form a valid model.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_core.tiles.TileOutput.ports">
-<span class="sig-name descname"><span class="pre">ports</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_core.tiles.TileOutput.ports" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">ports</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></em><a class="headerlink" href="#dau_core.tiles.TileOutput.ports" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_core.tiles.TileOutput.record">
+<span class="sig-name descname"><span class="pre">record</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#dau_core.tiles.TileOutput.record" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_core.tiles.TileOutput._one_way_out">
+<span class="sig-name descname"><span class="pre">_one_way_out</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_core.tiles.TileOutput" title="dau_core.tiles.TileOutput"><span class="pre">TileOutput</span></a></span></span><a class="headerlink" href="#dau_core.tiles.TileOutput._one_way_out" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1703,6 +1763,9 @@ answers <code class="docutils literal notranslate"><span class="pre">expression<
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.InputSource.JOINED">InputSource.JOINED</a>
   </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.InputSource.ROW_RECORD">InputSource.ROW_RECORD</a>
+  </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tiles.TileInput">TileInput</a>
   </li>
@@ -1725,7 +1788,13 @@ answers <code class="docutils literal notranslate"><span class="pre">expression<
     <a href="#dau_core.tiles.TileInput.source">TileInput.source</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileInput.function">TileInput.function</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileInput._one_way_in">TileInput._one_way_in()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileInput.job_values">TileInput.job_values()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileInput.config_ports">TileInput.config_ports()</a>
@@ -1741,6 +1810,12 @@ answers <code class="docutils literal notranslate"><span class="pre">expression<
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_core.tiles.TileOutput.ports">TileOutput.ports</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileOutput.record">TileOutput.record</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_core.tiles.TileOutput._one_way_out">TileOutput._one_way_out()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_core.tiles.TileCore">TileCore</a>

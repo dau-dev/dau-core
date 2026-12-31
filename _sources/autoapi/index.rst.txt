@@ -34,6 +34,7 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/test_hdl_elaboration/index
    /autoapi/test_generated_cores/index
    /autoapi/test_fixed_point_exp/index
+   /autoapi/test_record_terminal/index
    /autoapi/test_datetime_format/index
    /autoapi/test_benches_can_fail/index
    /autoapi/test_validation_at_use/index

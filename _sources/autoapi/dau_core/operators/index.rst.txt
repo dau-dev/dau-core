@@ -86,6 +86,7 @@ Classes
    dau_core.operators.BarAggregate
    dau_core.operators.FieldStats
    dau_core.operators.GroupedFieldAggregate
+   dau_core.operators.RecordTerminalErrorCode
    dau_core.operators.DispatchMode
    dau_core.operators.SorterErrorCode
    dau_core.operators.TopKErrorCode
@@ -132,6 +133,7 @@ Functions
    dau_core.operators.filter_bar_rows_by_key
    dau_core.operators.range_partition_bar_rows
    dau_core.operators.gearbox_records
+   dau_core.operators.terminate_records
    dau_core.operators._dispatch_dest
    dau_core.operators._check_dispatch_partitions
    dau_core.operators.mask_dispatch_records
@@ -1818,6 +1820,51 @@ Module Contents
    Words beyond ``record_count * record_words`` are beat padding and are
    ignored; too few words is a framing error the hardware reports as
    ERR_STREAM.
+
+
+.. py:class:: RecordTerminalErrorCode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Status codes for the record terminal: the core's ``status_error_code``
+   wire encoding. Code 1 (``CONFIG`` in every core that has one) is absent
+   because the core has no configuration; ``STREAM`` keeps the palette-wide
+   value 2.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: OK
+      :value: 0
+
+
+
+   .. py:attribute:: STREAM
+      :value: 2
+
+
+
+.. py:function:: terminate_records(words: collections.abc.Iterable[int], *, record_words: int) -> tuple[list[tuple[int, ...]], int, RecordTerminalErrorCode]
+
+   Golden semantics for the record terminal: the identity on a batch of
+   ``record_words``-word records, with the count the core reports.
+
+   Returns ``(records, count, error_code)``. ``records`` are the batch's
+   64-bit words as the core forwards them, in order, cut every
+   ``record_words``: no word is inspected, reordered or dropped. ``count``
+   is the number of whole records, which the core's count port reads when
+   it closes the batch out.
+
+   A batch whose length is not a multiple of ``record_words`` ended inside
+   a record. The core cannot tell before the batch's last word, and by then
+   the words before it have left, so it forwards them all: ``records``
+   holds every word, the last record short, the count reads zero and the
+   code is ``STREAM``.
+
+   A batch has at least one word. The stream marks a batch's end on its
+   last word, so a batch of none cannot be put on it and never reaches the
+   core.
 
 
 .. py:data:: DISPATCH_HASH_MULTIPLIER
