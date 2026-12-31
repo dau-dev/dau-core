@@ -53,10 +53,10 @@ Module Contents
 .. py:function:: unpickled_plugins(node: Any) -> Any
 
    A serialized polars plan or expression with the keyword arguments of
-   each plugin function call as their values. Polars writes them pickled,
-   as a list of bytes, which two calls cannot be compared through and an
-   argument cannot be read from. A plan already in this form is returned
-   as it is; :func:`pickled_plugins` is the way back.
+   each plugin function call as their values, in a :class:`PluginArguments`.
+   Polars writes them pickled, as a list of bytes, which two calls cannot be
+   compared through and an argument cannot be read from. A plan already in
+   this form is returned as it is; :func:`pickled_plugins` is the way back.
 
 
 .. py:function:: pickled_plugins(node: Any) -> Any
