@@ -543,7 +543,7 @@ def test_a_role_core_missing_its_contract_parameter_raises(vendor_core) -> None:
 
 
 def test_load_phase_shape_rules() -> None:
-    # the two-phase load (v1): membership at chain[0] binding cfg_load to the
+    # the two-phase load (v1): a membership chain stage binding cfg_load to the
     # reserved load_phase symbol is accepted; every malformed shape is
     # rejected with a specific error
     def membership(cfg_load="load_phase", key_space=None, extra=None):
@@ -608,29 +608,22 @@ def test_load_phase_shape_rules() -> None:
                 ),
             ),
         )
-    # a load core anywhere but chain[0] is rejected
-    with pytest.raises(CompositionError, match="first chain stage"):
-        ScanCompositionSpec(
-            name="bad",
-            lanes=(
-                LaneSpec(
-                    cores=(
-                        CoreSpec(
-                            core="row-map-alu",
-                            config={
-                                "cfg_op": "3'd0",
-                                "cfg_dst_field": "2'd1",
-                                "cfg_src_a_field": "2'd1",
-                                "cfg_src_b_field": "2'd2",
-                                "cfg_shift": "5'd0",
-                            },
-                        ),
-                        membership(),
-                        _BAR,
-                    )
-                ),
-            ),
-        )
+    # a load core behind row stages: the shell bypasses them while the image
+    # loads, and the lane counts as loading beside a lane that loads at chain[0]
+    alu = CoreSpec(
+        core="row-map-alu",
+        config={
+            "cfg_op": "3'd0",
+            "cfg_dst_field": "2'd1",
+            "cfg_src_a_field": "2'd1",
+            "cfg_src_b_field": "2'd2",
+            "cfg_shift": "5'd0",
+        },
+    )
+    ScanCompositionSpec(name="ok", lanes=(LaneSpec(cores=(alu, membership(), _BAR)), LaneSpec(cores=(membership(), _BAR))))
+    # one load core a lane: the image is bypassed to the first only
+    with pytest.raises(CompositionError, match="one load core"):
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(membership(), alu, membership(), _BAR)),))
     # non-uniform lanes: a loadless lane would misread the image
     with pytest.raises(CompositionError, match="EVERY lane"):
         ScanCompositionSpec(
@@ -2073,7 +2066,7 @@ def test_a_packed_design_loads_an_image_through_a_bypassing_front() -> None:
     # with every lane loading, the design need not be reconfigurable
     _packed_membership_spec(loadless=False)
 
-    with pytest.raises(CompositionError, match="must carry the load core at chain\\[0\\] of EVERY lane"):
+    with pytest.raises(CompositionError, match="must carry a load core in the chain of EVERY lane"):
         _packed_membership_spec()
     with pytest.raises(CompositionError, match="front unpacker must bind cfg_bypass to 'load_phase'"):
         _packed_membership_spec(bypass="1'b0", reconfigurable=True)
