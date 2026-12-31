@@ -1687,14 +1687,17 @@ reserved <code class="docutils literal notranslate"><span class="pre">load_phase
 register, making the composition two-phase (a LOAD job streams the
 core’s build image; a PROBE job streams rows). The LOAD image must
 reach every load core unmolested, so the shape is constrained: every
-lane’s <code class="docutils literal notranslate"><span class="pre">chain[0]</span></code> is the load core (uniformly — a loadless lane
+lane carries one load core in its chain (uniformly — a loadless lane
 would misread the image as rows), no partition filters, no shared
 partitioner (the broadcast delivers the image to every lane), and —
 for a BITMAP_64 load core — <code class="docutils literal notranslate"><span class="pre">KEY_SPACE</span></code> a multiple of 128 so the
 <code class="docutils literal notranslate"><span class="pre">KEY_SPACE/64</span></code>-word image lands on the 16-byte input length grid
 (QUAD_ROWS images are 16-byte rows, always on the grid; a wide load
 core declares the multiple its own beat needs).</p>
-<p>Two of those rules have a way through. A front unpacker would
+<p>Three of those rules have a way through. A load core behind other
+chain stages takes the image past them: while the phase is set the
+shell holds the stages ahead of it idle and feeds it the lane’s input
+directly. A front unpacker would
 re-slice the image words, so it must bind <code class="docutils literal notranslate"><span class="pre">cfg_bypass</span></code> to the same
 symbol: the LOAD image then passes it as the quad rows it already
 is. And a reconfigurable composition may hold loadless lanes: every
