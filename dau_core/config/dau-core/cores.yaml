@@ -7103,3 +7103,112 @@ datetime-format:
       dsp: 17
       timing: met
       wns_ns: 1.404
+record-terminal:
+  _target_: dau_core.cores.CoreDefinition
+  name: record-terminal
+  kind: operator
+  module: dau_record_terminal
+  source: dau_record_terminal.sv
+  description: 'Record terminal: the closing core of a lane whose other stages are all silent on success. It forwards
+    RECORD_WORDS-word records unchanged over the 64-bit row stream, counts them, and raises the batch''s one success
+    close-out, which a row stage does not. No configuration: the batch is framed by input_last alone. Every word is
+    forwarded in order with output_last on the batch''s last word; the close-out follows that word out, and record_count,
+    the number of whole records forwarded, is valid with it and holds until the next batch''s first word. A batch whose
+    input_last lands inside a record is torn: its words have left by then, the torn one included, and the close-out is
+    ERR_STREAM (2) with record_count zero. A batch of zero records cannot be put on this stream, since input_last rides a
+    word: the stage upstream that forwarded nothing closes that batch out itself and this core does not see it, so
+    record_count then still reads the last batch that arrived. Matches dau_core.operators.terminate_records.'
+  golden: dau_core.operators:terminate_records
+  bench: dau_core.tests.cocotb_benches.dau_record_terminal_tb
+  # Measured 2026-12-29 via dau-build task=tasks/build/synthesize-cores, out of
+  # context, at the default one-word record and at four words.
+  measured_from: 1:5786c76f47146c48c6f0067ab4041c7eb379d1dc58d6f4b468ff4fec9b9651b4
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {RECORD_WORDS: 1}
+      lut: 144
+      ff: 201
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.535
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {RECORD_WORDS: 1}
+      lut: 144
+      ff: 201
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.887
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {RECORD_WORDS: 1}
+      lut: 141
+      ff: 201
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 7.019
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {RECORD_WORDS: 4}
+      lut: 179
+      ff: 206
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.778
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {RECORD_WORDS: 4}
+      lut: 179
+      ff: 206
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.006
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {RECORD_WORDS: 4}
+      lut: 179
+      ff: 206
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.339
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {RECORD_WORDS: 4}
+      lut: 177
+      ff: 206
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.693
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {RECORD_WORDS: 4}
+      lut: 177
+      ff: 206
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.693
+  count_port: record_count
+  contract_kind: row-stream
+  record_words_param: RECORD_WORDS
+  # one WORD per cycle into a ready sink, which the bench measures at
+  # RECORD_WORDS 1, 4 and 16, so a record costs RECORD_WORDS cycles. The
+  # rate shapes cannot divide by a parameter (the dispatcher's entry pins the
+  # same gap), so this declares the default one-word record.
+  ingest:
+    rows: 1
+    per_cycles: 1
+  success_close_out: true
+  parameters:
+    RECORD_WORDS:
+      default: 1
+      minimum: 1
+      maximum: 16

@@ -157,7 +157,9 @@ class HandleTableRegisterOffset(IntEnum):
 
 
 # THE RECONFIGURATION APERTURE, decoded only by a composed scan shell whose
-# spec is ``reconfigurable`` (dau_core.composition). LANE_ENABLE holds one
+# spec is ``reconfigurable`` (dau_core.composition), or, the config
+# registers alone, one with a lane core that declares ports a job sets
+# (``CoreDefinition.job_config``). LANE_ENABLE holds one
 # bit per lane and resets to every lane on; a lane whose bit is clear takes
 # no rows, starts no writer and reports no error for the next job. The
 # config registers start at CONFIG_REGISTER_BASE, one word per config port

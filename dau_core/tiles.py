@@ -23,6 +23,7 @@ import re
 import warnings
 from collections.abc import Callable, Mapping
 from enum import Enum
+from importlib import import_module
 from typing import Annotated, Any
 
 from pydantic import Field, StrictInt, model_validator
@@ -122,6 +123,7 @@ class InputSource(Enum):
     ROW_TIME = "row-time"  # the time word of a record that carries one
     MERGED = "merged"  # rows of a second table the host merges into the stream, in key and time order
     JOINED = "joined"  # a field the join before it placed in the row
+    ROW_RECORD = "row-record"  # the whole record of the row; the core has no field select for it
 
 
 class TileInput(CheckedModel):
@@ -136,6 +138,13 @@ class TileInput(CheckedModel):
     ``parameter`` is a module parameter the value fixes when the design is
     built. ``source`` is an input that arrives without a config port.
 
+    ``function`` beside ``ports`` is for an argument the core cannot take
+    as it is written (a key): a function of the declaring package, named
+    ``module:callable``, turns the argument into one integer per port, and
+    a job sets the ports to those (:meth:`job_values`). Each port is one
+    the core declares a job sets (``CoreDefinition.job_config``), so the
+    argument is no part of the design and one design serves any value.
+
     In the catalog a single port is written as its name and several as a
     list (:meth:`TileCore.taken`).
     """
@@ -146,6 +155,7 @@ class TileInput(CheckedModel):
     width: str | None = None
     parameter: str | None = None
     source: InputSource | None = None
+    function: str | None = None
 
     @model_validator(mode="after")
     def _one_way_in(self) -> TileInput:
@@ -153,7 +163,21 @@ class TileInput(CheckedModel):
         ways = [bool(self.ports) or packed, self.mask is not None, self.parameter is not None, self.source is not None]
         if sum(ways) != 1:
             raise ValueError("an input arrives one way: on ports (packed or not), in a mask, as a parameter, or from a source")
+        if self.function is not None:
+            if not self.ports or packed:
+                raise ValueError("a function sets ports: the input names them and nothing else")
+            if not all(self.function.partition(":")[::2]):
+                raise ValueError(f"a function is named module:callable; {self.function!r} is not")
         return self
+
+    def job_values(self, argument: Any) -> dict[str, int]:
+        """What a job sets each port to: ``function`` called on
+        ``argument``, one value per port in the order they are named."""
+        module_name, _, attr = str(self.function).partition(":")
+        values = tuple(getattr(import_module(module_name), attr)(argument))
+        if len(values) != len(self.ports):
+            raise ValueError(f"{self.function} returned {len(values)} values for the {len(self.ports)} ports {list(self.ports)}")
+        return dict(zip(self.ports, values, strict=True))
 
     def config_ports(self) -> tuple[str, ...]:
         """The config ports this input is wired to."""
@@ -166,10 +190,19 @@ class TileInput(CheckedModel):
 
 class TileOutput(CheckedModel):
     """What a core hands on: a name later cores (or the query) read it by,
-    and the config ports selecting the row fields it is written to."""
+    and where it is written. ``ports`` are the config ports selecting the
+    row fields it is written to. ``record`` says the core has no such port:
+    its output record is the result and replaces the row."""
 
     name: str = Field(min_length=1)
-    ports: tuple[str, ...] = Field(min_length=1)
+    ports: tuple[str, ...] = ()
+    record: bool = False
+
+    @model_validator(mode="after")
+    def _one_way_out(self) -> TileOutput:
+        if bool(self.ports) == self.record:
+            raise ValueError("an output is written one way: to the fields its ports select, or as the whole record")
+        return self
 
 
 class TileCore(CheckedModel):
@@ -269,8 +302,6 @@ class TileExpression(CheckedModel):
         for a frame query. ``names`` binds what the text reads besides
         ``pl`` and the shape's imports: the frames and the arguments. Needs
         polars installed."""
-        from importlib import import_module
-
         import polars as pl
 
         # catalog text is code, as a hydra `_target_` is: evaluated with no

@@ -198,6 +198,23 @@ def test_chain_stages_need_no_status_counter() -> None:
         ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(CoreSpec(core="row-map-alu"),)),))
 
 
+def test_a_lane_of_silent_row_stages_ends_in_the_record_terminal() -> None:
+    # the row filter is silent on success, so it cannot end a lane; the
+    # record terminal behind it counts what it forwards and closes out
+    stage = CoreSpec(core="row-predicate-filter")
+    with pytest.raises(CompositionError, match="silent on success"):
+        ScanCompositionSpec(name="bad", lanes=(LaneSpec(cores=(stage,)),))
+    terminal = CoreSpec(core="record-terminal", params={"RECORD_WORDS": 2})
+    spec = ScanCompositionSpec(name="filtered-rows", lanes=(LaneSpec(cores=(stage, terminal)),))
+    assert spec.lanes[0].sinks == (terminal,)
+    assert stream_shape_mismatches(spec) == ()
+    # at its default the terminal carries one-word records, not the filter's rows
+    narrow = ScanCompositionSpec(name="narrow", lanes=(LaneSpec(cores=(stage, CoreSpec(core="record-terminal"))),))
+    assert stream_shape_mismatches(narrow) == (
+        "lane 0: producer 'row-predicate-filter' emits 2-word records, but consumer 'record-terminal' expects 1-word records",
+    )
+
+
 def test_chain_resources_are_counted_per_lane() -> None:
     plain = _priced(bar_noc_spec(lanes=2))
     chained = _priced(
@@ -2084,6 +2101,61 @@ def test_a_fixed_spec_has_no_config_registers() -> None:
     from dau_core.composition import config_registers
 
     assert config_registers(_packed_two_query_spec()) == ()
+
+
+@pytest.fixture
+def keyed_core():
+    """A row stage whose two key ports a job sets, registered as a copy of
+    the row filter and dropped again afterwards."""
+    from ccflow import ModelRegistry
+
+    registry = ModelRegistry(name="vendor-tiles")
+    ModelRegistry.root().add("vendor-tiles", registry)
+    registry.add("vendor-keyed", core("row-predicate-filter").replace(name="vendor-keyed", job_config=("cfg_outer", "cfg_inner")))
+    yield "vendor-keyed"
+    ModelRegistry.root().remove("vendor-tiles")
+
+
+def _keyed_spec(keyed: str, **config: str) -> ScanCompositionSpec:
+    bound = {"cfg_op0": "3'd6", "cfg_inner": "256'd0", "cfg_outer": "40'd7", **config}
+    terminal = CoreSpec(core="record-terminal", params={"RECORD_WORDS": 2})
+    return ScanCompositionSpec(
+        name="keyed", lanes=(LaneSpec(cores=(CoreSpec(core="row-predicate-filter"), CoreSpec(core=keyed, config=bound), terminal)),)
+    )
+
+
+def test_a_fixed_spec_has_a_register_for_each_port_a_lane_core_says_a_job_sets(keyed_core) -> None:
+    """A fixed design keeps the values it is built with, except the ports a
+    lane core declares a job sets: those are registers, reset to what the
+    spec binds, and the rest of the core's ports stay wiring."""
+    from dau_core.composition import canonical_spec_json, config_registers, spec_from_canonical
+    from dau_core.registers import CONFIG_REGISTER_BASE
+
+    spec = _keyed_spec(keyed_core)
+    registers = config_registers(spec)
+    # ports go by name, and a 256-bit port takes eight words
+    assert [(register.lane, register.core, register.port, register.width, register.reset, register.offset) for register in registers] == [
+        (0, 1, "cfg_inner", 256, 0, CONFIG_REGISTER_BASE),
+        (0, 1, "cfg_outer", 40, 7, CONFIG_REGISTER_BASE + 32),
+    ]
+    inner, _ = registers
+    assert inner.writes((1 << 255) | 5) == ((inner.offset, 5), *((inner.offset + 4 * word, 0) for word in range(1, 7)), (inner.offset + 28, 1 << 31))
+    assert config_registers(spec_from_canonical(canonical_spec_json(spec))) == registers
+    assert not spec.reconfigurable
+
+
+def test_a_job_set_port_that_cannot_be_a_register_is_refused(keyed_core) -> None:
+    from dau_core.composition import config_registers
+
+    with pytest.raises(CompositionError, match=r"port 'cfg_inner' cannot be a config register: 'key' is not a sized unsigned literal"):
+        config_registers(_keyed_spec(keyed_core, cfg_inner="key"))
+    terminal = CoreSpec(core="record-terminal", params={"RECORD_WORDS": 2})
+    with pytest.raises(CompositionError, match=r"core 'vendor-keyed' does not bind \['cfg_inner', 'cfg_outer'\], which a job sets"):
+        config_registers(ScanCompositionSpec(name="unbound", lanes=(LaneSpec(cores=(CoreSpec(core=keyed_core), terminal)),)))
+    keyed = CoreSpec(core=keyed_core, config={"cfg_inner": "256'd0", "cfg_outer": "256'd0"})
+    split = ScanCompositionSpec(name="split", lanes=(LaneSpec(cores=(keyed,), branches=(LaneSpec(cores=(terminal,)),) * 2),), fused_chain=True)
+    with pytest.raises(CompositionError, match="'vendor-keyed' sets ports for a job in a branched lane"):
+        config_registers(split)
 
 
 def test_a_reconfigurable_spec_has_a_register_for_each_config_port() -> None:

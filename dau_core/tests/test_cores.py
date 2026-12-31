@@ -190,6 +190,10 @@ def test_every_selectable_operator_declares_its_ingest_rate() -> None:
         "wide-grouped-field-sum-aggregation",
         "wide-streaming-top-k",
         "record-gearbox",
+        # a word in, the same word out, with a second slot behind the output
+        # register so a stalled sink never costs an idle cycle; its bench
+        # measures 256 one-word records accepted in 256 cycles
+        "record-terminal",
     }
     # a rate that scales with a module parameter must name a declared one
     for definition in cores_of_kind(CoreKind.OPERATOR):
@@ -449,6 +453,7 @@ CANONICAL_PALETTE: frozenset[str] = frozenset(
         "range-partitioner",
         "record-batch-aggregation",
         "record-gearbox",
+        "record-terminal",
         "row-map-alu",
         "row-predicate-filter",
         "row-unpack",
