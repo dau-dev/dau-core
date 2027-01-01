@@ -1,0 +1,26 @@
+cocotb_benches.dau_axi_record_writer_tb
+=======================================
+
+.. py:module:: cocotb_benches.dau_axi_record_writer_tb
+
+.. autoapi-nested-parse::
+
+   A group table can present status and the final count together.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   cocotb_benches.dau_axi_record_writer_tb.final_count_waits_for_the_previous_burst
+
+
+Module Contents
+---------------
+
+.. py:function:: final_count_waits_for_the_previous_burst(dut)
+   :async:
+
+

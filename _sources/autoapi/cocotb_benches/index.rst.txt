@@ -20,6 +20,7 @@ Submodules
    /autoapi/cocotb_benches/dau_axi_bar_noc_tb/index
    /autoapi/cocotb_benches/dau_axi_burst_reader_tb/index
    /autoapi/cocotb_benches/dau_axi_random_probe_tb/index
+   /autoapi/cocotb_benches/dau_axi_record_writer_tb/index
    /autoapi/cocotb_benches/dau_axi_sort_noc_tb/index
    /autoapi/cocotb_benches/dau_bar_aggregation_tb/index
    /autoapi/cocotb_benches/dau_bitonic_sorter_tb/index

@@ -78,6 +78,7 @@ Functions
    test_hdl_cocotb.test_key_membership_filter_single_word_bitmap_runs_real_cocotb
    test_hdl_cocotb.test_broadcast_hash_join_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_broadcast_hash_join_small_key_space_runs_real_cocotb
+   test_hdl_cocotb.test_axi_record_writer_drains_stalled_final_word
    test_hdl_cocotb.test_axi_bar_noc_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_axi_sort_noc_runs_real_cocotb_against_systemverilog
    test_hdl_cocotb.test_grouped_aggregation_runs_real_cocotb_against_systemverilog
@@ -258,6 +259,8 @@ Module Contents
 .. py:function:: test_broadcast_hash_join_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 
 .. py:function:: test_broadcast_hash_join_small_key_space_runs_real_cocotb(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_axi_record_writer_drains_stalled_final_word(tmp_path: pathlib.Path) -> None
 
 .. py:function:: test_axi_bar_noc_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path) -> None
 
