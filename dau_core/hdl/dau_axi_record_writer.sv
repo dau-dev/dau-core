@@ -83,7 +83,9 @@ module dau_axi_record_writer #(
     assign m_axi_bready = 1'b1;
 
     assign record_ready = (unit_state == UNIT_RUN) && (write_state == WR_COLLECT) && (write_fill != BURST_BEATS[BURST_BITS:0]);
-    assign status_ready = unit_state == UNIT_RUN;
+    // A producer may present status with its last word. Leaving UNIT_RUN
+    // while that word is stalled would disable record_ready for good.
+    assign status_ready = (unit_state == UNIT_RUN) && (!record_valid || record_ready);
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -112,7 +114,7 @@ module dau_axi_record_writer #(
                 end
                 UNIT_RUN: begin
                     run_write_engine();
-                    if (status_valid) begin
+                    if (status_valid && status_ready) begin
                         producer_error <= status_error;
                         producer_error_code <= status_error_code;
                         if ((write_fill != '0) && (write_state == WR_COLLECT)) begin
