@@ -817,6 +817,16 @@ def test_broadcast_hash_join_small_key_space_runs_real_cocotb(tmp_path: Path) ->
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
+def test_axi_record_writer_drains_stalled_final_word(tmp_path: Path) -> None:
+    _run_cocotb_verilator(
+        sources=(DAU_HDL_INCLUDE_DIR / "dau_axi_record_writer.sv",),
+        hdl_toplevel="dau_axi_record_writer",
+        test_module=f"{_COCOTB_BENCH_PREFIX}.dau_axi_record_writer_tb",
+        tmp_path=tmp_path,
+    )
+
+
+@pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
 def test_axi_bar_noc_runs_real_cocotb_against_systemverilog(tmp_path: Path) -> None:
     _run_cocotb_verilator(
         sources=(
