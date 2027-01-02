@@ -16,7 +16,7 @@ from omegaconf import OmegaConf
 
 from dau_core.composition import LOAD_PHASE_BINDING
 from dau_core.cores import ContractKind
-from dau_core.registry import DuplicateTileError, UnknownTileError, contributed_tiles, core, loaded_tiles, sources_for, tile
+from dau_core.registry import DuplicateTileError, UnknownTileError, contributed_tiles, core, loaded_tile_layouts, loaded_tiles, sources_for, tile
 from dau_core.tiles import InputSource, TileDefinition, TileInput
 
 _COMPARE = {
@@ -43,12 +43,15 @@ from dau_core.config import load_config
 from dau_core.registry import loaded_cores, loaded_tile_layouts, loaded_tiles
 from dau_core.tiles import TileExpression
 
-group = load_config()["dau-tiles"]
+root = load_config()
+group = root["dau-tiles"]
+root.add("also-tiles", group)
 assert group.get_pending_config("compare") is not None
 with patch.object(TileExpression, "plan_json", side_effect=AssertionError("evaluated a shape")):
     layouts = loaded_tile_layouts()
     assert "row-predicate-filter" in loaded_cores()
 assert layouts["compare"].cores[0].core == "row-predicate-filter"
+root.remove("also-tiles")
 assert group.get_pending_config("compare") is not None
 definitions = loaded_tiles()
 assert group.get_pending_config("compare") is None
@@ -63,8 +66,6 @@ for name, tile in definitions.items():
 def test_layout_lookup_does_not_disable_expression_validation() -> None:
     from ccflow import LazyRegistry
     from hydra.errors import InstantiationException
-
-    from dau_core.registry import loaded_tile_layouts
 
     group = LazyRegistry()
     invalid = _declared(name="vendor-filter", literals=["missing"])
@@ -303,6 +304,8 @@ def test_a_contributed_tile_is_found_apart_from_the_catalog() -> None:
         root.remove("vendor-tiles")
     root.load_config(OmegaConf.create({"vendor-tiles": {"compare": {**entry, "name": "compare"}}}))
     try:
+        with pytest.raises(DuplicateTileError, match="compare"):
+            loaded_tile_layouts()
         with pytest.raises(DuplicateTileError, match="compare"):
             loaded_tiles()
         with pytest.raises(DuplicateTileError, match="vendor-tiles"):

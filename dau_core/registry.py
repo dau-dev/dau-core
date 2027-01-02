@@ -265,10 +265,12 @@ _Tile = TypeVar("_Tile", TileLayout, TileDefinition)
 def _composed_tiles(model_type: type[_Tile]) -> dict[str, tuple[str, _Tile]]:
     """Every composed tile with the group that declares it, dau-core's own
     first. A name declared twice is refused."""
-    from hydra.utils import instantiate
-
     tiles: dict[str, tuple[str, _Tile]] = {}
+    seen: set[int] = set()
     for group_name, group in _groups():
+        if id(group) in seen:
+            continue  # Two names for the same registry declare its tiles once.
+        seen.add(id(group))
         for name in _declared_names(group):
             pending = group.get_pending_config(name) if isinstance(group, LazyRegistry) else None
             if pending is not None and pending.get("_target_") != _TILE_TARGET:
@@ -276,7 +278,7 @@ def _composed_tiles(model_type: type[_Tile]) -> dict[str, tuple[str, _Tile]]:
             if pending is not None and model_type is TileLayout:
                 # Leave the registry entry pending. A later expression lookup
                 # must still validate the original definition against Polars.
-                model = instantiate({**pending, "_target_": TileLayout}, _convert_="all")
+                model = TileLayout.model_validate({key: value for key, value in pending.items() if key != "_target_"})
             else:
                 model = group[name]
             if not isinstance(model, model_type):
