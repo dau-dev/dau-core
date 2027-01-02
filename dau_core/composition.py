@@ -390,6 +390,8 @@ class ScanCompositionSpec(CheckedModel):
             raise CompositionError("a scan composition needs at least one lane")
         if self.data_width not in (64, 128, 256, 512):
             raise CompositionError(f"data_width must be 64/128/256/512, got {self.data_width}")
+        if self.burst_beats < 1:
+            raise CompositionError(f"burst_beats must be positive, got {self.burst_beats}")
         # 32 or 64 only. A master of some intermediate width is not a thing
         # anyone builds, and allowing it would mean carrying padding logic
         # through every register slice for a shape with no hardware behind
@@ -923,14 +925,11 @@ def stream_shape_mismatches(spec: ScanCompositionSpec) -> tuple[str, ...]:
 
 
 def throughput_rows_per_cycle(spec: ScanCompositionSpec, *, stage_pass_fractions: Mapping[int, Sequence[Fraction]] | None = None) -> Fraction:
-    """The composed design's GUARANTEED sustained ingest rate, in rows per
-    job-clock cycle — the number the scheduler plans on (declared rates are
-    floors, so silicon may burst higher; it will not sustain lower). An
-    exact rational computed ONLY from public interface facts
-    (each core's declared ``ingest`` rate plus the spec's feed shape), so
-    the scheduler can rate-match a composition of cores it cannot inspect.
+    """The scheduler's sustained rate in input rows per job-clock cycle.
+    Operator rates are declared floors. For per-row results the write
+    bandwidth is a simulation estimate, not a guarantee about board DDR.
 
-    Three factors, minimum wins:
+    The slowest of these factors sets the rate:
 
     - **front delivery**: the reader hands off ``data_width/128`` quad rows
       per cycle (64-bit staging frames one row per two beats = 1/2). A
@@ -942,6 +941,12 @@ def throughput_rows_per_cycle(spec: ScanCompositionSpec, *, stage_pass_fractions
       so the SLOWEST lane is the system rate (no summing). A lane's rate
       is the minimum declared ingest over its partition, chain, and
       terminal core.
+    - **record output**: a record terminal writes one record per row it
+      receives. Each result window has its own writer, but all writers
+      share one write port. This estimates saturated bandwidth with even
+      routing and no dispatcher stalls. Batch and per-group drains remain
+      amortized. For a lane with a partition filter, include that filter
+      in the fraction reaching the terminal or the model charges a full copy.
 
     DISTRIBUTION ASSUMPTION (explicit, not fine print): the partitioned
     sum assumes rows spread across lanes per the partitioner's routing —
@@ -1080,8 +1085,8 @@ def _registers_of(cores: Sequence[tuple[int | None, int, CoreSpec, Sequence[str]
 
 @dataclass(frozen=True)
 class StageRate:
-    """One stage of the composed rate model: its declared ingest floor in
-    rows per job-clock cycle, before selectivity is charged."""
+    """One stage's rate in rows per job-clock cycle. The shared write mux
+    accounts for the combined output volume after selectivity."""
 
     role: str
     core: str
@@ -1104,8 +1109,8 @@ class ThroughputBreakdown:
 
 
 def throughput_breakdown(spec: ScanCompositionSpec, *, stage_pass_fractions: Mapping[int, Sequence[Fraction]] | None = None) -> ThroughputBreakdown:
-    """The rate :func:`throughput_rows_per_cycle` reports, with every stage's
-    declared floor and the stage that binds. Under a shared partitioner the
+    """The rate :func:`throughput_rows_per_cycle` reports, with each stage's
+    rate and the stage that binds. Under a shared partitioner the
     lane rates sum, so when the lanes bind the first lane's slowest stage is
     marked."""
     spec = spec.check()
@@ -1244,6 +1249,35 @@ def throughput_breakdown(spec: ScanCompositionSpec, *, stage_pass_fractions: Map
         factors = [partitioner, delivery, (sum(lane_rates, Fraction(0)), lane_binders[0])]
     else:
         factors = [min(zip(lane_rates, lane_binders, strict=True), key=lambda limit: limit[0]), delivery]
+    if spec.stream_job is None:
+        # On the reference AXI RAM a saturated write port drains a 32-word
+        # burst in 40 clocks: four for grant, address, data setup and response,
+        # and four stall clocks. Extrapolate the observed stall cost per
+        # word and amortize the fixed cost over the configured burst.
+        # A writer also spends one clock per word filling its single buffer.
+        drain = Fraction(9, 8) + Fraction(4, spec.burst_beats)
+        fanout = len(spec.lanes) if partitioner is not None else 1
+        total_words = Fraction(0)
+        writer = None
+        for window in spec.result_windows():
+            sink = window.sink.definition()
+            if sink.role is not CoreRole.RECORD_TERMINAL:
+                continue
+            fractions = supplied.get(window.lane, ())
+            share = (Fraction(fractions[-1]) if fractions else Fraction(1)) / fanout
+            if not share:
+                continue
+            words = sink.effective_record_words(window.sink.params)
+            total_words += share * words
+            if writer is None:
+                writer = core_of_role(CoreRole.SCAN_RECORD_WRITER)
+            writer_rate = 1 / ((1 + drain) * words)
+            stages.append(StageRate("record writer", writer.name, window.lane, writer_rate))
+            factors.append((writer_rate / share, len(stages) - 1))
+        if total_words:
+            mux = core_of_role(CoreRole.SCAN_WRITE_MUX)
+            stages.append(StageRate("write mux", mux.name, None, 1 / (drain * total_words)))
+            factors.append((stages[-1].rows_per_cycle, len(stages) - 1))
     rate, binding = min(factors, key=lambda factor: factor[0])
     stages[binding] = replace(stages[binding], binding=True)
     return ThroughputBreakdown(rate, tuple(stages))

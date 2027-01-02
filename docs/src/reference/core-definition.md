@@ -92,7 +92,7 @@ numbers as a budget.
 | ------ | ------------------ | ------------------------------------------------------------------------------------ |
 | `role` | `CoreRole \| None` | The composition job this core fills, when a composition selects the core by its job. |
 
-Three rules cannot be read off a core's ports, so the registry states them.
+The registry specifies roles that a composition cannot infer from the ports.
 `front-unpack` marks a core admissible in the optional front-stage feed
 transform slot, which widens packed rows into the quad rows the lanes consume.
 `key-dispatch` marks a core that routes whole records to lanes by a decode
@@ -104,6 +104,7 @@ range partitioner routes by ordered splitters and declares neither.
 broadcast. A lane is an ordered list of cores (`LaneSpec.cores`): the last
 core is the lane's sink, and a first core with this role is its partition
 filter. The same core later in the list is an ordinary chain stage.
+`record-terminal` forwards one fixed-width result per input record.
 
 The other roles are the shell infrastructure a composition sits in (the scan
 reader, broadcast, record writer and write mux, the register block, the
@@ -139,6 +140,24 @@ adversarial key runs landing on one dispatcher lane, are visible in the plan
 and handled by the planner; they do not violate the floor. A core whose rate depends on data declares the
 amortized cadence and names the adversarial case in its registry comment
 rather than padding the number.
+
+### Per-row results
+
+For a DDR scan with a `record-terminal` sink, `throughput_breakdown`
+estimates how fast each writer can collect and drain its records and how
+fast the shared write mux can drain all the writers. A dispatcher divides
+records among lanes. A broadcast or branch writes a copy per sink. Include
+any lane filter in the fraction reaching the terminal.
+
+The reference AXI RAM simulation takes 40 clocks to drain a 32-word burst.
+The model charges `9/8 + 4/burst_beats` clocks per 64-bit word for the mux
+and one additional clock per word for the writer to fill its buffer. For
+four-word records at 32 beats, one writer needs nine clocks per row. With
+two or more evenly fed writers, the shared port needs five clocks per row.
+
+These are estimates for continuous output. Short bursts, dispatcher stalls
+and board memory timing can change the rate. The model excludes host
+transfers and does not infer output counts for variable-length results.
 
 ## Capability advertisement
 

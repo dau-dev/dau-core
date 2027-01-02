@@ -80,6 +80,7 @@ class CoreRole(Enum):
     FRONT_UNPACK = "front-unpack"  # widens packed rows into the quad row the operator cores read
     KEY_DISPATCH = "key-dispatch"  # routes whole records to lanes by a decode over the key
     LANE_PARTITION = "lane-partition"  # selects one lane's rows from the broadcast when it is the lane's first core
+    RECORD_TERMINAL = "record-terminal"  # forwards one fixed-width result per input record
     # The shell infrastructure a composition sits in. Each of these is a job
     # exactly one registered core fills, and the composition asks for the
     # job rather than naming the core: the DDR scan shell's burst reader,

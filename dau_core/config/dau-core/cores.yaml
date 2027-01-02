@@ -7104,6 +7104,7 @@ record-terminal:
   _target_: dau_core.cores.CoreDefinition
   name: record-terminal
   kind: operator
+  role: record-terminal
   module: dau_record_terminal
   source: dau_record_terminal.sv
   description: 'Record terminal: the closing core of a lane whose other stages are all silent on success. It forwards

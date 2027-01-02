@@ -1615,6 +1615,48 @@ def _front_gearbox(record_words: int = 3) -> CoreSpec:
     return CoreSpec(core="record-gearbox", params={"IN_WIDTH": 512, "RECORD_WORDS": record_words})
 
 
+def test_returning_records_prices_the_writer_and_shared_mux() -> None:
+    from fractions import Fraction
+
+    from dau_core.composition import throughput_breakdown
+
+    lane = LaneSpec(cores=(CoreSpec(core="record-terminal", params={"RECORD_WORDS": 4}),))
+    single = ScanCompositionSpec(name="copy", lanes=(lane,))
+    one = throughput_breakdown(single)
+    assert one.binding.core == "axi-record-writer"
+    assert one.rows_per_cycle == Fraction(1, 9)
+    assert throughput_breakdown(single.replace(burst_beats=16)).rows_per_cycle < one.rows_per_cycle
+    with pytest.raises(CompositionError, match="burst_beats"):
+        single.replace(burst_beats=0)
+
+    # The dispatcher divides records among writers. The mux estimate
+    # assumes the shared 64-bit write port always has a burst ready.
+    split = ScanCompositionSpec(name="split", lanes=(lane,) * 4, data_width=512, partitioner=_record_dispatcher(4), front_gearbox=_front_gearbox(4))
+    shared = throughput_breakdown(split)
+    assert shared.binding.core == "axi-write-mux"
+    assert shared.rows_per_cycle == Fraction(1, 5)
+    assert throughput_breakdown(split, stage_pass_fractions=dict.fromkeys(range(4), (Fraction(1, 2),))).rows_per_cycle == Fraction(2, 5)
+
+    # A broadcast or a split inside a lane writes two copies of each record.
+    for lanes in ((lane, lane), (LaneSpec(cores=(), branches=(lane, lane)),)):
+        copies = throughput_breakdown(ScanCompositionSpec(name="copies", lanes=lanes))
+        assert copies.binding.core == "axi-write-mux"
+        assert copies.rows_per_cycle == Fraction(1, 10)
+
+
+def test_record_output_only_costs_the_rows_that_reach_the_writer() -> None:
+    from fractions import Fraction
+
+    from dau_core.composition import throughput_breakdown
+
+    lane = LaneSpec(cores=(CoreSpec(core="row-predicate-filter"), CoreSpec(core="record-terminal", params={"RECORD_WORDS": 2})))
+    scan = ScanCompositionSpec(name="filtered", lanes=(lane,))
+    assert throughput_breakdown(scan).rows_per_cycle == Fraction(2, 9)
+    for surviving in (Fraction(0), Fraction(1, 10)):
+        assert throughput_breakdown(scan, stage_pass_fractions={0: (Fraction(1), surviving)}).rows_per_cycle == Fraction(1, 2)
+    assert throughput_breakdown(scan.replace(stream_job="bram-stream-job")).rows_per_cycle == Fraction(1, 2)
+
+
 def test_front_gearbox_reaches_core_names_and_resources() -> None:
     """The gearbox must appear in core_names: that tuple is what stages the
     HDL a build compiles, so a gearbox missing from it is instantiated by
