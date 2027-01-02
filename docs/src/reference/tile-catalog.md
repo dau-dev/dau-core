@@ -100,6 +100,12 @@ catalog. A package contributes a tile the way it contributes a core: a
 dau-core's tiles with code written for them, and a contributed tile from its
 declaration alone.
 
+For an already captured plan, `dau_core.registry.loaded_tile_layouts()`
+returns the core chains and config without evaluating Polars expressions
+or constructing sample frames. The layout checks core labels, fixed ports
+and result declarations. Reading a layout leaves the original definition
+in the registry so `tile()` and `loaded_tiles()` still check its expressions.
+
 ## What is checked
 
 A `TileDefinition` checks its own wiring where it is declared: every
