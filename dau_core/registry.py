@@ -18,12 +18,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar
 
 from ccflow import LazyRegistry
 
 from .cores import CoreDefinition, CoreKind, CorePoints, CoreRole, ResourcePoints
-from .tiles import TileDefinition
+from .tiles import TileDefinition, TileLayout
 
 if TYPE_CHECKING:
     from ccflow import ModelRegistry
@@ -102,6 +102,10 @@ def _entry(group: ModelRegistry, name: str) -> CoreDefinition | None:
     ``LazyRegistry`` instances, so this materializes one ``CoreDefinition``
     where reading the group's items would materialize all of them.
     """
+    if isinstance(group, LazyRegistry):
+        pending = group.get_pending_config(name)
+        if pending is not None and pending.get("_target_") == _TILE_TARGET:
+            return None
     try:
         model = group[name]
     except KeyError:
@@ -185,8 +189,9 @@ def loaded_cores() -> Mapping[str, CoreDefinition]:
     """
     cores: dict[str, CoreDefinition] = {}
     for group_name, group in _groups():
-        for name, model in group.models.items():
-            if not isinstance(model, CoreDefinition):
+        for name in _declared_names(group):
+            model = _entry(group, name)
+            if model is None:
                 continue
             existing = cores.get(name)
             if existing is not None and existing is not model:
@@ -254,22 +259,40 @@ def sources_for(*names: str) -> tuple[Path, ...]:
 _OWN_TILES = "dau-tiles"
 
 
-def _composed_tiles() -> dict[str, tuple[str, TileDefinition]]:
+_Tile = TypeVar("_Tile", TileLayout, TileDefinition)
+
+
+def _composed_tiles(model_type: type[_Tile]) -> dict[str, tuple[str, _Tile]]:
     """Every composed tile with the group that declares it, dau-core's own
     first. A name declared twice is refused."""
-    tiles: dict[str, tuple[str, TileDefinition]] = {}
+    tiles: dict[str, tuple[str, _Tile]] = {}
+    seen: set[int] = set()
     for group_name, group in _groups():
+        if id(group) in seen:
+            continue  # Two names for the same registry declare its tiles once.
+        seen.add(id(group))
         for name in _declared_names(group):
             pending = group.get_pending_config(name) if isinstance(group, LazyRegistry) else None
             if pending is not None and pending.get("_target_") != _TILE_TARGET:
                 continue  # a core; do not build it to find that out
-            model = group[name]
-            if not isinstance(model, TileDefinition):
+            if pending is not None and model_type is TileLayout:
+                # Leave the registry entry pending. A later expression lookup
+                # must still validate the original definition against Polars.
+                model = TileLayout.model_validate({key: value for key, value in pending.items() if key != "_target_"})
+            else:
+                model = group[name]
+            if not isinstance(model, model_type):
                 continue
             if name in tiles and tiles[name][1] is not model:
                 raise DuplicateTileError(f"tile {name!r} is declared by more than one composed group (the second under {group_name!r})")
             tiles[name] = (group_name, model)
     return tiles
+
+
+def loaded_tile_layouts() -> Mapping[str, TileLayout]:
+    """Read the core chains and config of an already captured plan without
+    evaluating the catalog's Polars source."""
+    return {name: layout for name, (_group, layout) in _composed_tiles(TileLayout).items()}
 
 
 def loaded_tiles() -> Mapping[str, TileDefinition]:
@@ -281,7 +304,7 @@ def loaded_tiles() -> Mapping[str, TileDefinition]:
     composed under its own group is returned too, as a contributed core is;
     a name declared twice is refused.
     """
-    return {name: declared for name, (_group, declared) in _composed_tiles().items()}
+    return {name: declared for name, (_group, declared) in _composed_tiles(TileDefinition).items()}
 
 
 def contributed_tiles() -> Mapping[str, TileDefinition]:
@@ -292,7 +315,7 @@ def contributed_tiles() -> Mapping[str, TileDefinition]:
     contributed tile it has never seen is lowered from its declaration
     alone, so the compiler asks for these separately.
     """
-    return {name: declared for name, (group, declared) in _composed_tiles().items() if group != _OWN_TILES}
+    return {name: declared for name, (group, declared) in _composed_tiles(TileDefinition).items() if group != _OWN_TILES}
 
 
 def tile(name: str) -> TileDefinition:

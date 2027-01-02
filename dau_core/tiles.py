@@ -37,6 +37,7 @@ __all__ = (
     "TileExpression",
     "TileInput",
     "TileKind",
+    "TileLayout",
     "TileOutput",
     "pickled_plugins",
     "unpickled_plugins",
@@ -338,7 +339,7 @@ class TileExpression(CheckedModel):
         return tuple(dict.fromkeys((*_column_names(self.plan_json(arguments)), *read)))
 
 
-class TileDefinition(CheckedModel):
+class TileLayout(CheckedModel):
     """One logical operation: the polars shapes it answers and the cores
     that compute them.
 
@@ -393,7 +394,7 @@ class TileDefinition(CheckedModel):
         return label, port
 
     @model_validator(mode="after")
-    def _chain_is_wired(self) -> TileDefinition:
+    def _chain_is_wired(self) -> TileLayout:
         labels = [used.label for used in self.cores]
         if len(set(labels)) != len(labels):
             raise ValueError(f"two uses of one core need distinct labels (as): {labels}")
@@ -416,6 +417,14 @@ class TileDefinition(CheckedModel):
                 raise ValueError(f"null_prefix {expression.null_prefix!r} is not an expression over the arguments: {error}") from error
             if isinstance(rows, bool) or not isinstance(rows, int) or rows < 0:
                 raise ValueError(f"null_prefix {expression.null_prefix!r} must count rows: a non-negative integer")
+        return self
+
+
+class TileDefinition(TileLayout):
+    """A catalog entry that also checks the chain against the Polars shapes."""
+
+    @model_validator(mode="after")
+    def _inputs_match_shapes(self) -> TileDefinition:
         try:
             placeholders = set().union(*(self.placeholders(expression) for expression in self.expressions))
         except ImportError:
